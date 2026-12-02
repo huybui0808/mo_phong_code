@@ -1,0 +1,194 @@
+/* Three deliberate text levels for stage labels and explanations. Values
+   inside objects keep their own count-aware sizing. */
+#view-simulation #model-stage {
+  --stage-heading-size: clamp(15px, 1.35cqw, 18px);
+  --stage-primary-size: clamp(13px, 1.12cqw, 15px);
+  --stage-secondary-size: clamp(11px, .92cqw, 12px);
+  --stage-meta-size: clamp(9.5px, .78cqw, 10.5px);
+}
+
+#view-simulation #model-stage .scene-label {
+  top: 8px;
+  left: 10px;
+  max-width: calc(100% - 20px);
+  color: #3f4e67;
+  font-family: var(--mono);
+  font-size: var(--stage-meta-size);
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: .25px;
+  white-space: normal;
+}
+
+/* Primary model headings are prominent, but capped before they crowd the drawing. */
+#view-simulation #model-stage .semantic-model-heading > b {
+  color: var(--ink);
+  font-size: var(--stage-heading-size);
+  font-weight: 750;
+  line-height: 1.2;
+}
+#view-simulation #model-stage :where(
+  .sort-annotation > b,
+  .string-result > b,
+  .return-path > b,
+  .stack-explanation > b,
+  .lab-operation,
+  .family-equation,
+  .semantic-dp-caption > b,
+  .prime-equation-explain,
+  .flow-expression > span,
+  .flow-result > small
+) {
+  color: #263754;
+  font-size: var(--stage-primary-size);
+  font-weight: 700;
+  line-height: 1.28;
+}
+
+/* Secondary copy is consistent across renderers and gives the model room. */
+#view-simulation #model-stage :where(
+  .sort-annotation small,
+  .string-result > small,
+  .return-path > small,
+  .stack-explanation > small,
+  .lab-output > b,
+  .pattern-caption,
+  .matrix-caption,
+  .maze-caption,
+  .queen-caption,
+  .hanoi-caption,
+  .binary-range,
+  .binary-caption,
+  .dp-caption,
+  .branch-caption,
+  .link-caption,
+  .queue-direction,
+  .queue-motion,
+  .tree-order > span,
+  .prime-trial-heading,
+  .prime-equation-label,
+  .prime-condition,
+  .divisor-progress,
+  .number-result,
+  .semantic-model-note,
+  .heap-step-explanation,
+  .hash-explanation,
+  .doubly-list-note,
+  .semantic-dp-caption,
+  .semantic-sort-note,
+  .recursion-intro,
+  .recursion-result,
+  .semantic-empty-state,
+  .semantic-detail-chip,
+  .semantic-adjacency,
+  .family-note,
+  .concept-note
+) {
+  color: #34445e;
+  font-size: var(--stage-secondary-size);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* Metadata and small labels never shrink below a readable baseline. */
+#view-simulation #model-stage :where(
+  .semantic-model-heading > span,
+  .semantic-detail-lane h4,
+  .semantic-adjacency b,
+  .sort-tree-range,
+  .sort-tree-detail,
+  .sort-work-lane h4,
+  .quick-live-heading > b,
+  .sort-live-cell small,
+  .flow-arrow small,
+  .memory-connector span,
+  .family-card small,
+  .memory-unit small,
+  .memory-pointer small,
+  .memory-readout small,
+  .call-flow-box small,
+  .euclid-register small,
+  .heap-cell small,
+  .scan-cell small,
+  .two-sum-cell small,
+  .temp-register small,
+  .matrix-index
+) {
+  font-size: var(--stage-meta-size);
+  line-height: 1.25;
+}
+
+#view-simulation #model-stage .lab-array {
+  width: min(var(--lab-layout-width, 100%), 100%);
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+#view-simulation #model-stage .lab-cells {
+  width: 100%;
+  grid-template-columns: repeat(var(--lab-count), minmax(0, var(--lab-cell-width, 74px)));
+  gap: var(--lab-gap, 7px);
+  justify-content: center;
+}
+
+#view-simulation #model-stage .array-cell { font-size: var(--array-value-size, 21px); }
+#view-simulation #model-stage .sort-bar > b { font-size: var(--sort-value-size, 14px); }
+#view-simulation #model-stage .binary-cell > b { font-size: var(--binary-value-size, 16px); }
+#view-simulation #model-stage .binary-boundary,
+#view-simulation #model-stage .binary-mid-pointer {
+  padding: 3px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+#view-simulation #model-stage .binary-cell > small {
+  bottom: -22px;
+  color: #40516b;
+  font-size: clamp(10.5px, .94cqw, 12px);
+  font-weight: 750;
+}
+#view-simulation #model-stage .array-lab-cell > b { font-size: var(--lab-value-size, 18px); }
+#view-simulation #model-stage .pattern-cell { font-size: var(--pattern-font-size, 13px); }
+#view-simulation #model-stage .chess-square { font-size: var(--queen-glyph-size, 28px); }
+
+#view-simulation #model-stage .matrix-grid {
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+  grid-template-columns: repeat(var(--matrix-cols), minmax(28px, var(--matrix-cell-size, 76px)));
+  gap: var(--matrix-gap, 5px);
+  justify-content: center;
+}
+
+#view-simulation #model-stage .matrix-cell {
+  height: var(--matrix-cell-size, 58px);
+}
+
+#view-simulation #model-stage .matrix-cell > b {
+  font-size: var(--matrix-value-size, 17px);
+}
+
+#view-simulation #model-stage .matrix-cell > small {
+  display: var(--matrix-index-label-display, block);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  #view-simulation #variable-list .variable-item span {
+    font-size: 11px;
+  }
+
+  #view-simulation #model-stage .scene-label {
+    font-size: 10px;
+    font-weight: 750;
+  }
+}
+
+#view-simulation .model-caption.is-pattern-title {
+  max-width: 100%;
+  overflow: visible;
+  font-size: var(--stage-primary-size);
+  line-height: 1.3;
+  text-overflow: clip;
+  white-space: normal;
+}

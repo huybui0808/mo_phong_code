@@ -1,0 +1,144 @@
+.concept-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow: auto;
+  padding: 7px;
+  border: 1px solid #d9d1c0;
+  border-radius: 10px;
+  background: #fffdf8;
+  scrollbar-width: thin;
+}
+.concept-dp-table {
+  width: max-content;
+  min-width: min(100%, 420px);
+  margin: 0 auto;
+  border-collapse: separate;
+  border-spacing: 2px;
+  color: var(--ink);
+  font: 10px var(--mono);
+}
+.concept-dp-table th,
+.concept-dp-table td {
+  min-width: 34px;
+  height: 27px;
+  padding: 4px 6px;
+  border: 1px solid #c8c1b2;
+  border-radius: 4px;
+  background: #f5f0e6;
+  text-align: center;
+  white-space: nowrap;
+}
+.concept-dp-table thead th,
+.concept-dp-table tbody th {
+  background: #e9e2d3;
+  color: #52617a;
+  font-weight: 600;
+}
+.concept-dp-table td {
+  transition:
+    background 0.22s,
+    border-color 0.22s,
+    color 0.22s,
+    box-shadow 0.22s;
+}
+.concept-dp-table td.dp-cell-active {
+  position: relative;
+  border-color: #a36d08;
+  background: var(--state-primary);
+  color: #513907;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px #f1b52e35;
+}
+.chessboard {
+  width: min(350px, 82vw);
+  aspect-ratio: 1;
+  grid-template-columns: repeat(var(--queen-count, 4), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--queen-count, 4), minmax(0, 1fr));
+  margin-top: 12px;
+}
+#view-simulation #model-stage .queen-scene {
+  gap: clamp(8px, 1cqw, 12px);
+  padding: clamp(8px, 1cqw, 12px) 10px;
+}
+#view-simulation #model-stage .queen-scene > .scene-label {
+  position: static;
+  inset: auto;
+  align-self: stretch;
+  width: 100%;
+  max-width: 100%;
+  line-height: 1.35;
+}
+#view-simulation #model-stage .queen-scene > .chessboard {
+  margin-top: 0;
+  flex: 0 0 auto;
+}
+#view-simulation #model-stage .queen-caption {
+  min-height: 42px;
+  max-width: 100%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  line-height: 1.35;
+  box-sizing: border-box;
+}
+.chess-square {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(10px, calc(104px / var(--queen-count, 4)), 28px);
+}
+.queen-candidate {
+  box-shadow: inset 0 0 0 3px #d79621 !important;
+  background: #ffe5a4 !important;
+}
+.queen-conflict {
+  box-shadow: inset 0 0 0 3px #b74c43 !important;
+  background: #f4b5a8 !important;
+  color: #762e27 !important;
+}
+.queen-probe {
+  font-size: 0.82em;
+  line-height: 1;
+  color: #67480a;
+  animation: queen-probe-arrive 0.28s ease-out both;
+}
+.queen-conflict .queen-probe {
+  color: #8d3029;
+}
+.queen-caption {
+  min-height: 20px;
+  text-align: center;
+  color: #586780;
+  font: 500 10px var(--mono);
+}
+@keyframes queen-probe-arrive {
+  from {
+    opacity: 0.25;
+    scale: 0.65;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@media (max-width: 560px) {
+  .concept-table-wrap {
+    padding: 4px;
+  }
+  .concept-dp-table th,
+  .concept-dp-table td {
+    min-width: 25px;
+    height: 24px;
+    padding: 3px;
+    font-size: 8px;
+  }
+  .chessboard {
+    width: min(290px, 82vw);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .queen-probe {
+    animation: none;
+  }
+}

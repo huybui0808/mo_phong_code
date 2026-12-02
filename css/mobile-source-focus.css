@@ -1,0 +1,328 @@
+.mobile-code-focus {
+  display: none;
+}
+
+#view-simulation .code-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+#view-simulation .code-panel-head > div {
+  min-width: 0;
+}
+#view-simulation .code-panel-head .language-tag { margin-left: auto; }
+
+@media (max-width: 600px) {
+  #view-simulation .mobile-code-focus {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 16;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 18px;
+    min-height: 36px;
+    margin: 0 0 6px;
+    padding: 4px 8px;
+    border: 1px solid var(--ink);
+    border-left: 3px solid var(--teal);
+    border-radius: 7px;
+    background: var(--white);
+    box-shadow: 0 2px 0 #18274812;
+  }
+
+  #view-simulation .mobile-code-focus-label {
+    min-width: 0;
+    max-width: 104px;
+    overflow: hidden;
+    color: #277f75;
+    font: 600 9px/1.25 var(--mono);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  #view-simulation .mobile-code-focus-line {
+    min-width: 0;
+    padding-left: 12px;
+    border-left: 2px solid #d9e0d9;
+    max-height: 2.7em;
+    overflow: auto;
+    color: var(--ink);
+    font: 500 11px/1.4 var(--mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  #view-simulation .mobile-code-focus-line .syntax-keyword,
+  #view-simulation .mobile-code-focus-line .syntax-type {
+    color: #2459a6;
+  }
+
+  #view-simulation .workbench {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The phone view leads with the model and keeps optional detail one tap away. */
+@media (max-width: 600px) {
+  .topbar {
+    height: 48px;
+    min-height: 48px;
+    flex-wrap: nowrap;
+    gap: 5px;
+    padding: 0 8px;
+    overflow: hidden;
+  }
+
+  .brand { flex: none; margin-right: 0; }
+  .brand-mark { width: 30px; height: 30px; }
+  .brand-copy { display: none; }
+  .main-nav {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 42px;
+    gap: 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
+  }
+  .main-nav::-webkit-scrollbar { display: none; }
+  .nav-link {
+    flex: none;
+    min-height: 36px;
+    padding: 0 7px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .settings-control { flex: none; }
+  .settings-toggle {
+    width: auto;
+    min-width: fit-content;
+    min-height: 34px;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 6px;
+  }
+  .settings-toggle span {
+    position: static;
+    width: auto;
+    height: auto;
+    display: inline;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    border: 0;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  #view-simulation.view {
+    min-height: calc(100svh - 48px);
+    padding: 7px 10px 12px;
+  }
+  #view-simulation .lesson-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 0;
+    margin: 0 0 5px;
+  }
+  #view-simulation .lesson-heading {
+    display: block;
+    width: auto;
+    min-height: 0;
+  }
+  #view-simulation .lesson-heading .eyebrow,
+  #view-simulation .lesson-heading > p { display: none; }
+  #view-simulation .lesson-heading h1 {
+    margin: 0;
+    overflow: hidden;
+    font-size: clamp(16px, 4.8vw, 19px);
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #view-simulation .lesson-menu { min-width: 0; }
+  #view-simulation .lesson-menu-toggle {
+    min-width: 100px;
+    min-height: 40px;
+    gap: 6px;
+    padding: 4px 7px;
+  }
+  #view-simulation .lesson-picker-icon { width: 27px; height: 27px; }
+  #view-simulation .lesson-picker-copy { gap: 0; }
+  #view-simulation .lesson-picker-copy strong { font-size: 11px; }
+  #view-simulation .lesson-picker-copy small { display: none; }
+  #view-simulation .lesson-picker-chevron { width: 13px; height: 13px; }
+
+  #view-simulation .model-panel {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 8px 9px;
+  }
+  #view-simulation .panel-topline { align-items: center; padding-bottom: 4px; }
+  #view-simulation .panel-topline > div { min-width: 0; overflow: hidden; }
+  #view-simulation .panel-topline .section-kicker { display: none; }
+  #view-simulation .model-caption {
+    display: block;
+    overflow: hidden;
+    font-size: clamp(12px, 3.6vw, 14px);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #view-simulation .step-count {
+    flex: none;
+    padding: 5px 8px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  #view-simulation .model-stage {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: clamp(230px, 32svh, 300px);
+  }
+  #view-simulation #model-stage .oop-summary-pair .oop-class-box {
+    min-width: 0;
+    max-width: 100%;
+    padding-inline: 4px;
+  }
+  #view-simulation #model-stage .oop-summary-pair .oop-class-box header,
+  #view-simulation #model-stage .oop-summary-pair .oop-class-box > div {
+    overflow-wrap: anywhere;
+  }
+  #view-simulation .model-legend,
+  #view-simulation .inspector-heading { display: none; }
+  #view-simulation .state-inspector {
+    margin-top: 3px;
+    padding: 3px 5px 4px;
+  }
+  #view-simulation #variable-list { gap: 4px; }
+  #view-simulation .variable-item small { display: none; }
+
+  #view-simulation .code-panel {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 8px 9px;
+  }
+  #view-simulation .code-panel > .data-editor { margin-bottom: 4px; }
+  #view-simulation .code-panel > .data-editor summary {
+    min-height: 38px;
+    padding: 5px 8px;
+  }
+  #view-simulation .code-panel-head {
+    flex: none;
+    min-height: 38px;
+    padding: 5px 8px;
+  }
+  #view-simulation .code-panel-head + .code-view {
+    height: min(42svh, 340px);
+    min-height: 0;
+    flex: none;
+    margin: 4px 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  #view-simulation .code-panel .step-explainer {
+    margin-top: 6px;
+    padding: 8px;
+  }
+  #view-simulation .code-foot { display: none; }
+
+  #view-simulation .playback-bar {
+    position: static;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 5px;
+    min-height: 46px;
+    margin: 6px 0 0;
+    padding: 5px;
+  }
+  #view-simulation .playback-main {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    gap: 4px;
+    min-width: 0;
+  }
+  #view-simulation .play-button,
+  #view-simulation .step-button {
+    min-height: 36px;
+    padding: 4px 8px;
+    white-space: nowrap;
+  }
+  #view-simulation .reset-button {
+    flex: none;
+    width: 34px;
+    min-width: 34px;
+    min-height: 36px;
+    padding: 4px;
+  }
+  #view-simulation .reset-button span { display: none; }
+  #view-simulation .timeline-explorer {
+    display: grid !important;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    padding: 0 2px;
+    font-size: 9px;
+  }
+  #view-simulation .playback-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 17px;
+  }
+  #view-simulation .playback-main { grid-column: 1; grid-row: 1; }
+  #view-simulation .playback-tools { grid-column: 2; grid-row: 1; }
+  #view-simulation #timeline-seek { width: 100%; min-width: 0; height: 14px; margin: 0; }
+  #view-simulation .playback-tools select { font-size: 10px; }
+  #view-simulation .playback-tools { flex: none; gap: 0; }
+  #view-simulation .playback-tools > label,
+  #view-simulation .step-progress { display: none; }
+  #view-simulation .playback-tools select {
+    min-width: 62px;
+    max-width: 74px;
+    min-height: 36px;
+    padding: 4px 18px 4px 7px;
+  }
+  body:has(#view-simulation.active) .footer { display: none; }
+}
+
+@media (max-width: 380px) {
+  #view-simulation .lesson-menu-toggle {
+    width: 42px;
+    min-width: 42px;
+    justify-content: center;
+    padding: 5px;
+  }
+  #view-simulation .lesson-picker-copy,
+  #view-simulation .lesson-picker-chevron { display: none; }
+  #view-simulation .lesson-picker-icon { width: 27px; height: 27px; }
+  #view-simulation .play-button { padding-inline: 6px; }
+  #view-simulation .step-button { padding-inline: 6px; }
+  #view-simulation .step-button-label { display: none; }
+}
+
+@media (max-width: 600px) and (max-height: 700px) {
+  #view-simulation .model-stage { min-height: 220px; }
+  #view-simulation .mobile-code-focus-line {
+    max-height: 1.4em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,655 @@
+/* Thư viện: thẻ bài học đồng bộ với bàn học mô hình giấy. */
+.library-count{min-width:150px;display:grid;justify-items:center;gap:3px;padding:11px 15px;border:1px solid #c9c3b6;border-radius:13px;background:#fffdf8;box-shadow:2px 3px 0 #18274810}
+.library-count b{font:700 23px var(--mono);color:#247f73;line-height:1}
+.library-count span{font-size:10px;color:#647189}
+.catalog-layout{grid-template-columns:220px minmax(0,1fr);gap:20px}
+.catalog-categories{padding-right:14px}
+.catalog-categories>div{display:grid;gap:5px}
+.category-button{width:100%;min-height:42px;padding:7px 9px;border:1px solid transparent;border-radius:9px;background:transparent;color:#50607a;text-align:left}
+.category-button:hover{background:#fffdf8;border-color:#d8d2c5}
+.category-button.active{background:#d7f0e9;border-color:#9ccfc0;color:#185d55}
+.category-button span{font-size:11px;font-weight:650}
+.category-button small{font:10px var(--mono);color:#718097}
+.catalog-note{padding:0 4px}
+.catalog-result-head{padding:3px 0 10px;border-bottom:1px solid #ded8cb}
+.catalog-result-head h2{margin:0;font-size:13px}
+.catalog-result-head p{margin:0;color:#748097;font-size:10px}
+.lesson-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch;padding-top:13px}
+.lesson-card{min-width:0;min-height:315px;display:flex;flex-direction:column;gap:9px;padding:12px;border:1px solid #d4cec1;border-radius:14px;background:#fffdf8;box-shadow:0 2px 0 #1827480e;transition:border-color .18s,box-shadow .18s,transform .18s}
+.lesson-card:hover,.lesson-card:focus-within{transform:translateY(-2px);border-color:#77b6a7;box-shadow:0 7px 18px #18274812}
+.lesson-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:18px}
+.lesson-card-top .section-kicker{font-size:8px;letter-spacing:.5px}
+.lesson-status{flex:none;padding:4px 6px;border:1px solid #b5d8ca;border-radius:20px;background:#e1f2e9;color:#286b54;font:600 8px var(--mono);white-space:nowrap}
+.lesson-card.planned .lesson-status{border-color:#dad1bd;background:#f3eee3;color:#7a725f}
+.lesson-preview{height:132px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden;border:1px solid #e1dacb;border-radius:10px;background-color:#fbf7ed;background-image:radial-gradient(#d2caba .6px,transparent .7px);background-size:14px 14px}
+.preview-world{width:100%;height:100px;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 12px;isolation:isolate}
+.preview-caption{position:absolute;right:8px;bottom:5px;color:#65728a;font:500 8px var(--mono);letter-spacing:.3px}
+.lesson-card h3{margin:1px 0 0;font-size:13px;line-height:1.35;letter-spacing:-.15px}
+.lesson-card p{margin:0;color:#65728a;font-size:10px;line-height:1.5}
+.lesson-card>.small-button,.lesson-card>.planned-label{margin-top:auto;align-self:flex-start}
+.lesson-card>.small-button{min-height:30px;padding-inline:10px}
+.planned-label{font-size:9px}
+.mini-sort-bars{height:75px;display:flex;align-items:flex-end;gap:5px;padding:0 5px 13px;border-bottom:2px solid #263452}
+.mini-sort-bars i{width:20px;height:var(--h);position:relative;display:grid;place-items:start center;padding-top:4px;border:1px solid #273554;border-radius:4px 4px 0 0;background:#cbbce8;color:#182748;font:8px var(--mono);font-style:normal}
+.mini-sort-bars i.emphasis{background:#f1b52e}.mini-sort-bars i.emphasis.two{background:#f2a08f}.mini-sort-bars i.settled{background:#9bd4a7}
+.mini-sort-arrow{position:absolute;top:9px;left:41%;color:#1e8073;font:700 18px var(--mono)}
+.mini-sort-key{position:absolute;top:10px;right:13%;padding:4px 6px;border:1px solid #223250;border-radius:6px;background:#f8dda0;font:8px var(--mono)}
+.mini-pointer{position:absolute;top:5px;left:35%;color:#16877b;font:600 9px var(--mono)}
+.mini-array,.mini-linear{display:flex;align-items:center;gap:4px}
+.mini-array i,.mini-linear i{width:31px;height:35px;display:grid;place-items:center;border:1px solid #243353;border-radius:6px;background:#cbbce8;font:10px var(--mono);font-style:normal}
+.mini-array i.active,.mini-linear i.active{background:#f1b52e}
+.mini-flow-arrow{color:#b47a22;font:700 17px var(--mono)}
+.mini-bowl{width:62px;height:39px;display:grid;place-items:center;border:1px solid #263452;border-radius:8px 8px 17px 17px;background:#e3ddf0;font:10px var(--mono)}
+.mini-bowl small{font-size:7px;color:#708098}.mini-bowl b{padding:2px 6px;border-radius:5px;background:#f8dda0}
+.mini-grid{display:grid;grid-template-columns:repeat(4,25px);gap:3px}
+.mini-grid i{height:20px;display:grid;place-items:center;border:1px solid #273554;border-radius:3px;background:#f4f0e6;font:7px var(--mono);font-style:normal}
+.mini-grid i.active{background:#f1b52e}.mini-grid-pointer{position:absolute;top:10px;left:14%;color:#148477;font:600 8px var(--mono)}
+.mini-string{display:flex;gap:4px;padding-top:12px}
+.mini-string i{width:25px;height:29px;display:grid;place-items:center;border:1px solid #263452;border-radius:5px;background:#cbbce8;font:10px var(--mono);font-style:normal}
+.mini-string i.active{background:#f1b52e}
+.mini-char-pointer{position:absolute;top:9px;color:#227e73;font:7px var(--mono)}.mini-char-pointer.left{left:15%}.mini-char-pointer.right{right:15%}
+.mini-rods{height:85px;display:flex;align-items:flex-end;gap:17px;padding-bottom:7px;border-bottom:4px solid #bfb7d0}
+.mini-rods .rod{width:35px;height:76px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;border-bottom:0;font-style:normal}
+.mini-rods .rod:before{content:'';position:absolute;bottom:0;width:2px;height:72px;background:#4d5970;z-index:-1}
+.mini-rods .disk{height:12px;display:block;border:1px solid #263452;border-radius:4px;background:#b7a3df;z-index:1}
+.mini-rods .d1{width:20px;background:#f2a08f}.mini-rods .d2{width:29px;background:#f1b52e}.mini-rods .d3{width:37px;background:#cbbce8}
+.mini-rods .target{border-bottom:3px solid #28a99d}
+.mini-motion-arrow{position:absolute;top:7px;left:51%;color:#b47a22;font-size:19px}
+.mini-chess{width:82px;height:82px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);border:1px solid #263452}
+.mini-chess i{display:grid;place-items:center;background:#fffdf8;font-size:13px;color:#b27a12;font-style:normal}.mini-chess i:nth-child(4n+2),.mini-chess i:nth-child(4n+4){background:#cbbce8}.mini-chess i:nth-child(n+5):nth-child(-n+8),.mini-chess i:nth-child(n+13){background:#dcd5f2}.mini-chess i.queen{background:#f8dda0}
+.mini-branch-note{position:absolute;right:13%;bottom:14px;padding:3px 6px;border-radius:5px;background:#d9f0e5;color:#276b54;font:8px var(--mono)}
+.mini-graph,.mini-tree{width:130px;height:86px;position:relative}
+.mini-graph .node,.mini-tree .node{position:absolute;z-index:2;width:23px;height:23px;display:grid;place-items:center;border:1px solid #243353;border-radius:50%;background:#cbbce8;font:8px var(--mono);font-style:normal}
+.mini-graph .node.n1{left:10px;top:33px;background:#f1b52e}.mini-graph .node.n2{left:54px;top:8px;background:#9bd4a7}.mini-graph .node.n3{right:12px;top:33px;background:#f2a08f}.mini-graph .node.n4{left:54px;bottom:2px;background:#9bd4a7}
+.mini-graph .edge,.mini-tree .edge{position:absolute;height:2px;background:#45536d;transform-origin:left center}
+.mini-graph .e1{left:29px;top:39px;width:36px;transform:rotate(-28deg)}.mini-graph .e2{left:73px;top:24px;width:36px;transform:rotate(29deg)}.mini-graph .e3{left:29px;top:46px;width:36px;transform:rotate(29deg)}.mini-graph .e4{left:73px;top:61px;width:36px;transform:rotate(-29deg)}
+.mini-queue{position:absolute;right:6px;bottom:3px;padding:3px 5px;border:1px solid #c6c1b5;border-radius:5px;background:#fffdf8;color:#596982;font:7px var(--mono)}
+.mini-tree .node{width:20px;height:20px}.mini-tree .root{left:55px;top:2px;background:#f1b52e}.mini-tree .l{left:24px;top:34px;background:#9bd4a7}.mini-tree .r{right:24px;top:34px;background:#9bd4a7}.mini-tree .ll{left:5px;bottom:1px}.mini-tree .rr{right:5px;bottom:1px}
+.mini-tree .e1{left:64px;top:20px;width:36px;transform:rotate(126deg)}.mini-tree .e2{left:66px;top:20px;width:36px;transform:rotate(54deg)}.mini-tree .e3{left:31px;top:51px;width:28px;transform:rotate(132deg)}.mini-tree .e4{right:17px;top:51px;width:28px;transform:rotate(48deg)}
+.mini-tree-order{position:absolute;right:-13px;bottom:7px;color:#6a7790;font:7px var(--mono)}
+.mini-pointer-card{width:68px;height:50px;display:grid;place-items:center;border:1px solid #263452;border-radius:7px;background:#d7f0e9;color:#35516a;font:8px var(--mono)}
+.mini-pointer-card b{padding:3px 5px;border-radius:4px;background:#fffdf8;font:8px var(--mono)}.mini-pointer-card span{position:absolute;left:44%;top:49px;color:#178276;font-size:19px}
+.mini-memory-cell{width:59px;height:61px;display:grid;place-items:center;border:2px solid #263452;border-radius:7px;background:#f8dda0;font:10px var(--mono)}
+.mini-memory-cell small,.mini-memory-cell em{color:#66748b;font:7px var(--mono);font-style:normal}
+.mini-linear{padding:6px 7px;border-block:3px solid #253452;background:#f4f0e6}.mini-linear i{width:28px;height:31px}
+.mini-linear-arrow{font:18px var(--mono);color:#b47a22}.mini-linear-result{padding:6px;border:1px solid #263452;border-radius:6px;background:#d7f0e9;font:7px var(--mono)}
+.mini-items{display:flex;gap:5px}.mini-items i{width:37px;height:37px;display:grid;place-items:center;border:1px solid #263452;border-radius:6px;background:#e4dcf2;color:#237d72;font-style:normal}
+.mini-items small{display:block;font:6px var(--mono);color:#51627c}
+.mini-dp-grid{display:grid;grid-template-columns:repeat(6,16px);gap:2px}.mini-dp-grid i{height:16px;display:grid;place-items:center;border:1px solid #62708b;background:#fffdf8;font:6px var(--mono);font-style:normal}.mini-dp-grid i.active{background:#f1b52e}
+.mini-input-token{position:absolute;top:8px;padding:4px 7px;border:1px solid #263452;border-radius:6px;background:#cbbce8;font:8px var(--mono)}
+.mini-diamond{position:absolute;top:36px;width:43px;height:32px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#f1b52e;font:7px var(--mono)}
+.mini-branches{position:absolute;bottom:0;display:flex;gap:24px}.mini-branches i{padding:4px 6px;border:1px solid #263452;border-radius:5px;background:#d9f0e5;font:7px var(--mono);font-style:normal}.mini-branches i:last-child{background:#f4b5a8}
+.mini-class{width:104px;padding:7px;border:1px solid #263452;border-radius:6px;background:#f8dda0;font:8px var(--mono);box-shadow:2px 2px 0 #18274820}
+.mini-class small{display:block;margin-top:5px;color:#647189;font:7px var(--mono)}
+.mini-objects{display:flex;gap:5px}.mini-objects i{padding:7px;border:1px solid #263452;border-radius:6px;background:#9bd4a7;font:8px var(--mono);font-style:normal}
+.mini-call-tree{width:145px;height:80px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);justify-items:center;align-items:center;position:relative}
+.mini-call-tree i{z-index:1;padding:4px 6px;border:1px solid #263452;border-radius:5px;background:#dcd5f2;font:7px var(--mono);font-style:normal}.mini-call-tree .root{grid-column:1/3;background:#f1b52e}.mini-call-tree>span{position:absolute;top:27px;width:1px;height:21px;background:#53627c}.mini-call-tree>b{grid-column:1/3;color:#247f73;font:8px var(--mono)}
+.lesson-card:hover .preview-sort .mini-sort-bars i.emphasis{animation:mini-sort-shift .64s cubic-bezier(.25,.7,.3,1) 1}
+.lesson-card:hover .preview-array .mini-pointer{animation:mini-pointer-pass 1.2s ease-in-out 1}
+.lesson-card:hover .preview-string .mini-char-pointer{animation:mini-string-close .8s ease-out 1}
+.lesson-card:hover .preview-hanoi .disk.d1{animation:mini-disk-move 1.1s cubic-bezier(.4,0,.2,1) 1}
+.lesson-card:hover .preview-graph .node.n2,.lesson-card:hover .preview-tree .node{animation:mini-node-mark .55s ease-out 1}
+@keyframes mini-sort-shift{0%,100%{translate:0 0}30%{translate:0 -9px}70%{translate:16px -9px}}
+@keyframes mini-pointer-pass{0%{left:20%}55%{left:54%}100%{left:20%}}
+@keyframes mini-string-close{to{translate:8px 0}}
+@keyframes mini-disk-move{0%{translate:0 0}24%{translate:0 -45px}70%{translate:46px -45px}100%{translate:46px 0}}
+@keyframes mini-node-mark{50%{background:#f1b52e;scale:1.12}}
+@media(max-width:1050px){.lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.catalog-layout{grid-template-columns:1fr}.catalog-categories{padding:0 0 10px;border-right:0;border-bottom:1px solid #d4cec1}.catalog-categories>div{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.lesson-card{min-height:305px;padding:9px}.lesson-card-top .section-kicker{font-size:7px}.lesson-status{font-size:7px}.lesson-card h3{font-size:12px}}
+@media(max-width:480px){.lesson-grid{grid-template-columns:1fr}.lesson-card{min-height:0}.lesson-preview{height:124px}.lesson-card p{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.lesson-card,.lesson-card:hover{transition:none;transform:none}.lesson-card:hover .mini-sort-bars i,.lesson-card:hover .mini-pointer,.lesson-card:hover .mini-char-pointer,.lesson-card:hover .mini-disk,.lesson-card:hover .mini-graph .node,.lesson-card:hover .mini-tree .node{animation:none}}
+
+/* Minh họa riêng cho nhóm nền tảng, tìm kiếm nhị phân và Two Sum. */
+.preview-variables .preview-world,.preview-io .preview-world,.preview-operators .preview-world{gap:7px}
+.mini-type-cards{display:flex;gap:4px;align-items:center}
+.mini-type-cards i{width:37px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #263452;border-radius:6px;background:#ded7f0;color:#263452;font-style:normal;box-shadow:2px 2px 0 #18274818}
+.mini-type-cards i:nth-child(2){background:#d2eee5}.mini-type-cards i:nth-child(3){background:#f6d98e}.mini-type-cards i:nth-child(4){background:#f4b2a3}
+.mini-type-cards b{font:600 9px var(--mono)}.mini-type-cards small{color:#63718a;font:7px var(--mono)}
+.mini-memory-stack{display:grid;gap:4px}.mini-memory-stack span{min-width:70px;padding:6px 7px;border:1px solid #263452;border-radius:5px;background:#fffdf8;color:#34415a;font:7px var(--mono)}
+.mini-terminal{width:64px;height:48px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:5px;border:1px solid #263452;border-radius:6px;background:#fffdf8;box-shadow:2px 2px 0 #18274818}
+.mini-terminal small{color:#63718a;font:7px var(--mono)}.mini-terminal b{overflow:hidden;color:#263452;font:600 8px var(--mono);white-space:nowrap}.mini-terminal.stdin{background:#e8e1f3}.mini-terminal.stdout{background:#d2eee5}
+.mini-io-variable{width:48px;height:48px;display:grid;align-content:center;justify-items:center;gap:4px;border:2px solid #247f73;border-radius:8px;background:#d2eee5;color:#263452}
+.mini-io-variable small{font:7px var(--mono);color:#63718a}.mini-io-variable b{font:600 11px var(--mono)}
+.preview-operators .preview-world{flex-direction:column;gap:5px}
+.mini-expression{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid #d5cebf;border-radius:7px;background:#fffdf8;color:#253452;font:9px var(--mono);box-shadow:2px 2px 0 #18274812}
+.mini-expression i{min-width:24px;padding:4px 3px;border:1px solid #263452;border-radius:5px;background:#ded7f0;text-align:center;font-style:normal}.mini-expression b{color:#a76611;font:700 12px var(--mono)}
+.mini-expression strong{padding:4px 6px;border-radius:5px;background:#d2eee5;color:#185d55;font:700 9px var(--mono)}.mini-expression.secondary{scale:.88;opacity:.82}
+.preview-binary .preview-world,.preview-two-sum .preview-world{flex-direction:column;gap:3px}
+.mini-binary{width:100%;max-width:260px;position:relative;padding:17px 3px 4px}
+.mini-binary-markers,.mini-binary-cells{display:grid;grid-template-columns:repeat(7,minmax(20px,1fr));gap:3px}
+.mini-binary-markers{height:17px;position:relative;align-items:center}.mini-binary-markers i{justify-self:center;color:#247f73;font:600 7px var(--mono);font-style:normal}.mini-binary-markers i:first-child{position:absolute;left:7.15%;transform:translateX(-50%);transition:left .85s ease-out}.mini-binary-markers i:nth-child(2){grid-column:4;transition:opacity .3s}.mini-binary-markers i:nth-child(3){grid-column:7}
+.mini-binary-cells i{height:27px;display:grid;place-items:center;border:1px solid #263452;border-radius:5px;background:#ded7f0;color:#253452;font:8px var(--mono);font-style:normal;transition:opacity .2s,background .2s}
+.mini-binary-cells i.outside{opacity:.28}.mini-binary-cells i.mid{background:#f1b52e;box-shadow:0 0 0 2px #f1b52e40}
+.mini-binary-range{position:absolute;inset:15px 2px 1px;border:1px solid #247f73;border-radius:7px;pointer-events:none;transition:left .3s,right .3s}
+.mini-binary-note{color:#65728a;font:7px var(--mono)}
+.mini-two-sum{width:100%;max-width:250px;position:relative;padding:5px 3px 0}
+.mini-two-cells{display:flex;justify-content:center;gap:4px;padding:13px 0 5px;border-bottom:2px solid #263452}
+.mini-two-cells i{width:31px;height:31px;display:grid;place-items:center;border:1px solid #263452;border-radius:5px;background:#ded7f0;color:#253452;font:9px var(--mono);font-style:normal}
+.mini-two-cells i:first-child,.mini-two-cells i:nth-last-child(2){background:#f1b52e}.mini-two-pointer{position:absolute;top:0;color:#247f73;font:700 8px var(--mono)}
+.mini-two-pointer.left{left:9%}.mini-two-pointer.right{right:9%}.mini-two-equation{display:flex;align-items:center;justify-content:center;gap:4px;color:#65728a;font:7px var(--mono);white-space:nowrap}.mini-two-equation b{color:#a76611;font-size:11px}
+.lesson-card:hover .preview-variables .mini-type-cards i:nth-child(2),.lesson-card:hover .preview-io .mini-io-variable,.lesson-card:hover .preview-operators .mini-expression strong{animation:mini-card-mark .6s ease-out 1}
+.lesson-card:hover .preview-binary .mini-binary-range{animation:mini-binary-contract .85s ease-out 1 forwards}
+.lesson-card:hover .preview-binary .mini-binary-cells i:nth-child(-n+4){animation:mini-binary-fade .85s ease-out 1 forwards}
+.lesson-card:hover .preview-binary .mini-binary-markers i:first-child{left:64.3%}
+.lesson-card:hover .preview-binary .mini-binary-markers i:nth-child(2){opacity:0}
+.lesson-card:hover .preview-two-sum .mini-two-pointer.right{animation:mini-two-right-retreat .9s ease-in-out 1}
+@keyframes mini-card-mark{50%{translate:0 -5px;box-shadow:0 0 0 4px #28a99d35}}
+@keyframes mini-binary-contract{0%{left:0;right:0}100%{left:55%;right:0}}
+@keyframes mini-binary-fade{0%{opacity:1}100%{opacity:.28}}
+@keyframes mini-two-right-retreat{0%,100%{translate:0 0}50%{translate:-35px 0}}
+@media(prefers-reduced-motion:reduce){.lesson-card:hover .mini-type-cards i,.lesson-card:hover .mini-io-variable,.lesson-card:hover .mini-expression strong,.lesson-card:hover .mini-binary-range,.lesson-card:hover .mini-two-pointer{animation:none!important}}
+
+/* Thẻ có hình riêng theo cấu trúc và thao tác của từng nhóm bài. */
+.preview-sum-range .preview-world,.preview-pattern .preview-world,.preview-times-table .preview-world,.preview-number .preview-world,.preview-factorial .preview-world{flex-direction:column;gap:3px}
+.mini-sum-range{width:min(250px,100%);position:relative;display:grid;justify-items:center;gap:4px;padding:5px 7px}
+.mini-sum-numbers{display:flex;gap:5px;padding-bottom:7px;border-bottom:2px solid #263452}
+.mini-sum-numbers i{width:27px;height:25px;display:grid;place-items:center;border:1px solid #263452;border-radius:5px;background:#d8cfee;color:#253452;font:8px var(--mono);font-style:normal}
+.mini-sum-numbers i.current{background:#f1b52e;box-shadow:0 0 0 2px #f1b52e38}
+.mini-sum-arrow{position:absolute;top:28px;left:50%;color:#247f73;font:700 13px var(--mono)}
+.mini-sum-bowl{min-width:127px;margin-top:3px;padding:4px 8px;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #263452;border-radius:7px 7px 14px 14px;background:#e2dced;color:#253452}
+.mini-sum-bowl small{color:#68758c;font:7px var(--mono)}.mini-sum-bowl b{font:600 8px var(--mono)}
+.mini-pattern{display:grid;justify-items:center;gap:2px;color:#65728a;font:7px var(--mono)}
+.mini-pattern>small{position:absolute;top:4px;left:calc(50% - 68px);color:#247f73}.mini-pattern>div{display:flex;gap:4px}
+.mini-pattern>div i{width:13px;height:13px;display:grid;place-items:center;border:1px solid #477e70;border-radius:4px;background:#a8ded1;color:#185d55;font:8px var(--mono);font-style:normal}
+.mini-pattern>div i.current{background:#f1b52e;border-color:#a77312}.mini-pattern>b{margin-top:2px;font:7px var(--mono);font-weight:500}
+.mini-loop-demo{display:grid;grid-template-columns:repeat(var(--mini-loop-cols),12px);grid-template-rows:repeat(var(--mini-loop-rows),12px);gap:2px;align-content:center;justify-content:center;max-width:100%;}
+.mini-loop-demo i{width:12px;height:12px;display:grid;place-items:center;border:1px solid #637394;border-radius:3px;background:#d5cbed;color:#293b5b;font:600 7px var(--mono);font-style:normal;transition:background-color .2s,color .2s;}
+.mini-loop-demo i.space{border-color:transparent;background:transparent;}
+.mini-loop-demo i.alternate{background:#f3d585;border-color:#b58b35;}
+.mini-loop-demo i.current{background:#f1b52e;border-color:#8f650d;color:#4b3508;}
+.mini-loop-demo i.numeric{font-size:6px;}
+.mini-times{display:grid;gap:2px;padding:5px;border:1px solid #cfc7b9;border-radius:7px;background:#fffdf8}
+.mini-times>div{display:grid;grid-template-columns:repeat(4,22px);gap:2px}.mini-times i{height:17px;display:grid;place-items:center;border:1px solid #cbc5b9;border-radius:3px;background:#f1ecdf;color:#36435c;font:7px var(--mono);font-style:normal}
+.mini-times .mini-times-head i:first-child{background:#ded7f0}.mini-times i.current{background:#f1b52e;border-color:#a77312}.mini-times>b{justify-self:center;margin-top:2px;color:#68758c;font:7px var(--mono)}
+.mini-number{display:grid;grid-template-columns:auto auto;align-items:center;gap:4px 10px;color:#65728a;font:7px var(--mono)}
+.mini-number-card{grid-row:1/3;min-width:64px;padding:4px 8px;display:grid;justify-items:center;gap:3px;border:1.5px solid #263452;border-radius:8px;background:#e0d9ef}
+.mini-number-card small{font:6px var(--mono)}.mini-number-card b{color:#253452;font:700 18px var(--mono)}.mini-number>span{color:#247f73}.mini-divisors{display:flex;gap:3px}
+.mini-divisors i{width:17px;height:17px;display:grid;place-items:center;border:1px solid #263452;border-radius:50%;background:#e7e1f2;color:#253452;font:7px var(--mono);font-style:normal}.mini-divisors i.current{background:#f1b52e}
+.mini-number>strong{grid-column:1/-1;justify-self:center;padding:3px 7px;border-radius:6px;background:#d2eee5;color:#185d55;font:600 7px var(--mono)}
+.mini-stack-visual{height:83px;min-width:106px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;padding:0 9px 4px;border-bottom:3px solid #263452}
+.mini-stack-visual>small{align-self:flex-start;color:#247f73;font:600 7px var(--mono)}.mini-stack-visual>i{width:72px;height:17px;display:grid;place-items:center;border:1px solid #263452;border-radius:4px;background:#d8cfee;color:#253452;font:8px var(--mono);font-style:normal}
+.mini-stack-visual>i.top{background:#f1b52e}.mini-stack-visual>b{position:absolute;right:10px;bottom:7px;color:#68758c;font:6px var(--mono)}
+.mini-queue-visual{display:grid;justify-items:center;gap:5px;padding:7px 11px;border:1px solid #d4cec1;border-radius:8px;background:#fffdf8}
+.mini-queue-visual>small,.mini-queue-visual>b{color:#68758c;font:7px var(--mono)}.mini-queue-visual>div{display:flex;align-items:center;gap:4px}
+.mini-queue-visual>div i{width:25px;height:25px;display:grid;place-items:center;border:1px solid #263452;border-radius:5px;background:#d8cfee;color:#253452;font:8px var(--mono);font-style:normal}
+.mini-queue-visual>div i.front{background:#f1b52e}.mini-queue-visual>div i.back{background:#a8ded1}.mini-queue-visual>div span{color:#247f73;font:10px var(--mono)}
+.mini-linked-visual{display:flex;align-items:center;gap:3px}.mini-linked-visual>i{width:40px;height:51px;display:grid;justify-items:center;align-content:center;gap:2px;border:1px solid #263452;border-radius:6px;background:#e0d9ef;font-style:normal}
+.mini-linked-visual>i.current{background:#a8ded1}.mini-linked-visual>i small,.mini-linked-visual>i em{color:#68758c;font:6px var(--mono);font-style:normal}.mini-linked-visual>i b{font:600 10px var(--mono)}.mini-linked-visual>span{color:#247f73;font:700 12px var(--mono)}
+.mini-doubly-visual{display:grid;justify-items:center;gap:5px;color:#68758c;font:7px var(--mono)}.mini-doubly-visual>div{display:flex;align-items:center;gap:5px}
+.mini-doubly-visual>div i{width:29px;height:29px;display:grid;place-items:center;border:1px solid #263452;border-radius:6px;background:#d8cfee;color:#253452;font:8px var(--mono);font-style:normal}.mini-doubly-visual>div i.current{background:#f1b52e}.mini-doubly-visual>div span{color:#247f73;font:700 13px var(--mono)}
+.mini-factorial{display:grid;justify-items:center;gap:4px}.mini-factorial>div{display:flex;align-items:center;gap:3px}.mini-factorial>div i{padding:4px 5px;border:1px solid #263452;border-radius:5px;background:#ded7f0;color:#253452;font:7px var(--mono);font-style:normal}.mini-factorial>div i.base{background:#f1b52e}
+.mini-factorial>div span{color:#247f73;font:8px var(--mono)}.mini-factorial>b{color:#185d55;font:600 8px var(--mono)}
+.mini-storage{display:flex;align-items:center;gap:3px}.mini-storage>span{color:#247f73;font:700 13px var(--mono)}.mini-graph-small{scale:.78}
+.mini-adjacency{display:grid;gap:3px;padding:5px;border:1px solid #263452;border-radius:6px;background:#fffdf8}.mini-adjacency i{font:6px var(--mono);font-style:normal;color:#38445b}
+.mini-dfs-visual,.mini-weighted,.mini-mst{position:relative;display:grid;justify-items:center;gap:2px}.mini-dfs-visual>b,.mini-mst>b{color:#185d55;font:7px var(--mono)}.mini-dfs-visual>small{color:#68758c;font:6px var(--mono)}
+.mini-distance{position:absolute;right:-8px;bottom:0;display:grid;gap:2px}.mini-distance i{padding:2px 4px;border:1px solid #d4cec1;border-radius:4px;background:#fffdf8;color:#596982;font:6px var(--mono);font-style:normal}.mini-distance i.best{border-color:#8ac5b2;background:#d2eee5;color:#185d55}
+.mini-graph .edge.selected{height:4px;background:#25897a;box-shadow:0 0 0 2px #25897a2a}
+.mini-maze{display:grid;grid-template-columns:repeat(4,21px);gap:2px;padding:4px;border:1px solid #263452;border-radius:5px;background:#fffdf8}
+.mini-maze i{height:19px;display:grid;place-items:center;border:1px solid #d4cec1;border-radius:2px;background:#f2ecdf;color:#63708a;font:7px var(--mono);font-style:normal}.mini-maze i.path{background:#a8ded1;border-color:#5b9c8e}.mini-maze i.wall{background:#65728a;border-color:#4d5970}.mini-maze i.current{background:#f1b52e;color:#553c0c}.preview-maze .preview-world{flex-direction:column;gap:3px}.preview-maze .preview-world>b{color:#68758c;font:7px var(--mono)}
+.mini-coins{display:grid;grid-template-columns:auto 14px auto;align-items:center;justify-items:center;gap:4px}.mini-coins>div:first-child{display:grid;grid-template-columns:repeat(3,24px);gap:3px}.mini-coins>div:first-child i{width:22px;height:22px;display:grid;place-items:center;border:1px solid #263452;border-radius:50%;background:#f1c75d;color:#604914;font:7px var(--mono);font-style:normal}.mini-coins>div:first-child i.current{background:#ed9a5b}.mini-coins>div:first-child small{grid-column:1/-1;text-align:center;color:#68758c;font:6px var(--mono)}
+.mini-coins>span{color:#247f73;font:700 13px var(--mono)}.mini-coin-table{display:grid;grid-template-columns:repeat(3,19px);gap:2px}.mini-coin-table i{height:17px;display:grid;place-items:center;border:1px solid #263452;background:#e0d9ef;color:#253452;font:6px var(--mono);font-style:normal}.mini-coin-table i.current{background:#f1b52e}.mini-coins>b{grid-column:1/-1;color:#185d55;font:7px var(--mono)}
+.mini-lis{display:grid;justify-items:center;gap:4px}.mini-lis>div{display:flex;gap:4px;padding:4px;border-bottom:2px solid #263452}.mini-lis>div i{width:24px;height:25px;display:grid;place-items:center;border:1px solid #263452;border-radius:5px;background:#ded7f0;color:#253452;font:8px var(--mono);font-style:normal}.mini-lis>div i.chosen{background:#a8ded1;border-color:#4d9d84}.mini-lis>span{color:#247f73;font:7px var(--mono)}.mini-lis>b{color:#185d55;font:7px var(--mono)}
+.mini-lcs{display:grid;justify-items:center;gap:3px;color:#68758c;font:6px var(--mono)}.mini-lcs>div:first-child,.mini-lcs>div:nth-child(2){display:flex;gap:7px}.mini-lcs>div span{color:#253452}.mini-lcs span.match{color:#147b69;font-weight:700}.mini-lcs-grid{width:90px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px}.mini-lcs-grid i{height:13px;display:grid;place-items:center;border:1px solid #cfc7b9;background:#fffdf8;font:6px var(--mono);font-style:normal}.mini-lcs-grid i.match{background:#a8ded1}
+.mini-bst{display:grid;justify-items:center;gap:5px}.mini-bst>div{display:grid;grid-template-columns:repeat(3,25px);grid-template-rows:repeat(3,19px);justify-items:center;align-items:center}.mini-bst>div i{width:19px;height:19px;display:grid;place-items:center;border:1px solid #263452;border-radius:50%;background:#ded7f0;color:#253452;font:7px var(--mono);font-style:normal}.mini-bst>div i:first-child{grid-column:2;background:#f1b52e}.mini-bst>div i:nth-of-type(2){grid-column:1}.mini-bst>div i:nth-of-type(3){grid-column:3}.mini-bst>div i:nth-of-type(4){grid-column:1}.mini-bst>div i:nth-of-type(5){grid-column:2}.mini-bst>div span{color:#247f73;font:8px var(--mono)}.mini-bst>b{color:#68758c;font:7px var(--mono)}
+.mini-heap{display:grid;justify-items:center;gap:5px}.mini-heap>div{display:flex;gap:3px}.mini-heap>div i{width:21px;height:21px;display:grid;place-items:center;border:1px solid #263452;border-radius:50%;background:#ded7f0;color:#253452;font:7px var(--mono);font-style:normal}.mini-heap>div:first-child i:first-child,.mini-heap>div:last-of-type i.current{background:#f1b52e}.mini-heap>b{color:#68758c;font:7px var(--mono)}
+.mini-backtrack{display:grid;justify-items:center;gap:5px}.mini-backtrack>div{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:24px 16px 24px;justify-items:center;align-items:center}.mini-backtrack>div i{padding:4px;border:1px solid #263452;border-radius:5px;background:#ded7f0;color:#253452;font:6px var(--mono);font-style:normal}.mini-backtrack>div i:first-child{grid-column:2;background:#f1b52e}.mini-backtrack>div i.current{grid-column:1;background:#a8ded1}.mini-backtrack>div span{color:#247f73;font:8px var(--mono)}.mini-backtrack>div span:last-child{grid-column:2/4;color:#a7463b}.mini-backtrack>b{color:#68758c;font:7px var(--mono)}
+.mini-pointer-swap{display:grid;justify-items:center;gap:4px}.mini-pointer-swap>div{display:flex;gap:5px}.mini-pointer-swap i{padding:5px;border:1px solid #263452;border-radius:6px;background:#ded7f0;color:#247f73;font:7px var(--mono);font-style:normal}.mini-pointer-swap i b{display:block;margin-top:3px;color:#253452;font:8px var(--mono)}.mini-pointer-swap>span{color:#a76611;font:7px var(--mono)}.mini-pointer-swap .after i{background:#a8ded1;color:#253452}
+.mini-dynamic-array{display:grid;justify-items:center;gap:4px}.mini-dynamic-array>small,.mini-dynamic-array>span{color:#68758c;font:7px var(--mono)}.mini-dynamic-array>div{display:flex;gap:3px}.mini-dynamic-array>div i{width:28px;height:28px;display:grid;place-items:center;border:1px solid #263452;border-radius:4px;background:#a8ded1;color:#253452;font:8px var(--mono);font-style:normal}.mini-dynamic-array>span{padding:3px 6px;border-radius:5px;background:#f3d6cf;color:#8a4c43}
+.mini-inheritance,.mini-poly{display:grid;justify-items:center;gap:4px}.mini-inheritance>div,.mini-poly>div{min-width:83px;padding:5px 8px;border:1px solid #263452;border-radius:6px;background:#ded7f0;color:#253452;text-align:center;font:8px var(--mono)}.mini-inheritance>div small{display:block;margin-top:2px;color:#68758c;font:6px var(--mono)}.mini-inheritance>span,.mini-poly>span{color:#247f73;font:7px var(--mono)}.mini-inheritance .children,.mini-poly .children{display:flex;gap:5px}.mini-inheritance .children i,.mini-poly .children i{padding:5px;border:1px solid #263452;border-radius:5px;background:#a8ded1;color:#253452;font:7px var(--mono);font-style:normal}
+.mini-poly .children i:last-child{background:#f2a08f}
+.mini-hash{display:grid;justify-items:center;gap:4px;color:#68758c;font:7px var(--mono)}.mini-hash>span{padding:4px 7px;border:1px solid #263452;border-radius:5px;background:#ded7f0;color:#253452}.mini-hash>i{color:#247f73;font:700 10px var(--mono);font-style:normal}.mini-hash>div{display:flex;gap:3px}.mini-hash>div b{padding:5px;border:1px solid #263452;border-radius:4px;background:#fffdf8;color:#253452;font:7px var(--mono)}.mini-hash>div b.current{background:#f1b52e}.mini-hash>small{font:6px var(--mono)}
+.mini-structures{display:grid;grid-template-columns:repeat(2,74px);gap:5px}.mini-structures>i{padding:6px;border:1px solid #263452;border-radius:6px;background:#ded7f0;color:#253452;text-align:center;font:7px var(--mono);font-style:normal}.mini-structures>i:nth-child(2){background:#f1c75d}.mini-structures>i:nth-child(3){background:#a8ded1}.mini-structures>i small{display:block;margin-top:3px;color:#68758c;font:6px var(--mono)}
+.mini-complexity{width:170px;height:74px;position:relative;border-left:1px solid #68758c;border-bottom:1px solid #68758c;background:linear-gradient(transparent 49%,#d8d2c6 50%,transparent 51%)}.mini-complexity .axes{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:space-around}.mini-complexity .axes i{color:#68758c;font:6px var(--mono);font-style:normal}.mini-complexity .curve{position:absolute;left:9px;bottom:8px;width:137px;height:38px;border-top:2px solid #25897a;transform:skewY(-8deg);transform-origin:left bottom}.mini-complexity .curve.quadratic{width:100px;height:58px;border-color:#e59d32;transform:skewY(-34deg)}.mini-complexity>small{position:absolute;right:2px;bottom:-15px;color:#68758c;font:6px var(--mono)}
+.lesson-card:hover .preview-sum-range .current,.lesson-card:hover .preview-number .mini-divisors i.current,.lesson-card:hover .preview-times-table .mini-times i.current,.lesson-card:hover .preview-stack .top,.lesson-card:hover .preview-queue .front,.lesson-card:hover .preview-factorial .base,.lesson-card:hover .preview-linked .current,.lesson-card:hover .preview-coin-change .mini-coin-table i.current,.lesson-card:hover .preview-lis .chosen,.lesson-card:hover .preview-hash .current,.lesson-card:hover .preview-weighted-graph .best,.lesson-card:hover .preview-heap .current{animation:mini-focus-step .62s ease-out 1}
+.lesson-card:hover .preview-sum-range .mini-sum-arrow{animation:mini-sum-drop .62s ease-in 1}.lesson-card:hover .preview-pattern .mini-pattern>div:last-of-type i.current{animation:mini-focus-step .62s ease-out 1}.lesson-card:hover .preview-queue .mini-queue-visual .front{animation:mini-queue-leave .7s ease-in-out 1}.lesson-card:hover .preview-linked .mini-linked-visual>span{animation:mini-link-flow .72s ease-in-out 1}.lesson-card:hover .preview-maze .mini-maze .current{animation:mini-maze-light .8s ease-in-out 1}.lesson-card:hover .preview-mst .edge.selected{animation:mini-edge-select .7s ease-out 1}.lesson-card:hover .preview-polymorphism .children i{animation:mini-object-choice .65s ease-out 1}
+@keyframes mini-focus-step{50%{translate:0 -4px;box-shadow:0 0 0 3px #f1b52e45}}
+@keyframes mini-sum-drop{50%{translate:0 7px;color:#a76611}}
+@keyframes mini-queue-leave{50%{translate:-7px 0;opacity:.55}}
+@keyframes mini-link-flow{50%{color:#e1a12e;scale:1.22}}
+@keyframes mini-maze-light{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 2px #25897a55}}
+@keyframes mini-edge-select{50%{background:#e1a12e;box-shadow:0 0 0 3px #e1a12e3d}}
+@keyframes mini-object-choice{50%{translate:0 -4px;box-shadow:0 0 0 3px #25897a35}}
+@media(prefers-reduced-motion:reduce){.lesson-card:hover .preview-sum-range .current,.lesson-card:hover .preview-number .mini-divisors i.current,.lesson-card:hover .preview-times-table .mini-times i.current,.lesson-card:hover .preview-stack .top,.lesson-card:hover .preview-queue .front,.lesson-card:hover .preview-factorial .base,.lesson-card:hover .preview-linked .current,.lesson-card:hover .preview-coin-change .mini-coin-table i.current,.lesson-card:hover .preview-lis .chosen,.lesson-card:hover .preview-hash .current,.lesson-card:hover .preview-weighted-graph .best,.lesson-card:hover .preview-heap .current,.lesson-card:hover .preview-sum-range .mini-sum-arrow,.lesson-card:hover .preview-pattern .mini-pattern>div:last-of-type i.current,.lesson-card:hover .preview-queue .mini-queue-visual .front,.lesson-card:hover .preview-linked .mini-linked-visual>span,.lesson-card:hover .preview-maze .mini-maze .current,.lesson-card:hover .preview-mst .edge.selected,.lesson-card:hover .preview-polymorphism .children i{animation:none!important}}
+
+/* Hình riêng theo đúng thao tác của từng thuật toán trong thư viện. */
+.preview-casts .preview-world,.preview-scope .preview-world,.preview-summary .preview-world{flex-direction:column;gap:5px}
+.mini-cast-row{display:flex;align-items:center;gap:8px}.mini-cast-row>span{color:#247f73;font:700 15px var(--mono)}
+.mini-cast-row i{width:73px;display:grid;justify-items:center;gap:3px;padding:5px;border:1px solid #263452;border-radius:7px;background:#ded7f0;font-style:normal}
+.mini-cast-row i:nth-of-type(2){background:#d2eee5}.mini-cast-row b{font:600 8px var(--mono)}.mini-cast-row small{color:#647189;font:7px var(--mono)}.mini-cast-row strong{color:#185d55;font:700 10px var(--mono)}
+.mini-const-lock{padding:4px 8px;border:1px solid #d4cec1;border-radius:5px;background:#fffdf8;color:#65728a;font:7px var(--mono)}
+.mini-scope-outer{width:168px;min-height:55px;position:relative;display:grid;align-content:start;gap:3px;padding:5px 7px;border:1.5px solid #247f73;border-radius:7px;background:#d2eee5}
+.mini-scope-outer>small,.mini-scope-inner>small{color:#5f7187;font:7px var(--mono)}.mini-scope-outer>b,.mini-scope-inner>b{width:max-content;padding:3px 5px;border:1px solid #263452;border-radius:4px;background:#fffdf8;color:#253452;font:8px var(--mono)}
+.mini-scope-inner{width:95px;min-height:32px;position:absolute;right:5px;bottom:5px;display:grid;gap:2px;padding:3px 4px;border:1px solid #a75c49;border-radius:5px;background:#f5b3a4}
+.mini-scope-arrow{color:#65728a;font:7px var(--mono)}
+.mini-summary-row{display:flex;align-items:center;gap:5px}.mini-summary-row i{padding:6px;border:1px solid #263452;border-radius:6px;background:#ded7f0;color:#253452;font:8px var(--mono);font-style:normal}
+.mini-summary-row b{color:#a76611;font:700 11px var(--mono)}.mini-summary-row strong{padding:6px 8px;border-radius:6px;background:#d2eee5;color:#185d55;font:700 10px var(--mono)}
+.mini-summary-output{padding:4px 8px;border:1px solid #91c5b4;border-radius:5px;background:#fffdf8;color:#247f73;font:8px var(--mono)}
+.preview-bubble-sort .preview-world,.preview-selection-sort .preview-world,.preview-merge-sort .preview-world,.preview-quick-sort .preview-world{gap:5px}
+.mini-sort-row{position:relative;display:flex;align-items:flex-end;gap:7px;padding:16px 10px 8px;border-bottom:2px solid #263452}
+.mini-sort-row>i{width:34px;height:34px;position:relative;display:grid;place-items:center;border:1px solid #263452;border-radius:6px 6px 2px 2px;background:#ded7f0;color:#253452;font:10px var(--mono);font-style:normal}
+.mini-sort-row>i.compare{background:#f1b52e}.mini-sort-row>i.compare.second{background:#f4b2a3}.mini-sort-row-arrow{position:absolute;top:0;left:47%;color:#247f73;font:700 16px var(--mono)}
+.mini-sort-row.selection>i.minimum{background:#d2eee5}.mini-sort-row.selection>i small{position:absolute;top:-12px;color:#247f73;font:7px var(--mono)}.mini-selection-arrow{position:absolute;right:1px;top:0;color:#a76611;font:7px var(--mono)}
+.mini-merge{display:grid;justify-items:center;gap:3px;color:#68758c;font:7px var(--mono)}.mini-merge-row{display:flex;gap:4px}.mini-merge-row i{width:24px;height:23px;display:grid;place-items:center;border:1px solid #263452;border-radius:4px;background:#ded7f0;color:#253452;font:8px var(--mono);font-style:normal}.mini-merge-row.top i:nth-child(2),.mini-merge-row.top i:nth-child(4){background:#f4b2a3}.mini-merge-row.bottom i{background:#d2eee5}
+.mini-quick{width:100%;display:grid;justify-items:center;gap:6px}.mini-quick-row{display:flex;gap:4px}.mini-quick-row i{width:29px;height:29px;display:grid;place-items:center;position:relative;border:1px solid #263452;border-radius:5px;background:#ded7f0;color:#253452;font:9px var(--mono);font-style:normal}.mini-quick-row i.pivot{background:#f1b52e;box-shadow:0 0 0 2px #f1b52e40}.mini-quick-row small{position:absolute;top:-12px;color:#9b6616;font:6px var(--mono)}
+.mini-quick-zones{width:100%;display:flex;justify-content:space-between;color:#66748b;font:7px var(--mono)}
+.preview-linear-search .preview-world,.preview-frequency .preview-world,.preview-reverse .preview-world,.preview-minmax .preview-world{gap:4px}
+.mini-search-row{position:relative;display:flex;align-items:center;gap:3px;padding:19px 3px 8px;border-bottom:2px solid #263452}
+.mini-search-row>i{width:29px;height:30px;display:grid;place-items:center;border:1px solid #263452;border-radius:5px;background:#ded7f0;color:#253452;font:8px var(--mono);font-style:normal}.mini-search-row>i.checked{background:#f1b52e}.mini-search-row>i.found{background:#9bd4a7;color:#185d55}
+.mini-search-pointer{position:absolute;top:1px;left:46%;color:#247f73;font:700 8px var(--mono)}.mini-search-target{position:absolute;right:2px;bottom:-17px;color:#65728a;font:7px var(--mono)}
+.mini-frequency-row{display:grid;justify-items:center;gap:8px}.mini-frequency-row>div{display:flex;gap:4px}.mini-frequency-row i{width:26px;height:26px;display:grid;place-items:center;border:1px solid #263452;border-radius:5px;background:#ded7f0;color:#253452;font:8px var(--mono);font-style:normal}.mini-frequency-row i.target{background:#f1b52e}
+.mini-frequency-row>span{color:#65728a;font:7px var(--mono)}.mini-frequency-row>strong{padding:5px 8px;border:1px solid #91c5b4;border-radius:6px;background:#d2eee5;color:#185d55;font:8px var(--mono)}.mini-frequency-row>strong b{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:3px;border-radius:50%;background:#fffdf8}
+.mini-reverse-row{position:relative;display:grid;justify-items:center;gap:4px;padding-top:10px}.mini-reverse-row>span{position:absolute;top:0;color:#247f73;font:7px var(--mono)}.mini-reverse-row>span:first-child{left:0}.mini-reverse-row>span:nth-child(2){right:0;color:#a76611}
+.mini-reverse-row>div{display:flex;gap:4px;padding:4px;border-bottom:2px solid #263452}.mini-reverse-row i{width:27px;height:30px;display:grid;place-items:center;border:1px solid #263452;border-radius:5px;background:#ded7f0;color:#253452;font:8px var(--mono);font-style:normal}.mini-reverse-row i.end{background:#f1b52e}.mini-reverse-row>b{position:absolute;top:41px;color:#a76611;font:700 13px var(--mono)}
+.mini-minmax{height:76px;display:flex;align-items:flex-end;gap:8px;padding:4px 10px 11px;border-bottom:2px solid #263452}.mini-minmax>i{width:30px;height:var(--h);position:relative;display:grid;place-items:start center;padding-top:3px;border:1px solid #263452;border-radius:5px 5px 0 0;background:#ded7f0;color:#253452;font:8px var(--mono);font-style:normal}.mini-minmax>i.low{background:#73caba}.mini-minmax>i.high{background:#f1b52e}.mini-minmax small{position:absolute;top:-13px;color:#647189;font:6px var(--mono)}
+.lesson-card:hover .preview-bubble-sort .compare{animation:mini-adjacent-swap .65s ease-in-out 1}.lesson-card:hover .preview-bubble-sort .compare.second{animation-name:mini-adjacent-swap-second}.lesson-card:hover .preview-selection-sort .minimum{animation:mini-min-to-front .75s ease-in-out 1}.lesson-card:hover .preview-merge-sort .bottom{animation:mini-merge-in .7s ease-out 1}.lesson-card:hover .preview-quick-sort .pivot{animation:mini-pivot-pulse .7s ease-in-out 1}
+.lesson-card:hover .preview-linear-search .mini-search-pointer{animation:mini-search-pass 1.05s ease-in-out 1}.lesson-card:hover .preview-frequency .mini-frequency-row>strong b{animation:mini-count-in .5s ease-out 1}.lesson-card:hover .preview-reverse .mini-reverse-row>div{animation:mini-reverse-swap .7s ease-in-out 1}.lesson-card:hover .preview-minmax .high{animation:mini-max-mark .55s ease-out 1}
+@keyframes mini-adjacent-swap{0%,100%{translate:0 0}45%{translate:18px -5px}75%{translate:18px 0}}
+@keyframes mini-adjacent-swap-second{0%,100%{translate:0 0}45%{translate:-18px -5px}75%{translate:-18px 0}}
+@keyframes mini-min-to-front{0%,100%{translate:0 0}55%{translate:-123px -14px}80%{translate:-123px 0}}
+@keyframes mini-merge-in{0%{translate:0 8px;opacity:.4}100%{translate:0 0;opacity:1}}
+@keyframes mini-pivot-pulse{50%{scale:1.12;box-shadow:0 0 0 5px #f1b52e48}}
+@keyframes mini-search-pass{0%{left:8%}55%,100%{left:46%}}
+@keyframes mini-count-in{50%{scale:1.2;background:#f1b52e}}
+@keyframes mini-reverse-swap{0%,100%{translate:0 0}45%{translate:0 -6px}75%{translate:0 0}}
+@keyframes mini-max-mark{50%{translate:0 -5px;box-shadow:0 0 0 4px #f1b52e40}}
+@media(prefers-reduced-motion:reduce){.lesson-card:hover .mini-sort-row,.lesson-card:hover .mini-sort-row i,.lesson-card:hover .mini-merge-row,.lesson-card:hover .mini-quick-row,.lesson-card:hover .mini-search-pointer,.lesson-card:hover .mini-frequency-row b,.lesson-card:hover .mini-reverse-row>div,.lesson-card:hover .mini-minmax .high{animation:none!important}}
+
+/* Library composition: wide illustrated cards, with search and filters above. */
+#view-library.view{width:min(1760px,100%);max-width:1760px;padding:28px clamp(18px,3.2vw,54px) 44px}
+#view-library .page-heading{margin-bottom:18px}
+#view-library .catalog-tools{display:grid;grid-template-columns:minmax(300px,1fr) minmax(180px,230px) minmax(165px,210px);align-items:end;gap:14px;padding:14px;border:1px solid #d7d0c2;border-radius:15px;background:#fffdf8;box-shadow:0 2px 0 #1827480b}
+#view-library .search-box{min-width:0;min-height:44px;display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid #c9c3b6;border-radius:9px;background:#fffdf8;color:#708097}
+#view-library .search-box input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:500 12px var(--sans)}
+#view-library .filter-label{width:100%;margin:0;color:#647189}
+#view-library .filter-label select{min-height:44px;margin-top:5px;border-color:#c9c3b6;border-radius:9px}
+#view-library .catalog-layout{display:block;margin-top:20px}
+#view-library .catalog-result-head{min-height:39px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 2px 10px;border-bottom:1px solid #dcd5c7;color:#596982;font-size:11px}
+#view-library .catalog-key{display:flex;align-items:center;gap:7px;color:#788399;font-size:10px}
+#view-library .catalog-key i{width:9px;height:9px;margin-left:8px;border:1px solid #72aa7e;border-radius:50%;background:#dff2e3}
+#view-library .catalog-key i:first-child{margin-left:0}
+#view-library .catalog-key .planned-key{border-color:#c8c0ae;background:#eee9dd}
+#view-library .lesson-grid{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:18px;padding-top:18px}
+#view-library .lesson-card{min-height:390px;padding:13px;gap:10px;border-color:#d4cec1;border-radius:15px;background:#fffdf8;box-shadow:0 3px 0 #1827480e;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+#view-library .lesson-card:hover,#view-library .lesson-card:focus-within{transform:translateY(-3px);border-color:#7ebbaa;box-shadow:0 10px 22px #18274816}
+#view-library .lesson-card-top{min-height:20px}
+#view-library .lesson-card-top .section-kicker{font-size:8px;letter-spacing:.75px}
+#view-library .lesson-status{padding:4px 7px;font-size:8px}
+#view-library .lesson-preview{width:100%;height:182px;flex:none;border-color:#d5cebf;border-radius:12px;background-color:#f3efe5;background-image:radial-gradient(#cfc8b8 .65px,transparent .75px);background-size:15px 15px}
+#view-library .preview-world{height:100%;gap:10px;padding:14px 12px}
+#view-library .preview-caption{right:9px;bottom:7px;padding:3px 6px;border-radius:5px;background:#fffdf8dc;color:#53627c;font-size:7px}
+#view-library .lesson-card h3{margin-top:2px;font-size:14px;line-height:1.4;letter-spacing:-.2px}
+#view-library .lesson-card p{display:-webkit-box;min-height:3em;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:#65728a;font-size:10.5px;line-height:1.5}
+#view-library .lesson-card>.small-button{width:100%;min-height:36px;margin-top:auto;justify-content:center;border-radius:9px}
+#view-library .planned-label{min-height:36px;display:flex;align-items:center;margin-top:auto;padding:0 2px;color:#7b8190;font-size:9px}
+@media(max-width:1320px){#view-library .lesson-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:930px){#view-library .catalog-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px}#view-library .search-box{grid-column:1/-1}#view-library .lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}#view-library .lesson-card{min-height:370px}}
+@media(max-width:620px){#view-library.view{padding:17px 13px 28px}#view-library .catalog-tools{grid-template-columns:1fr 1fr;gap:10px;padding:10px}#view-library .search-box{grid-column:1/-1}#view-library .catalog-result-head{align-items:flex-start;flex-direction:column;gap:7px;padding-bottom:9px}#view-library .lesson-grid{grid-template-columns:1fr;gap:11px;padding-top:12px}#view-library .lesson-card{min-height:0;padding:11px}#view-library .lesson-preview{height:172px}#view-library .lesson-card p{min-height:0;-webkit-line-clamp:3}}
+@media(prefers-reduced-motion:reduce){#view-library .lesson-card,#view-library .lesson-card:hover{transition:none;transform:none}}
+
+/* Compact library header and balanced layouts from phone to desktop. */
+#view-library.view{padding-top:17px;padding-bottom:30px}
+#view-library .page-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:1px 0 10px;margin:0 0 9px}
+#view-library .page-heading>div{min-width:0}
+#view-library .page-heading .section-kicker{margin-bottom:2px;font-size:9px}
+#view-library .page-heading h1{margin:1px 0 3px;font-size:23px;line-height:1.2}
+#view-library .page-heading p{max-width:850px;font-size:11px;line-height:1.4}
+#view-library .library-count{min-width:0;display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:10px;box-shadow:none}
+#view-library .library-count b{font-size:20px;line-height:1}
+#view-library .library-count span{font-size:9px;white-space:nowrap}
+#view-library .catalog-tools{gap:10px;padding:10px;border-radius:12px}
+#view-library .catalog-layout{margin-top:11px}
+#view-library .catalog-result-head{min-height:30px;flex-wrap:wrap;padding:0 2px 7px;font-size:10px}
+#view-library .catalog-key{gap:6px;font-size:9px}
+#view-library .lesson-grid{gap:15px;padding-top:12px}
+#view-library .lesson-card{min-height:355px;padding:12px;gap:8px}
+#view-library .lesson-preview{height:168px}
+@media(max-width:930px){
+  #view-library.view{padding-top:13px}
+  #view-library .page-heading{margin-bottom:8px;padding-bottom:8px}
+  #view-library .catalog-layout{margin-top:9px}
+  #view-library .catalog-result-head{min-height:27px}
+  #view-library .lesson-grid{gap:12px;padding-top:10px}
+  #view-library .lesson-card{min-height:345px}
+}
+@media(max-width:620px){
+  #view-library.view{padding:12px 13px 24px}
+  #view-library .page-heading{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;padding:0 0 8px}
+  #view-library .page-heading .section-kicker{font-size:8px}
+  #view-library .page-heading h1{font-size:20px;letter-spacing:-.5px}
+  #view-library .page-heading p{font-size:10px;line-height:1.35}
+  #view-library .library-count{display:grid;justify-items:center;gap:2px;padding:6px 7px}
+  #view-library .library-count b{font-size:18px}
+  #view-library .library-count span{font-size:8px}
+  #view-library .catalog-tools{gap:8px;padding:9px}
+  #view-library .filter-label{font-size:9px}
+  #view-library .filter-label select{min-height:40px;font-size:10px;padding-inline:7px}
+  #view-library .catalog-result-head{align-items:center;flex-direction:row;justify-content:space-between;gap:6px;padding-bottom:7px}
+  #view-library .catalog-key{flex-wrap:wrap;gap:4px;font-size:8px}
+  #view-library .catalog-key i{margin-left:4px}
+  #view-library .lesson-grid{grid-template-columns:1fr;gap:10px;padding-top:9px}
+  #view-library .lesson-card{min-height:0;padding:10px;gap:7px}
+  #view-library .lesson-preview{height:158px}
+  #view-library .lesson-card p{min-height:0;-webkit-line-clamp:3}
+}
+@media(max-width:390px){
+  #view-library.view{padding-inline:10px}
+  #view-library .page-heading h1{font-size:18px}
+  #view-library .library-count{padding-inline:6px}
+  #view-library .library-count span{white-space:normal;text-align:center;max-width:72px;line-height:1.15}
+  #view-library .catalog-result-head{align-items:flex-start;flex-direction:column;gap:5px}
+}
+
+/* Thẻ có sơ đồ riêng bám sát dữ liệu và bước chạy của từng bài. */
+#view-library .preview-lesson-specific .preview-world{padding:10px 8px}
+.mini-specific{width:100%;min-height:106px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#52627b;font:8px var(--mono);text-align:center}
+.mini-specific-row{max-width:100%;min-height:26px;display:flex;align-items:center;justify-content:center;gap:6px}
+.mini-specific-row>i{min-width:27px;min-height:25px;display:grid;place-items:center;padding:4px 6px;border:1px solid #263452;border-radius:6px;background:#ded7f0;color:#253452;font:700 8px var(--mono);font-style:normal;white-space:nowrap}
+.mini-specific-row>i small{display:block;color:#647189;font:6px var(--mono);white-space:normal}
+.mini-specific-row>span{color:#247f73;font:700 8px var(--mono);white-space:nowrap}
+.mini-specific-row>b,.mini-specific>b{color:#185d55;font:700 9px var(--mono)}
+.mini-specific>small,.mini-specific-row>small{color:#65728a;font:7px var(--mono)}
+.mini-specific .focus{background:#f1b52e;color:#253452}
+.mini-specific .chosen{background:#d2eee5;color:#185d55}
+.mini-specific .soft{background:#eee9dd;color:#778093}
+.mini-specific-row.component-group{gap:5px;padding:4px 8px;border:1px solid #9cc7a5;border-radius:9px;background:#eef6e9}
+.mini-specific-row.component-group:nth-child(2){border-color:#c2b7d7;background:#f1edf7}
+.mini-specific-row.component-group>small{margin-left:4px}
+.mini-matrix .mini-specific-grid,.mini-times-exact .mini-specific-grid{display:grid;gap:3px}
+.mini-matrix .mini-specific-grid{grid-template-columns:repeat(3,34px)}
+.mini-times-exact .mini-specific-grid{grid-template-columns:repeat(4,27px)}
+.mini-knapsack-dp .mini-specific-grid{display:grid;grid-template-columns:repeat(6,24px);gap:3px}
+.mini-specific-grid>i{height:24px;display:grid;place-items:center;border:1px solid #263452;border-radius:4px;background:#fffdf8;color:#253452;font:7px var(--mono);font-style:normal}
+.mini-specific-column{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 14px;border-left:2px solid #263452;border-right:2px solid #263452}
+.mini-specific-column>i{width:56px;height:20px;display:grid;place-items:center;border:1px solid #263452;border-radius:4px;background:#ded7f0;color:#253452;font:7px var(--mono);font-style:normal}
+.mini-specific-column>i.focus{background:#f1b52e}
+.mini-sort-compare{align-items:stretch;gap:4px}.mini-sort-compare .mini-specific-row{justify-content:flex-start;gap:7px}.mini-sort-compare .mini-specific-row>small{width:52px;text-align:left}.mini-sort-compare .mini-specific-row>i{min-width:54px;min-height:22px}
+.mini-adjacency-exact{gap:13px}.mini-adjacency-exact .mini-specific-row:nth-child(2){gap:5px}.mini-adjacency-exact .mini-specific-row>small{padding:4px;border-radius:4px;background:#fffdf8;font-size:6px}
+.mini-tree-traversal .mini-specific-row:nth-child(2){gap:42px}.mini-tree-traversal .mini-specific-row:nth-child(3){gap:22px}.mini-tree-traversal .mini-specific-row>i{min-width:25px;min-height:21px;padding:3px}
+.mini-loop-accumulate .mini-specific-row{gap:3px}.mini-loop-accumulate .mini-specific-row>i{min-width:42px;padding-inline:3px;font-size:7px}
+.mini-pointer-route .mini-specific-row{gap:4px}.mini-pointer-route .mini-specific-row>i{min-width:48px;padding-inline:4px;font-size:7px}
+.mini-knapsack-dp,.mini-knapsack-classic{gap:6px}.mini-knapsack-classic .mini-specific-row{gap:5px}.mini-knapsack-classic .mini-specific-row>i{min-width:60px;padding-inline:5px}
+.mini-dfs-exact .mini-specific-row{gap:4px}.mini-dfs-exact .mini-specific-row>i{min-width:25px;padding-inline:3px}.mini-dfs-exact .mini-specific-row>span{font-size:7px}
+.mini-doubly-exact .mini-specific-row{gap:4px}.mini-doubly-exact .mini-specific-row>i{min-width:28px}
+.mini-dijkstra{gap:12px}.mini-dijkstra .mini-specific-row>span{font-size:7px}.mini-dijkstra>small{max-width:100%}
+.mini-prim .mini-specific-row{gap:4px}.mini-prim .mini-specific-row>span{font-size:7px}.mini-prim>b,.mini-prim>small{max-width:100%}
+.mini-linear-search .mini-specific-row{gap:3px}.mini-linear-search .mini-specific-row>i{min-width:25px;padding:4px}
+.mini-linked-exact .mini-specific-row{gap:3px}.mini-linked-exact .mini-specific-row>i{min-width:24px;padding-inline:4px}.mini-linked-exact .mini-specific-row>span{font-size:7px}
+.mini-queue-exact{gap:4px}.mini-queue-exact .mini-specific-row{gap:4px}.mini-queue-exact .mini-specific-row>i{min-width:31px}
+.mini-lifetime .mini-specific-row{gap:8px}.mini-lifetime .mini-specific-row>i{min-width:88px}.mini-lifetime .mini-specific-row>span{font-size:7px}
+.mini-parameters .mini-specific-row>i{min-width:62px}.mini-fibonacci .mini-specific-row{gap:14px}
+.mini-gcd .mini-specific-row{gap:5px}.mini-gcd .mini-specific-row>i{min-width:42px}
+.mini-two-sum .mini-specific-row{gap:8px}.mini-two-sum .focus-row{translate:0 0}
+.mini-two-sum .focus-row>i{background:#d2eee5;color:#185d55}
+.mini-inheritance-exact .mini-specific-row>i{min-width:82px;min-height:43px}.mini-poly-exact .mini-specific-row>i,.mini-oop-summary .mini-specific-row>i{min-width:58px}
+.lesson-card:hover .preview-lesson-specific .focus{animation:mini-focus-step .62s ease-out 1}
+.lesson-card:hover [class*="preview-pattern-"] .mini-loop-demo .current{animation:mini-focus-step .62s ease-out 1}
+.lesson-card:hover .preview-lesson-specific .mini-linear-search .focus{animation:mini-search-found .7s ease-out 1}
+.lesson-card:hover .preview-lesson-specific .mini-two-sum .focus-row{animation:mini-trace-advance .7s ease-in-out 1}
+.lesson-card:hover .preview-lesson-specific .mini-queue-exact .focus{animation:mini-queue-leave .7s ease-in-out 1}
+.lesson-card:hover .preview-lesson-specific .mini-stack-exact .focus{animation:mini-stack-pop .7s ease-out 1}
+.lesson-card:hover .preview-lesson-specific .mini-linked-exact .focus{animation:mini-node-insert .7s ease-out 1}
+.lesson-card:hover .preview-lesson-specific .mini-loop-control .focus{animation:mini-continue-skip .65s ease-in-out 1}
+.lesson-card:hover .preview-board .queen.focus{animation:mini-focus-step .62s ease-out 1}
+@keyframes mini-search-found{0%{translate:-16px 0;opacity:.35}100%{translate:0 0;opacity:1}}
+@keyframes mini-trace-advance{0%{translate:10px 0;opacity:.5}100%{translate:0 0;opacity:1}}
+@keyframes mini-stack-pop{0%,100%{translate:0 0}55%{translate:0 -8px;opacity:.6}}
+@keyframes mini-node-insert{0%{translate:-9px 0;scale:.82}70%{translate:2px 0;scale:1.04}100%{translate:0 0;scale:1}}
+@keyframes mini-continue-skip{50%{translate:0 -5px;opacity:.55}}
+@media(prefers-reduced-motion:reduce){
+  .lesson-card:hover .preview-lesson-specific .focus,.lesson-card:hover .preview-lesson-specific .mini-linear-search .focus,
+  .lesson-card:hover .preview-lesson-specific .mini-two-sum .focus-row,.lesson-card:hover .preview-lesson-specific .mini-queue-exact .focus,
+  .lesson-card:hover .preview-lesson-specific .mini-stack-exact .focus,.lesson-card:hover .preview-lesson-specific .mini-linked-exact .focus,
+  .lesson-card:hover .preview-lesson-specific .mini-loop-control .focus,.lesson-card:hover .preview-board .queen.focus,
+  .lesson-card:hover [class*="preview-pattern-"] .mini-loop-demo .current{animation:none!important}
+}
+
+/* Mỗi lần rê chuột chạy một nhịp ngắn, nhìn được thao tác ngay trên thẻ. */
+.lesson-card:is(:hover,:focus-within) .preview-lesson-specific .focus{
+  animation:mini-focus-step .9s cubic-bezier(.2,.75,.25,1) 1;
+}
+.lesson-card:is(:hover,:focus-within) .preview-lesson-specific .mini-linear-search .focus{
+  animation:mini-search-found .95s cubic-bezier(.2,.75,.25,1) 1;
+}
+.lesson-card:is(:hover,:focus-within) .preview-lesson-specific .mini-two-sum .focus-row{
+  animation:mini-trace-advance .9s cubic-bezier(.2,.75,.25,1) 1;
+}
+.lesson-card:is(:hover,:focus-within) .preview-lesson-specific .mini-queue-exact .focus{
+  animation:mini-queue-leave .86s cubic-bezier(.4,0,.7,.35) 1;
+}
+.lesson-card:is(:hover,:focus-within) .preview-lesson-specific .mini-stack-exact .focus{
+  animation:mini-stack-pop .86s cubic-bezier(.2,.75,.25,1) 1;
+}
+.lesson-card:is(:hover,:focus-within) .preview-lesson-specific .mini-linked-exact .focus{
+  animation:mini-node-insert .9s cubic-bezier(.2,.75,.25,1) 1;
+}
+.lesson-card:is(:hover,:focus-within) .preview-lesson-specific .mini-loop-control .focus{
+  animation:mini-continue-skip .86s ease-in-out 1;
+}
+.lesson-card:is(:hover,:focus-within) .preview-lesson-specific .mini-linear-search .mini-specific-row:after{
+  animation:mini-search-cursor 1s cubic-bezier(.25,.7,.3,1) 1;
+}
+
+/* Duyệt theo thứ tự thật: từng ô, từng đỉnh, từng bước tính. */
+.lesson-card:is(:hover,:focus-within) .mini-matrix .mini-specific-grid>i,
+.lesson-card:is(:hover,:focus-within) .mini-times-exact .mini-specific-grid>i{
+  animation:mini-cell-visit .32s ease-out 1 both;
+}
+.lesson-card:is(:hover,:focus-within) .mini-matrix .mini-specific-grid>i:nth-child(1){animation-delay:0s}
+.lesson-card:is(:hover,:focus-within) .mini-matrix .mini-specific-grid>i:nth-child(2){animation-delay:.12s}
+.lesson-card:is(:hover,:focus-within) .mini-matrix .mini-specific-grid>i:nth-child(3){animation-delay:.24s}
+.lesson-card:is(:hover,:focus-within) .mini-matrix .mini-specific-grid>i:nth-child(4){animation-delay:.36s}
+.lesson-card:is(:hover,:focus-within) .mini-matrix .mini-specific-grid>i:nth-child(5){animation-delay:.48s}
+.lesson-card:is(:hover,:focus-within) .mini-matrix .mini-specific-grid>i:nth-child(6){animation-delay:.60s}
+.lesson-card:is(:hover,:focus-within) .mini-times-exact .mini-specific-grid>i:nth-child(3n+1){animation-delay:0s}
+.lesson-card:is(:hover,:focus-within) .mini-times-exact .mini-specific-grid>i:nth-child(3n+2){animation-delay:.11s}
+.lesson-card:is(:hover,:focus-within) .mini-times-exact .mini-specific-grid>i:nth-child(3n){animation-delay:.22s}
+.lesson-card:is(:hover,:focus-within) .mini-times-exact .mini-specific-grid>i:nth-child(4){animation-delay:.27s}
+.lesson-card:is(:hover,:focus-within) .mini-times-exact .mini-specific-grid>i:nth-child(5){animation-delay:.38s}
+.lesson-card:is(:hover,:focus-within) .mini-times-exact .mini-specific-grid>i:nth-child(6){animation-delay:.49s}
+.lesson-card:is(:hover,:focus-within) .mini-times-exact .mini-specific-grid>i:nth-child(7){animation-delay:.60s}
+.lesson-card:is(:hover,:focus-within) .mini-times-exact .mini-specific-grid>i:nth-child(8){animation-delay:.71s}
+.lesson-card:is(:hover,:focus-within) .mini-times-exact .mini-specific-grid>i:nth-child(9){animation-delay:.82s}
+.lesson-card:is(:hover,:focus-within) .mini-times-exact .mini-specific-grid>i:nth-child(10){animation-delay:.93s}
+.lesson-card:is(:hover,:focus-within) .mini-times-exact .mini-specific-grid>i:nth-child(11){animation-delay:1.04s}
+.lesson-card:is(:hover,:focus-within) .mini-times-exact .mini-specific-grid>i:nth-child(12){animation-delay:1.15s}
+.lesson-card:is(:hover,:focus-within) .mini-bfs .mini-specific-row>i,
+.lesson-card:is(:hover,:focus-within) .mini-dfs-exact .mini-specific-row:first-child>i,
+.lesson-card:is(:hover,:focus-within) .mini-tree-traversal .mini-specific-row>i,
+.lesson-card:is(:hover,:focus-within) .mini-lcs-grid>i.match{
+  animation:mini-node-visit .38s cubic-bezier(.2,.75,.25,1) 1 both;
+}
+.lesson-card:is(:hover,:focus-within) .mini-bfs .mini-specific-row:first-child>i:nth-of-type(1){animation-delay:0s}
+.lesson-card:is(:hover,:focus-within) .mini-bfs .mini-specific-row:first-child>i:nth-of-type(2){animation-delay:.16s}
+.lesson-card:is(:hover,:focus-within) .mini-bfs .mini-specific-row:first-child>i:nth-of-type(3){animation-delay:.32s}
+.lesson-card:is(:hover,:focus-within) .mini-bfs .mini-specific-row:nth-child(2)>i:nth-of-type(1){animation-delay:.52s}
+.lesson-card:is(:hover,:focus-within) .mini-bfs .mini-specific-row:nth-child(2)>i:nth-of-type(2){animation-delay:.68s}
+.lesson-card:is(:hover,:focus-within) .mini-bfs .mini-specific-row:nth-child(2)>i:nth-of-type(3){animation-delay:.84s}
+.lesson-card:is(:hover,:focus-within) .mini-dfs-exact .mini-specific-row>i:nth-of-type(1){animation-delay:0s}
+.lesson-card:is(:hover,:focus-within) .mini-dfs-exact .mini-specific-row>i:nth-of-type(2){animation-delay:.18s}
+.lesson-card:is(:hover,:focus-within) .mini-dfs-exact .mini-specific-row>i:nth-of-type(3){animation-delay:.36s}
+.lesson-card:is(:hover,:focus-within) .mini-dfs-exact .mini-specific-row>i:nth-of-type(4){animation-delay:.68s}
+.lesson-card:is(:hover,:focus-within) .mini-tree-traversal .mini-specific-row:first-child>i{animation-delay:0s}
+.lesson-card:is(:hover,:focus-within) .mini-tree-traversal .mini-specific-row:nth-child(2)>i:nth-of-type(1){animation-delay:.18s}
+.lesson-card:is(:hover,:focus-within) .mini-tree-traversal .mini-specific-row:nth-child(2)>i:nth-of-type(2){animation-delay:.36s}
+.lesson-card:is(:hover,:focus-within) .mini-tree-traversal .mini-specific-row:nth-child(3)>i:nth-of-type(1){animation-delay:.54s}
+.lesson-card:is(:hover,:focus-within) .mini-tree-traversal .mini-specific-row:nth-child(3)>i:nth-of-type(2){animation-delay:.72s}
+.lesson-card:is(:hover,:focus-within) .mini-tree-traversal .mini-specific-row:nth-child(3)>i:nth-of-type(3){animation-delay:.90s}
+
+/* Chuyển động đúng phép: tìm, cộng dồn, đổi chỗ, chèn, lấy khỏi cấu trúc. */
+.lesson-card:is(:hover,:focus-within) .mini-linear-search .mini-specific-row{position:relative}
+.mini-linear-search .mini-specific-row:after{
+  content:"▼";position:absolute;top:-10px;left:3%;z-index:2;color:#16877b;font:700 9px var(--mono);
+}
+.lesson-card:is(:hover,:focus-within) .mini-loop-accumulate .mini-specific-row:nth-child(2)>i,
+.lesson-card:is(:hover,:focus-within) .mini-gcd .mini-specific-row:first-child>i,
+.lesson-card:is(:hover,:focus-within) .mini-dijkstra .mini-specific-row>i,
+.lesson-card:is(:hover,:focus-within) .mini-prime .mini-specific-row>i{
+  animation:mini-value-step .36s ease-out 1 both;
+}
+.lesson-card:is(:hover,:focus-within) .mini-loop-accumulate .mini-specific-row:nth-child(2)>i:nth-child(1){animation-delay:0s}
+.lesson-card:is(:hover,:focus-within) .mini-loop-accumulate .mini-specific-row:nth-child(2)>i:nth-child(2){animation-delay:.18s}
+.lesson-card:is(:hover,:focus-within) .mini-loop-accumulate .mini-specific-row:nth-child(2)>i:nth-child(3){animation-delay:.36s}
+.lesson-card:is(:hover,:focus-within) .mini-loop-accumulate .mini-specific-row:nth-child(2)>i:nth-child(4){animation-delay:.54s}
+.lesson-card:is(:hover,:focus-within) .mini-gcd .mini-specific-row:first-child>i:nth-of-type(1){animation-delay:0s}
+.lesson-card:is(:hover,:focus-within) .mini-gcd .mini-specific-row:first-child>i:nth-of-type(2){animation-delay:.18s}
+.lesson-card:is(:hover,:focus-within) .mini-gcd .mini-specific-row:first-child>i:nth-of-type(3){animation-delay:.36s}
+.lesson-card:is(:hover,:focus-within) .mini-prime .mini-specific-row>i:nth-of-type(2){animation-delay:0s}
+.lesson-card:is(:hover,:focus-within) .mini-prime .mini-specific-row>i:nth-of-type(3){animation-delay:.2s}
+.lesson-card:is(:hover,:focus-within) .mini-prime .mini-specific-row>i:nth-of-type(4){animation-delay:.4s}
+.lesson-card:is(:hover,:focus-within) .mini-dijkstra .mini-specific-row:first-child>i:first-child{animation-delay:0s}
+.lesson-card:is(:hover,:focus-within) .mini-dijkstra .mini-specific-row:first-child>i:nth-of-type(2){animation-delay:.22s}
+.lesson-card:is(:hover,:focus-within) .mini-dijkstra .mini-specific-row:nth-child(2)>i:nth-of-type(2){animation-delay:.46s}
+.lesson-card:is(:hover,:focus-within) .mini-dijkstra .mini-specific-row:nth-child(2)>i:nth-of-type(3){animation-delay:.68s}
+.lesson-card:is(:hover,:focus-within) .mini-precedence .mini-specific-row:first-child .focus{animation:mini-evaluate .82s cubic-bezier(.2,.75,.25,1) 1}
+.lesson-card:is(:hover,:focus-within) .mini-parameters .mini-specific-row:first-child .focus{animation:mini-argument-pass .82s cubic-bezier(.2,.75,.25,1) 1}
+.lesson-card:is(:hover,:focus-within) .mini-pointer-route .mini-specific-row:nth-child(2) .focus,
+.lesson-card:is(:hover,:focus-within) .mini-deref .focus,
+.lesson-card:is(:hover,:focus-within) .mini-reference .focus{animation:mini-address-link .9s cubic-bezier(.2,.75,.25,1) 1}
+.lesson-card:is(:hover,:focus-within) .mini-sort-compare .mini-specific-row:first-child .focus{animation:mini-pair-cross .9s ease-in-out 1}
+.lesson-card:is(:hover,:focus-within) .mini-sort-compare .mini-specific-row:nth-child(2)>i{animation:mini-min-slide .9s cubic-bezier(.2,.75,.25,1) 1}
+.lesson-card:is(:hover,:focus-within) .mini-sort-compare .mini-specific-row:nth-child(3)>i{animation:mini-key-insert .9s cubic-bezier(.2,.75,.25,1) 1}
+.lesson-card:is(:hover,:focus-within) .mini-knapsack-classic .chosen{animation:mini-item-pack .8s cubic-bezier(.2,.75,.25,1) 1}
+.lesson-card:is(:hover,:focus-within) .mini-knapsack-classic .chosen:nth-child(2){animation-delay:.18s}
+.lesson-card:is(:hover,:focus-within) .mini-pointer-swap>div:first-child i:first-child{animation:mini-swap-left .82s ease-in-out 1}
+.lesson-card:is(:hover,:focus-within) .mini-pointer-swap>div:first-child i:nth-child(2){animation:mini-swap-right .82s ease-in-out 1}
+
+/* Đồ thị, mê cung, heap và các nhánh cũng chạy theo nhịp riêng. */
+.lesson-card:is(:hover,:focus-within) .preview-graph .mini-graph .edge,
+.lesson-card:is(:hover,:focus-within) .preview-mst .mini-graph .edge.selected{
+  animation:mini-edge-traverse .72s ease-out 1 both;
+}
+.lesson-card:is(:hover,:focus-within) .preview-graph .mini-graph .edge.e2{animation-delay:.16s}
+.lesson-card:is(:hover,:focus-within) .preview-graph .mini-graph .edge.e3{animation-delay:.32s}
+.lesson-card:is(:hover,:focus-within) .preview-graph .mini-graph .edge.e4{animation-delay:.48s}
+.lesson-card:is(:hover,:focus-within) .preview-maze .mini-maze i.path{animation:mini-maze-step .42s ease-out 1 both}
+.lesson-card:is(:hover,:focus-within) .preview-maze .mini-maze i.path:nth-child(4n+2){animation-delay:.12s}
+.lesson-card:is(:hover,:focus-within) .preview-maze .mini-maze i.path:nth-child(4n+3){animation-delay:.24s}
+.lesson-card:is(:hover,:focus-within) .preview-maze .mini-maze i.path:nth-child(n+9){animation-delay:.36s}
+.lesson-card:is(:hover,:focus-within) .mini-heap-exact .mini-specific-row:first-child .focus{animation:mini-stack-pop .84s ease-out 1}
+.lesson-card:is(:hover,:focus-within) .mini-heap-exact .mini-specific-row:nth-child(2)>i:first-child{animation:mini-heap-rise .86s ease-out .12s 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-components .component-group:first-child>i{animation:mini-node-visit .38s ease-out 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-components .component-group:first-child>i:nth-child(2){animation-delay:.13s}
+.lesson-card:is(:hover,:focus-within) .mini-components .component-group:first-child>i:nth-child(3){animation-delay:.26s}
+.lesson-card:is(:hover,:focus-within) .mini-components .component-group:nth-child(2)>i{animation:mini-node-visit .38s ease-out .5s 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-linked-exact .mini-specific-row>span{animation:mini-link-flow .8s ease-in-out 1}
+.lesson-card:is(:hover,:focus-within) .mini-doubly-exact .focus{animation:mini-node-insert .88s cubic-bezier(.2,.75,.25,1) 1}
+.lesson-card:is(:hover,:focus-within) .mini-lifetime .focus{animation:mini-allocation .82s ease-out 1}
+.lesson-card:is(:hover,:focus-within) .mini-bfs .mini-specific-row>span{animation:mini-route-arrow .55s ease-in-out .12s 1}
+.lesson-card:is(:hover,:focus-within) .mini-dfs-exact .mini-specific-row>span{animation:mini-route-arrow .55s ease-in-out .1s 1}
+
+@keyframes mini-focus-step{
+  0%,100%{translate:0 0;scale:1;box-shadow:none}
+  36%{translate:0 -8px;scale:1.08;box-shadow:0 0 0 4px #f1b52e4d}
+  72%{translate:0 -2px;scale:1.02}
+}
+@keyframes mini-cell-visit{0%,100%{scale:1;box-shadow:none}55%{scale:1.12;box-shadow:0 0 0 3px #25897a42;background:#a8ded1}}
+@keyframes mini-node-visit{0%,100%{translate:0 0;scale:1;box-shadow:none}50%{translate:0 -5px;scale:1.12;box-shadow:0 0 0 3px #25897a45}}
+@keyframes mini-value-step{0%,100%{translate:0 0;scale:1}50%{translate:0 -6px;scale:1.08;box-shadow:0 0 0 3px #f1b52e45}}
+@keyframes mini-search-cursor{0%{left:3%}28%{left:19%}52%{left:35%}76%,100%{left:51%}}
+@keyframes mini-evaluate{0%,100%{translate:0 0;scale:1}38%{translate:0 -7px;scale:1.1;box-shadow:0 0 0 4px #f1b52e48}70%{translate:8px 0}}
+@keyframes mini-argument-pass{0%{translate:-20px 0;opacity:.45}52%{translate:0 -7px;opacity:1}100%{translate:0 0}}
+@keyframes mini-address-link{0%,100%{translate:-9px 0;scale:.94}45%{translate:0 -7px;scale:1.08;box-shadow:0 0 0 4px #25897a38}75%{translate:8px 0}}
+@keyframes mini-pair-cross{0%,100%{translate:0 0}42%{translate:16px -7px}74%{translate:16px 0}}
+@keyframes mini-min-slide{0%,100%{translate:0 0}58%{translate:-22px -9px}82%{translate:-22px 0}}
+@keyframes mini-key-insert{0%{translate:22px -7px;opacity:.6}72%{translate:-5px 0;opacity:1}100%{translate:0 0}}
+@keyframes mini-item-pack{0%,100%{translate:0 0}60%{translate:0 -8px;scale:1.08;box-shadow:0 0 0 3px #25897a38}}
+@keyframes mini-swap-left{0%,100%{translate:0 0}48%{translate:13px -6px}80%{translate:13px 0}}
+@keyframes mini-swap-right{0%,100%{translate:0 0}48%{translate:-13px -6px}80%{translate:-13px 0}}
+@keyframes mini-edge-traverse{0%{scale:.25;opacity:.25;background:#45536d}70%{scale:1.04;background:#e1a12e}100%{scale:1;opacity:1;background:#25897a}}
+@keyframes mini-maze-step{0%,100%{scale:1;box-shadow:none}50%{scale:1.13;box-shadow:0 0 0 2px #25897a38}}
+@keyframes mini-heap-rise{0%{translate:0 7px;opacity:.45}70%{translate:0 -3px}100%{translate:0 0;opacity:1}}
+@keyframes mini-allocation{0%{translate:0 7px;scale:.78;opacity:.4}70%{translate:0 -5px;scale:1.08;opacity:1}100%{translate:0 0;scale:1}}
+@keyframes mini-route-arrow{50%{translate:0 -3px;scale:1.18;color:#e1a12e}}
+@keyframes mini-continue-skip{0%,100%{translate:0 0;opacity:1}42%{translate:15px -5px;opacity:.55}78%{translate:22px 0;opacity:.8}}
+@keyframes mini-stack-pop{0%,100%{translate:0 0;opacity:1}42%{translate:0 -16px;scale:1.08;box-shadow:0 0 0 3px #f1b52e42}82%{translate:0 -10px;opacity:.65}}
+@keyframes mini-queue-leave{0%{translate:0 0;opacity:1}72%,100%{translate:-17px 0;opacity:.35;scale:.92}}
+@keyframes mini-sum-drop{0%{translate:0 -10px;opacity:.3}100%{translate:0 12px;opacity:1;color:#a76611}}
+@keyframes mini-link-flow{0%,100%{scale:1;color:#247f73}50%{scale:1.28;color:#e1a12e;box-shadow:0 0 0 3px #25897a35}}
+@keyframes mini-node-insert{0%{translate:-14px 0;scale:.72;opacity:.5}65%{translate:4px 0;scale:1.1;opacity:1;box-shadow:0 0 0 4px #25897a38}100%{translate:0 0;scale:1}}
+
+/* Các họ minh họa còn lại cũng có một bước hover mang đúng nghĩa của bài. */
+.lesson-card:is(:hover,:focus-within) [class*="preview-pattern-"] .mini-loop-demo>i:not(.space){
+  animation:mini-pattern-print .28s cubic-bezier(.2,.75,.25,1) 1 both;
+  animation-delay:var(--step-delay,0ms);
+}
+.lesson-card:is(:hover,:focus-within) .mini-cast-row i:first-child{animation:mini-cast-pass .78s ease-in-out 1}
+.lesson-card:is(:hover,:focus-within) .mini-cast-row i:nth-of-type(2){animation:mini-cast-result .72s ease-out .28s 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-scope-inner>b{animation:mini-scope-enter .75s ease-out 1}
+.lesson-card:is(:hover,:focus-within) .mini-call-tree .root{animation:mini-call-open .68s ease-out 1}
+.lesson-card:is(:hover,:focus-within) .mini-call-tree i:not(.root){animation:mini-node-visit .38s ease-out .2s 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-call-tree i:nth-of-type(3){animation-delay:.42s}
+.lesson-card:is(:hover,:focus-within) .mini-complexity .curve.linear{animation:mini-curve-draw .8s ease-out 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-complexity .curve.quadratic{animation:mini-curve-draw .8s ease-out .18s 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-structures>i{animation:mini-choice-card .42s ease-out 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-structures>i:nth-child(2){animation-delay:.12s}
+.lesson-card:is(:hover,:focus-within) .mini-structures>i:nth-child(3){animation-delay:.24s}
+.lesson-card:is(:hover,:focus-within) .mini-structures>i:nth-child(4){animation-delay:.36s}
+.lesson-card:is(:hover,:focus-within) .mini-class{animation:mini-class-build .8s cubic-bezier(.2,.75,.25,1) 1}
+.lesson-card:is(:hover,:focus-within) .mini-pointer-card span{animation:mini-pointer-touch .82s ease-in-out 1}
+.lesson-card:is(:hover,:focus-within) .mini-items>i{animation:mini-value-step .36s ease-out 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-items>i:nth-child(2){animation-delay:.16s}
+.lesson-card:is(:hover,:focus-within) .mini-items>i:nth-child(3){animation-delay:.32s}
+.lesson-card:is(:hover,:focus-within) .mini-items>i:nth-child(4){animation-delay:.48s}
+.lesson-card:is(:hover,:focus-within) .mini-items>i:nth-child(5){animation-delay:.64s}
+.lesson-card:is(:hover,:focus-within) .mini-items>i:nth-child(6){animation-delay:.80s}
+.lesson-card:is(:hover,:focus-within) .mini-bst>div i:first-child{animation:mini-node-visit .38s ease-out 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-bst>div i.current{animation:mini-node-visit .38s ease-out .2s 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-backtrack .current{animation:mini-backtrack-choice .84s ease-in-out 1}
+.lesson-card:is(:hover,:focus-within) .mini-backtrack>div span:last-child{animation:mini-route-arrow .55s ease-in-out .28s 1}
+.lesson-card:is(:hover,:focus-within) .preview-inheritance .children i{animation:mini-child-appear .7s ease-out 1 both}
+.lesson-card:is(:hover,:focus-within) .preview-inheritance .children i:nth-child(2){animation-delay:.16s}
+.lesson-card:is(:hover,:focus-within) .mini-summary-row i{animation:mini-value-step .36s ease-out 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-summary-row i:nth-child(2){animation-delay:.16s}
+.lesson-card:is(:hover,:focus-within) .mini-summary-row i:nth-child(3){animation-delay:.32s}
+.lesson-card:is(:hover,:focus-within) .mini-summary-row strong{animation:mini-result-show .7s ease-out .42s 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-max-only .mini-specific-row>i{animation:mini-value-step .36s ease-out 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-max-only .mini-specific-row>i:nth-child(2){animation-delay:.16s}
+.lesson-card:is(:hover,:focus-within) .mini-max-only .mini-specific-row>i:nth-child(3){animation-delay:.32s}
+.lesson-card:is(:hover,:focus-within) .mini-max-only .mini-specific-row>i:nth-child(4){animation-delay:.48s}
+.lesson-card:is(:hover,:focus-within) .mini-adjacency-exact .mini-specific-row:first-child>i{animation:mini-node-visit .38s ease-out 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-adjacency-exact .mini-specific-row:first-child>i:nth-of-type(2){animation-delay:.18s}
+.lesson-card:is(:hover,:focus-within) .mini-adjacency-exact .mini-specific-row:first-child>i:nth-of-type(3){animation-delay:.36s}
+.lesson-card:is(:hover,:focus-within) .mini-lis-exact .chosen{animation:mini-node-visit .38s ease-out 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-lis-exact .chosen:nth-of-type(2){animation-delay:.17s}
+.lesson-card:is(:hover,:focus-within) .mini-lis-exact .chosen:nth-of-type(3){animation-delay:.34s}
+.lesson-card:is(:hover,:focus-within) .mini-knapsack-dp .mini-specific-grid>i{animation:mini-cell-visit .32s ease-out 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-knapsack-dp .mini-specific-grid>i:nth-child(2){animation-delay:.12s}
+.lesson-card:is(:hover,:focus-within) .mini-knapsack-dp .mini-specific-grid>i:nth-child(3){animation-delay:.24s}
+.lesson-card:is(:hover,:focus-within) .mini-knapsack-dp .mini-specific-grid>i:nth-child(4){animation-delay:.36s}
+.lesson-card:is(:hover,:focus-within) .mini-knapsack-dp .mini-specific-grid>i:nth-child(5){animation-delay:.48s}
+.lesson-card:is(:hover,:focus-within) .mini-knapsack-dp .mini-specific-grid>i:nth-child(6){animation-delay:.60s}
+.lesson-card:is(:hover,:focus-within) .mini-inheritance-exact .mini-specific-row>i{animation:mini-child-appear .72s ease-out 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-inheritance-exact .mini-specific-row>i:nth-of-type(2){animation-delay:.16s}
+.lesson-card:is(:hover,:focus-within) .mini-poly-exact .mini-specific-row .focus,
+.lesson-card:is(:hover,:focus-within) .mini-oop-summary .mini-specific-row .focus{animation:mini-call-open .72s ease-out 1}
+.lesson-card:is(:hover,:focus-within) .mini-fibonacci .mini-specific-row:first-child>span{animation:mini-route-arrow .5s ease-in-out .12s 1}
+.lesson-card:is(:hover,:focus-within) .mini-fibonacci .mini-specific-row:first-child>span:nth-of-type(2){animation-delay:.3s}
+.lesson-card:is(:hover,:focus-within) .mini-dynamic-array>div>i{animation:mini-cell-visit .32s ease-out 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-dynamic-array>div>i:nth-child(2){animation-delay:.14s}
+.lesson-card:is(:hover,:focus-within) .mini-dynamic-array>div>i:nth-child(3){animation-delay:.28s}
+.lesson-card:is(:hover,:focus-within) .mini-lcs>div:nth-child(2) span.match{animation:mini-node-visit .38s ease-out 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-lcs-grid>i.match{animation:mini-cell-visit .32s ease-out .16s 1 both}
+.lesson-card:is(:hover,:focus-within) .mini-reverse-row>div i:first-child{animation:mini-swap-left .82s ease-in-out 1}
+.lesson-card:is(:hover,:focus-within) .mini-reverse-row>div i:last-child{animation:mini-swap-right .82s ease-in-out 1}
+.lesson-card:is(:hover,:focus-within) .mini-hash>span{animation:mini-address-link .82s ease-in-out 1}
+.lesson-card:is(:hover,:focus-within) .mini-hash>i{animation:mini-route-arrow .48s ease-in-out .1s 1}
+
+@keyframes mini-pattern-print{0%{scale:.55;opacity:.35}72%{scale:1.16;background:#9bd4a7}100%{scale:1;opacity:1}}
+@keyframes mini-cast-pass{0%,100%{translate:0 0}48%{translate:19px -5px;scale:1.06}78%{translate:19px 0}}
+@keyframes mini-cast-result{0%{translate:-7px 0;opacity:.5}70%{translate:4px 0;opacity:1}100%{translate:0 0}}
+@keyframes mini-scope-enter{0%{translate:0 7px;scale:.85;opacity:.35}75%{translate:0 -4px;scale:1.08;opacity:1}100%{translate:0 0;scale:1}}
+@keyframes mini-call-open{0%,100%{scale:1}45%{translate:0 -6px;scale:1.1;box-shadow:0 0 0 4px #f1b52e45}}
+@keyframes mini-curve-draw{0%{scale:.12 1;opacity:.25}70%{scale:1.04 1;opacity:1}100%{scale:1 1;opacity:1}}
+@keyframes mini-choice-card{0%,100%{translate:0 0;scale:1}50%{translate:0 -5px;scale:1.06;box-shadow:0 0 0 3px #25897a38}}
+@keyframes mini-class-build{0%{translate:0 8px;scale:.86;opacity:.45}65%{translate:0 -4px;scale:1.06;opacity:1}100%{translate:0 0;scale:1}}
+@keyframes mini-pointer-touch{0%,100%{translate:0 0}42%{translate:18px -4px}76%{translate:24px 0}}
+@keyframes mini-backtrack-choice{0%,100%{translate:0 0}38%{translate:0 -6px;scale:1.08}72%{translate:-8px 0;opacity:.65}}
+@keyframes mini-child-appear{0%{translate:0 -8px;scale:.8;opacity:.4}72%{translate:0 3px;scale:1.08;opacity:1}100%{translate:0 0;scale:1}}
+@keyframes mini-result-show{0%{translate:0 4px;scale:.9;opacity:.4}68%{translate:0 -4px;scale:1.1;opacity:1}100%{translate:0 0;scale:1}}
+
+@media(prefers-reduced-motion:reduce){
+  .lesson-card:is(:hover,:focus-within) .lesson-preview *,
+  .lesson-card:is(:hover,:focus-within) .mini-linear-search .mini-specific-row:after{
+    animation:none!important;transition:none!important;
+  }
+}

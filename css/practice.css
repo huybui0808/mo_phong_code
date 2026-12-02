@@ -1,0 +1,32 @@
+#view-practice .editor-actions {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+#view-practice .editor-action-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#view-practice #solution-draft-status {
+  line-height: 1.45;
+}
+
+@media (max-width: 560px) {
+  #view-practice .editor-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  #view-practice .editor-action-buttons {
+    justify-content: flex-start;
+  }
+
+  #view-practice .editor-action-buttons > button {
+    flex: 1 1 auto;
+    min-height: 38px;
+  }
+}

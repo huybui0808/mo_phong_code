@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f3e9" />
+    <title>Bàn học Code — Mô phỏng trực quan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/simulation-stage.css" />
+    <link rel="stylesheet" href="css/state-strip.css" />
+    <link rel="stylesheet" href="css/navigation-input.css" />
+    <link rel="stylesheet" href="css/practice.css" />
+    <link rel="stylesheet" href="css/loop-sort.css" />
+    <link rel="stylesheet" href="css/workbench-layout.css" />
+    <link rel="stylesheet" href="css/motion-polish.css" />
+    <link rel="stylesheet" href="css/insertion-sort-layout.css" />
+    <link rel="stylesheet" href="css/library-cards.css" />
+    <link rel="stylesheet" href="css/compare-view.css" />
+    <link rel="stylesheet" href="css/algorithm-dp.css" />
+    <link rel="stylesheet" href="css/readability.css" />
+    <link rel="stylesheet" href="css/responsive-objects.css" />
+    <link rel="stylesheet" href="css/home-entry.css" />
+    <link rel="stylesheet" href="css/navigation-motion.css" />
+    <link rel="stylesheet" href="css/simulation-object-fit.css" />
+    <link rel="stylesheet" href="css/min-max-badges.css" />
+    <link rel="stylesheet" href="css/complexity-graph.css" />
+    <link rel="stylesheet" href="css/sorting-comparison-lesson.css" />
+    <link rel="stylesheet" href="css/semantic-model-renderers.css" />
+    <link rel="stylesheet" href="css/semantic-concept-family-renderers.css" />
+    <link rel="stylesheet" href="css/timeline-explorer.css" />
+    <!-- Keep stage typography last so renderer styles cannot re-enlarge captions. -->
+    <link rel="stylesheet" href="css/simulation-typography.css" />
+    <link rel="stylesheet" href="css/hanoi.css" />
+    <link rel="stylesheet" href="css/graph-bfs.css" />
+    <link rel="stylesheet" href="css/data-editor.css" />
+    <link rel="stylesheet" href="css/code-editor-theme.css" />
+    <link rel="stylesheet" href="css/mobile-source-focus.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a
+        class="brand"
+        href="#view-home"
+        data-go="home"
+        aria-label="Bàn học Code, về trang chủ"
+      >
+        <span class="brand-mark code-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-copy"
+          ><b>Bàn học Code</b><small>Mô hình giáo cụ 2D</small></span
+        >
+      </a>
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <button class="nav-link active" data-view="home">Trang chủ</button>
+        <button class="nav-link" data-view="simulation">Mô phỏng</button>
+
+        <button class="nav-link" data-view="library">Thư viện bài</button>
+        <button class="nav-link" data-view="practice">Thử viết</button>
+        <button class="nav-link" data-view="compare">So sánh</button>
+      </nav>
+      <div class="settings-control">
+        <button
+          class="settings-toggle"
+          id="editor-settings-toggle"
+          type="button"
+          aria-label="Cài đặt giao diện khung code"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="editor-settings-popover"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm9 4.8v-2l-2.2-.7a7.2 7.2 0 0 0-.7-1.7l1.1-2-1.4-1.4-2 1.1a7.2 7.2 0 0 0-1.7-.7L13.4 3h-2l-.7 2.2a7.2 7.2 0 0 0-1.7.7L7 4.8 5.6 6.2l1.1 2a7.2 7.2 0 0 0-.7 1.7L3.8 10.6v2l2.2.7a7.2 7.2 0 0 0 .7 1.7l-1.1 2L7 18.4l2-1.1a7.2 7.2 0 0 0 1.7.7l.7 2.2h2l.7-2.2a7.2 7.2 0 0 0 1.7-.7l2 1.1 1.4-1.4-1.1-2a7.2 7.2 0 0 0 .7-1.7l2.2-.7Z" />
+          </svg>
+          <span>Cài đặt</span>
+        </button>
+        <div class="settings-popover" id="editor-settings-popover" hidden>
+          <div class="settings-popover-heading">
+            <b>Theme khung code</b>
+          </div>
+          <select id="code-theme-select" aria-label="Chọn theme khung code">
+            <optgroup label="Theme mặc định của VS Code">
+              <option value="dark-modern">Dark Modern</option>
+              <option value="dark-plus">Dark+ (default dark)</option>
+              <option value="light-modern">Light Modern</option>
+              <option value="light-plus">Light+ (default light)</option>
+              <option value="dark-high-contrast">Dark High Contrast</option>
+              <option value="light-high-contrast">Light High Contrast</option>
+              <option value="abyss">Abyss</option>
+              <option value="monokai">Monokai</option>
+              <option value="monokai-dimmed">Monokai Dimmed</option>
+              <option value="quiet-light">Quiet Light</option>
+              <option value="red">Red</option>
+              <option value="solarized-dark">Solarized Dark</option>
+              <option value="solarized-light">Solarized Light</option>
+              <option value="tomorrow-night-blue">Tomorrow Night Blue</option>
+            </optgroup>
+            <optgroup label="Theme đã cài trong VS Code">
+              <option value="vs-dark">Dark (Visual Studio - C/C++)</option>
+              <option value="vs-2017-dark">2017 Dark (Visual Studio - C/C++)</option>
+              <option value="vs-light">Light (Visual Studio - C/C++)</option>
+              <option value="vs-2017-light">2017 Light (Visual Studio - C/C++)</option>
+              <option value="one-dark-pro">One Dark Pro</option>
+              <option value="one-dark-flat">One Dark Pro Flat</option>
+              <option value="one-dark-darker">One Dark Pro Darker</option>
+              <option value="one-dark-mix">One Dark Pro Mix</option>
+              <option value="one-dark-night-flat">One Dark Pro Night Flat</option>
+            </optgroup>
+            <optgroup label="Theme bổ sung">
+              <option value="dracula">Dracula</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <main id="app">
+      <section class="view active" id="view-home" aria-labelledby="home-title">
+        <div class="home-shell">
+          <div class="home-copy">
+            <div class="home-eyebrow">
+              <span class="eyebrow-mark">CODE</span> HỌC BẰNG CÁCH NHÌN THẤY
+            </div>
+            <h1 id="home-title">
+              Nhìn từng bước.<br /><span>Hiểu code chạy.</span>
+            </h1>
+            <p class="home-intro">
+              Mỗi dòng lệnh thành một chuyển động rõ ràng: dữ liệu được đọc, so
+              sánh, dịch chuyển và đặt đúng chỗ.
+            </p>
+            <div class="home-actions">
+              <button class="home-primary" type="button" data-go="simulation">
+                <span aria-hidden="true">▶</span> Vào mô phỏng
+              </button>
+              <button class="home-secondary" type="button" data-go="library">
+                Chọn bài học <span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <div class="home-facts" aria-label="Thông tin thư viện">
+              <span
+                ><i></i><b id="home-simulation-count">80+</b> mô phỏng tương
+                tác</span
+              >
+              <span><i></i>Từ nhập môn đến thuật toán kinh điển</span>
+            </div>
+          </div>
+
+          <section class="home-model-card" aria-labelledby="home-model-title">
+            <header class="home-model-heading">
+              <div>
+                <span class="section-kicker">MÔ HÌNH GIÁO CỤ · THUẬT TOÁN</span>
+                <h2 id="home-model-title">Ba cách sắp xếp</h2>
+                <p>
+                  Cùng một dãy số, ba cách xử lý khác nhau — tự chạy để bạn nhìn
+                  thấy từng bước.
+                </p>
+              </div>
+              <span class="home-model-count">3 mô hình độc lập</span>
+            </header>
+            <div
+              class="home-storyboard"
+              aria-label="Ba mô hình sắp xếp tự chạy độc lập"
+            >
+              <article
+                class="home-algo-card"
+                data-sort-preview="bubble"
+                aria-label="Mô phỏng sắp xếp nổi bọt"
+              >
+                <header class="home-algo-heading">
+                  <span>01 · NỔI BỌT</span><b>Đổi cặp liền kề</b>
+                </header>
+                <p class="home-algo-note">Số lớn dần trôi về cuối dãy.</p>
+                <div class="home-mini-board">
+                  <div class="home-preview-status">Chuẩn bị so sánh</div>
+                  <div class="home-sort-plot" aria-hidden="true">
+                    <span
+                      class="home-sort-token"
+                      data-value="5"
+                      style="left: calc(0% + 3px); --bar-height: 70px"
+                      ><b>5</b></span
+                    >
+                    <span
+                      class="home-sort-token"
+                      data-value="2"
+                      style="left: calc(20% + 3px); --bar-height: 40px"
+                      ><b>2</b></span
+                    >
+                    <span
+                      class="home-sort-token"
+                      data-value="8"
+                      style="left: calc(40% + 3px); --bar-height: 112px"
+                      ><b>8</b></span
+                    >
+                    <span
+                      class="home-sort-token"
+                      data-value="1"
+                      style="left: calc(60% + 3px); --bar-height: 30px"
+                      ><b>1</b></span
+                    >
+                    <span
+                      class="home-sort-token"
+                      data-value="6"
+                      style="left: calc(80% + 3px); --bar-height: 91px"
+                      ><b>6</b></span
+                    >
+                  </div>
+                  <div class="home-index-rail">
+                    <span>a[0]</span><span>a[1]</span><span>a[2]</span
+                    ><span>a[3]</span><span>a[4]</span>
+                  </div>
+                </div>
+                <footer class="home-algo-footnote">
+                  <i class="home-algo-key amber"></i
+                  ><span>Đang so sánh hai ô kề nhau</span>
+                </footer>
+              </article>
+              <article
+                class="home-algo-card"
+                data-sort-preview="selection"
+                aria-label="Mô phỏng sắp xếp chọn"
+              >
+                <header class="home-algo-heading">
+                  <span>02 · CHỌN</span><b>Tìm số nhỏ nhất</b>
+                </header>
+                <p class="home-algo-note">
+                  Quét phần chưa xếp rồi đưa min về đầu.
+                </p>
+                <div class="home-mini-board">
+                  <div class="home-preview-status">Bắt đầu lượt tìm min</div>
+                  <div class="home-sort-plot" aria-hidden="true">
+                    <span
+                      class="home-sort-token"
+                      data-value="5"
+                      style="left: calc(0% + 3px); --bar-height: 70px"
+                      ><b>5</b></span
+                    >
+                    <span
+                      class="home-sort-token"
+                      data-value="2"
+                      style="left: calc(20% + 3px); --bar-height: 40px"
+                      ><b>2</b></span
+                    >
+                    <span
+                      class="home-sort-token"
+                      data-value="8"
+                      style="left: calc(40% + 3px); --bar-height: 112px"
+                      ><b>8</b></span
+                    >
+                    <span
+                      class="home-sort-token"
+                      data-value="1"
+                      style="left: calc(60% + 3px); --bar-height: 30px"
+                      ><b>1</b></span
+                    >
+                    <span
+                      class="home-sort-token"
+                      data-value="6"
+                      style="left: calc(80% + 3px); --bar-height: 91px"
+                      ><b>6</b></span
+                    >
+                  </div>
+                  <div class="home-index-rail">
+                    <span>a[0]</span><span>a[1]</span><span>a[2]</span
+                    ><span>a[3]</span><span>a[4]</span>
+                  </div>
+                </div>
+                <footer class="home-algo-footnote">
+                  <i class="home-algo-key teal"></i
+                  ><span>Min hiện tại được giữ để đối chiếu</span>
+                </footer>
+              </article>
+              <article
+                class="home-algo-card"
+                data-sort-preview="insertion"
+                aria-label="Mô phỏng sắp xếp chèn"
+              >
+                <header class="home-algo-heading">
+                  <span>03 · CHÈN</span><b>Giữ key, mở chỗ</b>
+                </header>
+                <p class="home-algo-note">
+                  Dịch phần tử lớn sang phải, đặt key vào ô trống.
+                </p>
+                <div class="home-mini-board">
+                  <div class="home-preview-status">Đoạn đầu đã có thứ tự</div>
+                  <div class="home-sort-plot" aria-hidden="true">
+                    <span
+                      class="home-sort-token"
+                      data-value="5"
+                      style="left: calc(0% + 3px); --bar-height: 70px"
+                      ><b>5</b></span
+                    >
+                    <span
+                      class="home-sort-token"
+                      data-value="2"
+                      style="left: calc(20% + 3px); --bar-height: 40px"
+                      ><b>2</b></span
+                    >
+                    <span
+                      class="home-sort-token"
+                      data-value="8"
+                      style="left: calc(40% + 3px); --bar-height: 112px"
+                      ><b>8</b></span
+                    >
+                    <span
+                      class="home-sort-token"
+                      data-value="1"
+                      style="left: calc(60% + 3px); --bar-height: 30px"
+                      ><b>1</b></span
+                    >
+                    <span
+                      class="home-sort-token"
+                      data-value="6"
+                      style="left: calc(80% + 3px); --bar-height: 91px"
+                      ><b>6</b></span
+                    >
+                    <span class="home-insertion-gap" hidden></span>
+                  </div>
+                  <div class="home-index-rail">
+                    <span>a[0]</span><span>a[1]</span><span>a[2]</span
+                    ><span>a[3]</span><span>a[4]</span>
+                  </div>
+                </div>
+                <footer class="home-algo-footnote">
+                  <i class="home-algo-key coral"></i
+                  ><span>Key nhấc nhẹ, trượt vào vị trí</span>
+                </footer>
+              </article>
+            </div>
+            <footer class="home-model-footer">
+              <span><i class="home-dot amber"></i>Đang xét</span
+              ><span><i class="home-dot teal"></i>Min hiện tại</span
+              ><span><i class="home-dot green"></i>Đã xếp đúng</span
+              ><span class="home-code-hint">Cùng dữ liệu: 5, 2, 8, 1, 6</span>
+            </footer>
+          </section>
+        </div>
+      </section>
+
+      <section
+        class="view"
+        id="view-simulation"
+        aria-labelledby="lesson-title"
+        hidden
+      >
+        <div class="lesson-bar">
+          <div class="lesson-heading">
+            <div class="eyebrow">
+              <span id="lesson-category">CODE CƠ BẢN · VÒNG LẶP</span
+              ><span class="level-pill">CƠ BẢN</span>
+            </div>
+            <h1 id="lesson-title">Vòng lặp cộng dồn</h1>
+            <p id="lesson-summary">
+              Mỗi lượt, con trỏ chọn một ô; giá trị được chuyển vào biến total.
+            </p>
+          </div>
+          <div class="lesson-menu lesson-menu-inline">
+            <button
+              class="lesson-menu-toggle"
+              id="lesson-menu-toggle"
+              type="button"
+              aria-label="Chọn bài mô phỏng"
+              aria-expanded="false"
+              aria-controls="lesson-menu-panel"
+            >
+              <span class="lesson-picker-icon" aria-hidden="true"
+                ><svg viewBox="0 0 24 24">
+                  <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+                  <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+                  <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+                  <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" /></svg
+              ></span>
+              <span class="lesson-picker-copy"
+                ><strong>Chọn bài</strong
+                ><small id="lesson-picker-count">80+ mô phỏng</small></span
+              >
+              <svg
+                class="lesson-picker-chevron"
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+              >
+                <path d="m5 7.5 5 5 5-5" />
+              </svg>
+            </button>
+            <div class="lesson-menu-panel" id="lesson-menu-panel" hidden>
+              <div class="lesson-menu-heading">
+                <b>Chọn bài mô phỏng</b
+                ><small id="lesson-menu-count">80+ bài tương tác</small>
+              </div>
+              <div
+                class="lesson-tabs"
+                id="lesson-tabs"
+                role="group"
+                aria-label="Danh sách bài mô phỏng"
+              ></div>
+            </div>
+          </div>
+          <label class="lesson-picker" hidden
+            ><span>ĐANG MÔ PHỎNG</span
+            ><select id="lesson-picker" aria-label="Chọn bài mô phỏng">
+              <option value="loop">Vòng lặp cộng dồn</option>
+              <option value="bubble">Sắp xếp nổi bọt</option>
+              <option value="selection">Sắp xếp chọn</option>
+              <option value="insertion">Sắp xếp chèn</option>
+              <option value="factorial">Đệ quy tính giai thừa</option>
+              <option value="palindrome">Kiểm tra chuỗi đối xứng</option>
+              <option value="stack">Ngăn xếp · PUSH / POP</option>
+              <option value="pointer">Con trỏ trỏ tới ô nhớ</option>
+              <option value="queue">Hàng đợi FIFO</option>
+              <option value="linkedlist">Danh sách liên kết đơn</option>
+              <option value="graph">BFS theo từng lớp</option>
+              <option value="grid">BFS tô màu mê cung</option>
+              <option value="queens">Bài toán N quân hậu</option>
+              <option value="hanoi">Tháp Hà Nội</option>
+              <option value="knapsack">Quy hoạch động · Ba lô</option>
+              <option value="condition">Rẽ nhánh if / else</option>
+              <option value="binary">Tìm kiếm nhị phân</option>
+              <option value="tree">Duyệt cây nhị phân</option>
+              <option value="oop">Lớp và đối tượng</option>
+            </select></label
+          >
+        </div>
+
+        <div
+          class="mobile-code-focus"
+          id="mobile-code-focus"
+          aria-label="Dòng code đang chạy"
+          aria-live="off"
+        >
+          <span class="mobile-code-focus-label">Code</span>
+          <code class="mobile-code-focus-line">Đang tải dòng lệnh hiện tại…</code>
+        </div>
+
+        <div class="workbench">
+          <section class="model-panel" aria-label="Mô hình mô phỏng">
+            <div class="panel-topline">
+              <div>
+                <span class="section-kicker">MÔ HÌNH GIÁO CỤ</span
+                ><span class="model-caption" id="model-caption"
+                  >Mảng → biến tích lũy</span
+                >
+              </div>
+              <span class="step-count" id="step-count">Bước 1 / 5</span>
+            </div>
+            <div
+              class="model-stage"
+              id="model-stage"
+              aria-live="polite"
+              aria-label="Mô hình thay đổi theo từng bước"
+            ></div>
+            <div class="model-legend" id="model-legend">
+              <span><i class="legend-dot teal"></i>Ô đang đọc</span
+              ><span><i class="legend-dot amber"></i>Giá trị được cộng</span
+              ><span><i class="legend-dot lavender"></i>Đã đi qua</span>
+            </div>
+            <section class="state-inspector" aria-labelledby="state-title">
+              <div class="inspector-heading">
+                <div>
+                  <span class="section-kicker">BẢNG TRẠNG THÁI</span>
+                  <h2 id="state-title">Biến đang thay đổi</h2>
+                </div>
+                <span class="inspector-hint">Cập nhật theo từng dòng code</span>
+              </div>
+              <div
+                class="variable-list"
+                id="variable-list"
+                aria-live="polite"
+              ></div>
+            </section>
+          </section>
+
+          <section class="code-panel" aria-label="Code và giải thích">
+            <details class="data-editor">
+              <summary>
+                <span class="tool-icon">▦</span
+                ><span
+                  ><b>Thay đổi dữ liệu</b
+                  ><small>Chỉnh dữ liệu đầu vào cho bài này</small></span
+                ><span class="summary-chevron">⌄</span>
+              </summary>
+              <div class="data-editor-body">
+                <label class="field-label" for="dataset-input"
+                  ><span id="dataset-label">Dãy số đang dùng</span
+                  ><span id="expected-type"
+                    >Kiểu cần nhập: số nguyên</span
+                  ></label
+                >
+                <label
+                  class="dataset-scenario"
+                  id="dataset-scenario-wrap"
+                  hidden
+                >
+                  <span>Tình huống mẫu</span>
+                  <select
+                    id="dataset-scenario"
+                    aria-label="Chọn tình huống dữ liệu mẫu"
+                  >
+                    <option value="">Chọn tình huống để minh họa</option>
+                  </select>
+                </label>
+                <label class="dataset-scenario" id="dataset-direction-wrap" hidden>
+                  <span>Thứ tự sắp xếp</span>
+                  <select id="dataset-direction" aria-label="Chọn thứ tự sắp xếp">
+                    <option value="asc">Tăng dần · nhỏ đến lớn</option>
+                    <option value="desc">Giảm dần · lớn đến nhỏ</option>
+                  </select>
+                </label>
+                <div class="dataset-row">
+                  <input
+                    id="dataset-input"
+                    type="text"
+                    inputmode="text"
+                    value="2, 5, 1, 4"
+                    aria-describedby="dataset-feedback"
+                  /><button class="small-button" id="apply-dataset">
+                    Kiểm tra & áp dụng
+                  </button>
+                </div>
+                <div class="dataset-actions">
+                  <label for="add-value">Thêm một số</label
+                  ><input
+                    id="add-value"
+                    type="text"
+                    inputmode="text"
+                    placeholder="Ví dụ: 8"
+                  /><button
+                    class="small-button secondary"
+                    id="add-value-button"
+                  >
+                    + Thêm ô</button
+                  ><button class="small-button quiet" id="remove-value-button">
+                    − Bỏ ô cuối
+                  </button>
+                </div>
+                <p
+                  class="field-feedback"
+                  id="dataset-feedback"
+                  role="status"
+                  aria-live="polite"
+                >
+                  Đã nạp 4 số mẫu. Dữ liệu hợp lệ.
+                </p>
+              </div>
+            </details>
+            <div class="code-panel-head">
+              <div>
+                <span class="section-kicker" id="code-language-title">CODE</span
+                ><b>Đoạn lệnh theo bước</b>
+              </div>
+              <div class="code-language-switch" role="group" aria-label="Chọn ngôn ngữ mã lệnh">
+                <button class="code-language-button active" id="language-cpp" type="button" aria-pressed="true">C++</button>
+                <button class="code-language-button" id="language-python" type="button" aria-pressed="false">Python</button>
+              </div>
+            </div>
+            <pre
+              class="code-view"
+              id="code-view"
+              aria-label="Code đang hiển thị"
+            ></pre>
+            <div class="step-explainer" aria-live="polite">
+              <div class="explainer-top">
+                <span class="section-kicker">ĐANG XẢY RA</span
+                ><span class="step-chip" id="step-chip">BƯỚC 1</span>
+              </div>
+              <h2 id="step-title">Đọc dữ liệu đầu tiên</h2>
+              <p id="step-description">
+                Con trỏ i đứng tại ô đầu tiên và chuẩn bị đọc giá trị.
+              </p>
+            </div>
+            <div class="code-foot">
+              <span
+                ><i class="status-dot"></i> Thử tự viết lời giải</span
+              ><button class="text-button" data-go="practice">
+                Mở phần thử viết →
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <div class="playback-bar" aria-label="Điều khiển mô phỏng">
+          <div class="playback-main">
+            <button class="play-button" id="play-button">
+              <span id="play-icon">▶</span
+              ><span id="play-label">Phát</span></button
+            ><button
+              class="step-button"
+              id="back-button"
+              aria-label="Lùi một bước"
+            >
+              ← <span>Lùi</span></button
+            ><button class="step-button" id="next-button" aria-label="Tiến một bước">
+              <span class="step-button-label">Tiếp</span>
+              <span aria-hidden="true">→</span></button
+            ><button class="reset-button" id="reset-button" aria-label="Đặt lại mô phỏng">
+              ↺ <span>Đặt lại</span>
+            </button>
+          </div>
+          <div class="timeline-explorer" aria-label="Dòng thời gian mô phỏng">
+            <label for="timeline-seek">Bước</label>
+            <input
+              id="timeline-seek"
+              type="range"
+              min="0"
+              max="4"
+              value="0"
+              step="1"
+              aria-label="Chọn bước mô phỏng"
+              aria-valuetext="Bước 1 trên 5"
+              title="Kéo hoặc dùng phím mũi tên để đến bước cần xem"
+            />
+            <output id="timeline-readout" for="timeline-seek">1 / 5</output>
+          </div>
+          <div class="playback-tools">
+            <label for="speed-select">TỐC ĐỘ</label
+            ><select id="speed-select" aria-label="Tốc độ mô phỏng">
+              <option value="1.8">Chậm</option>
+              <option value="1.25" selected>Vừa</option>
+              <option value="0.8">Nhanh</option></select
+            ><span class="step-progress" id="step-progress">Lượt 1 / 5</span>
+          </div>
+        </div>
+
+        <div class="learning-tools">
+          <section class="prediction" aria-labelledby="prediction-title">
+            <div class="prediction-intro">
+              <span class="tool-icon quiz-icon">?</span>
+              <div>
+                <span class="section-kicker">ĐOÁN BƯỚC TIẾP THEO</span>
+                <h2 id="prediction-title">
+                  Nếu chạy tiếp,
+                  <span id="prediction-prompt">total sẽ bằng bao nhiêu?</span>
+                </h2>
+                <p>
+                  Chọn dự đoán trước, rồi kiểm tra với trạng thái thực tế của
+                  chương trình.
+                </p>
+              </div>
+            </div>
+            <div class="prediction-actions">
+              <div
+                class="answer-options"
+                id="answer-options"
+                role="group"
+                aria-label="Các đáp án dự đoán"
+              ></div>
+              <button class="small-button" id="check-answer">
+                Kiểm tra đáp án
+              </button>
+              <p
+                class="answer-feedback"
+                id="answer-feedback"
+                role="status"
+                aria-live="polite"
+              >
+                Chọn một đáp án để bắt đầu.
+              </p>
+            </div>
+          </section>
+        </div>
+        <p class="demo-note" id="simulation-library-note">
+          Các bài có mô phỏng sẽ được đánh dấu riêng trong thư viện; bài còn lại
+          nằm trong lộ trình phát triển.
+        </p>
+      </section>
+
+      <section
+        class="view"
+        id="view-library"
+        aria-labelledby="library-title"
+        hidden
+      >
+        <div class="page-heading">
+          <div>
+            <span class="section-kicker">LỘ TRÌNH HỌC CODE</span>
+            <h1 id="library-title">Thư viện bài học</h1>
+            <p>
+              Khái niệm, thuật toán và cấu trúc dữ liệu; bài có mô phỏng được
+              đánh dấu riêng.
+            </p>
+          </div>
+          <div class="library-count">
+            <b id="library-ready-count">83</b><span>bài có mô phỏng</span>
+          </div>
+        </div>
+        <div class="catalog-tools">
+          <label class="search-box"
+            ><span aria-hidden="true">⌕</span
+            ><input
+              id="search-lessons"
+              type="search"
+              placeholder="Tìm bài, thuật toán, cấu trúc dữ liệu…"
+              aria-label="Tìm bài học" /></label
+          ><label class="filter-label"
+            >Chủ đề<select id="category-filter">
+              <option value="all">Tất cả chủ đề</option>
+            </select></label
+          ><label class="filter-label"
+            >Trạng thái<select id="status-filter">
+              <option value="all">Tất cả bài</option>
+              <option value="ready">Có mô phỏng mẫu</option>
+              <option value="planned">Trong lộ trình</option>
+            </select></label
+          >
+        </div>
+        <div class="catalog-layout">
+          <div class="catalog-result-head">
+            <span id="result-count" aria-live="polite"
+              >Đang hiển thị bài học</span
+            ><span class="catalog-key"
+              ><i class="ready-key"></i>Mô phỏng mẫu
+              <i class="planned-key"></i>Trong lộ trình</span
+            >
+          </div>
+          <div class="lesson-grid" id="lesson-grid"></div>
+        </div>
+      </section>
+
+      <section
+        class="view"
+        id="view-practice"
+        aria-labelledby="practice-title"
+        hidden
+      >
+        <div class="page-heading">
+          <div>
+            <span class="section-kicker">BÀI TẬP CÓ HƯỚNG DẪN</span>
+            <h1 id="practice-title">Thử viết lời giải</h1>
+            <p>
+              Tự viết lời giải rồi kiểm tra từng yêu cầu. Bảng kiểm nhận diện
+              cấu trúc C++ cơ bản; không biên dịch hay chạy chương trình.
+            </p>
+          </div>
+          <span class="mode-pill">THỬ VIẾT C++</span>
+        </div>
+        <div class="practice-layout">
+          <section class="exercise-brief">
+            <span class="exercise-number">BÀI 01 · CƠ BẢN</span>
+            <h2>Tính tổng n số nguyên</h2>
+            <p>
+              Nhập số lượng n, sau đó nhập n số nguyên. Dùng vòng lặp để cộng
+              các số và in tổng.
+            </p>
+            <div class="example-box">
+              <b>Ví dụ</b><code>Input: n=4; các số: 2 5 1 4</code><code>Output: 12</code>
+            </div>
+            <div class="requirement-list">
+              <h3>Yêu cầu cần có</h3>
+              <p><span>✓</span> Đọc số lượng n và các số cần cộng</p>
+              <p><span>✓</span> Khởi tạo total bằng 0</p>
+              <p><span>✓</span> Lặp n lần và cộng từng số vào total</p>
+              <p><span>✓</span> In total ra kết quả</p>
+            </div>
+            <button class="hint-toggle" id="hint-toggle">
+              Gợi ý từng bước <span>⌄</span>
+            </button>
+            <p class="hint-text" id="hint-text" hidden>
+              Đọc <code>n</code> trước. Sau đó dùng <code>for</code> chạy từ
+              <code>0</code> đến <code>n - 1</code>; trong mỗi lượt đọc một
+              <code>value</code> và cộng vào <code>total</code>.
+            </p>
+          </section>
+          <section class="editor-card">
+            <div class="editor-toolbar">
+              <span><i class="file-dot"></i> solution.cpp</span
+              ><span class="language-tag">C++</span>
+            </div>
+            <label class="sr-only" for="solution-code">Mã lời giải C++</label
+            ><textarea
+              id="solution-code"
+              spellcheck="false"
+              placeholder="Viết lời giải C++ của bạn ở đây..."
+              aria-label="Trình soạn lời giải C++"
+            ></textarea>
+            <div class="editor-actions">
+              <span id="solution-draft-status" aria-live="polite">
+                Bản nháp được lưu tự động trên thiết bị này.
+              </span>
+              <div class="editor-action-buttons">
+                <button class="text-button" id="load-solution-template">
+                  Chèn khung C++
+                </button>
+                <button class="primary-button" id="check-solution">
+                  Kiểm tra lời giải
+                </button>
+              </div>
+            </div>
+            <div
+              class="exercise-result"
+              id="exercise-result"
+              role="status"
+              aria-live="polite"
+            >
+              Chưa kiểm tra. Hãy tự viết lời giải rồi chọn “Kiểm tra lời giải”.
+            </div>
+            <div class="checklist" id="solution-checklist"></div>
+          </section>
+        </div>
+      </section>
+
+      <section
+        class="view"
+        id="view-compare"
+        aria-labelledby="compare-title"
+        hidden
+      >
+        <div class="page-heading">
+          <div>
+            <span class="section-kicker">CHỨC NĂNG RIÊNG · SO SÁNH</span>
+            <h1 id="compare-title">So sánh thuật toán sắp xếp</h1>
+            <p>
+              Chạy cùng một dãy số, theo dõi từng thao tác và kết quả của nhiều
+              thuật toán.
+            </p>
+          </div>
+          <span class="mode-pill">2–5 THUẬT TOÁN</span>
+        </div>
+        <div class="compare-setup">
+          <fieldset class="compare-method-picker">
+            <legend id="compare-method-label">
+              Chọn thuật toán <span>Chọn ít nhất 2</span>
+            </legend>
+            <div class="compare-method-options" id="compare-method-options">
+              <label class="compare-method-option"
+                ><input type="checkbox" value="bubble" checked /><span
+                  >Bubble sort</span
+                ></label
+              >
+              <label class="compare-method-option"
+                ><input type="checkbox" value="selection" checked /><span
+                  >Selection sort</span
+                ></label
+              >
+              <label class="compare-method-option"
+                ><input type="checkbox" value="insertion" checked /><span
+                  >Insertion sort</span
+                ></label
+              >
+              <label class="compare-method-option"
+                ><input type="checkbox" value="merge" /><span
+                  >Merge sort</span
+                ></label
+              >
+              <label class="compare-method-option"
+                ><input type="checkbox" value="quick" /><span
+                  >Quick sort</span
+                ></label
+              >
+            </div>
+            <p
+              id="compare-selection-status"
+              class="compare-selection-status"
+              role="status"
+            >
+              Đang đối chiếu 3 thuật toán trên cùng một dãy.
+            </p>
+          </fieldset>
+          <div class="compare-toolbar">
+            <label for="compare-data">Dãy số chung</label>
+            <input
+              id="compare-data"
+              type="text"
+              value="5, 2, 8, 1, 6"
+              aria-label="Dãy số chung để so sánh"
+            />
+            <button class="small-button" id="apply-compare">Áp dụng dãy</button>
+            <div class="compare-step-controls">
+              <button
+                class="step-button"
+                id="compare-back"
+                aria-label="Lùi một bước"
+              >
+                ← Lùi
+              </button>
+              <button class="primary-button" id="compare-next">
+                ▶ Tiến đồng loạt
+              </button>
+              <button class="step-button" id="compare-reset">↺ Đặt lại</button>
+            </div>
+            <p
+              id="compare-step-status"
+              class="compare-step-status"
+              aria-live="polite"
+            >
+              Mỗi lần tiến, từng thuật toán thực hiện một thao tác.
+            </p>
+          </div>
+        </div>
+        <div class="compare-grid" id="compare-grid" aria-live="polite"></div>
+        <p class="compare-footnote">
+          Các thuật toán dùng cùng dữ liệu. Mỗi lần tiến, mỗi mô hình làm một
+          thao tác; mô hình nào xong trước sẽ giữ nguyên kết quả trong khi các
+          mô hình còn lại tiếp tục.
+        </p>
+      </section>
+    </main>
+    <footer class="footer">
+      <span class="brand-mark small-mark code-mark" aria-hidden="true">&lt;/&gt;</span
+      ><span>Học thuật toán bằng cách nhìn thấy từng bước.</span
+      ><span>DEMO · CÓ THỂ MỞ RỘNG</span>
+    </footer>
+    <script src="js/lesson-data.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/lesson-expansions.js"></script>
+    <script src="js/sorting-comparison-lesson.js"></script>
+    <script src="js/lesson-completion.js"></script>
+    <script src="js/configurable-lessons.js"></script>
+    <script src="js/semantic-sort-traces.js"></script>
+    <script src="js/simulation-traces.js"></script>
+    <script src="js/lesson-programs.js"></script>
+    <script src="js/python-lessons.js"></script>
+    <script src="js/simulation-renderer.js"></script>
+    <script src="js/semantic-model-renderers.js"></script>
+    <script src="js/semantic-concept-family-renderers.js"></script>
+    <script src="js/lesson-expansion-renderers.js"></script>
+    <script src="js/prediction.js"></script>
+    <script src="js/simulation-controller.js"></script>
+    <script src="js/dataset-controls.js"></script>
+    <script src="js/library.js"></script>
+    <script src="js/practice.js"></script>
+    <script src="js/comparison.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/home-previews.js"></script>
+    <script src="js/code-theme-picker.js"></script>
+  </body>
+</html>

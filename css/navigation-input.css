@@ -1,0 +1,20 @@
+/* Compact header and dock the state strip at the lower edge of the model card. */
+.topbar{min-height:56px;gap:24px;padding-left:max(calc((100vw - 1400px)/2),3vw);padding-right:max(calc((100vw - 1400px)/2),3vw)}
+.main-nav{height:56px}
+.brand-mark{width:34px;height:34px}
+.nav-link{padding-left:11px;padding-right:11px}
+.view{padding-top:14px}
+.state-inspector{margin-top:auto}
+/* Put editable sample data above the code, collapsed until requested. */
+.code-panel>.data-editor{flex:none;margin:0 0 12px}
+.code-panel>.data-editor summary{min-height:42px;padding:6px 9px}
+.code-panel>.data-editor summary b{font-size:10px}
+.code-panel>.data-editor summary small{font-size:9px}
+.code-panel>.data-editor .data-editor-body{padding:8px 9px 9px}
+.code-panel>.data-editor .dataset-row{gap:6px}
+.code-panel>.data-editor .dataset-row input{min-width:0}
+.dataset-actions[hidden]{display:none!important}
+.learning-tools{grid-template-columns:minmax(0,1fr)}
+@media(max-width:800px){.topbar{gap:12px;padding-left:14px;padding-right:14px}.main-nav{height:auto}}
+@media(max-width:560px){.topbar{min-height:52px;gap:8px}.brand-copy small{display:none}.nav-link{padding:0 7px;font-size:10px}.top-meta{display:none}.view{padding-top:10px}}
+

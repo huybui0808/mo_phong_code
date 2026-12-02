@@ -1,0 +1,146 @@
+/* Navbar uses the same teal as the primary action, tying the whole app together. */
+.topbar {
+  color: #fffdf8;
+  background: var(--teal);
+  border-bottom: 1px solid #177c74;
+  box-shadow: 0 2px 8px #18274812;
+}
+
+.topbar .brand,
+.topbar .brand-copy b,
+.topbar .nav-link,
+.topbar .top-meta { color: var(--ink); }
+.topbar .brand-mark {
+  background: #fffdf8;
+  color: #177f77;
+  border-color: var(--ink);
+}
+.topbar .brand-mark.code-mark {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+.topbar .brand-copy small { color: #214f4a; }
+.topbar .demo-dot { background: var(--amber); box-shadow: 0 0 0 3px #18274816; }
+.topbar .nav-link {
+  border-radius: 8px;
+  font-size: clamp(12px, .92vw, 14px);
+  transition: color .18s ease, background-color .18s ease;
+}
+.topbar .brand-copy b { font-size: 16px; }
+.topbar .brand-copy small { font-size: 12px; }
+.topbar .top-meta { font-size: 12px; letter-spacing: .45px; }
+.topbar .nav-link:hover { color: var(--ink); background: #ffffff48; }
+.topbar .nav-link.active { color: var(--ink); background: #ffffff70; }
+.topbar .nav-link::after {
+  content: '';
+  position: absolute;
+  right: 11px;
+  bottom: 0;
+  left: 11px;
+  height: 3px;
+  border-radius: 999px 999px 0 0;
+  background: var(--amber);
+  opacity: 0;
+  transform: scaleX(.3);
+  transition: opacity .2s ease, transform .26s cubic-bezier(.2,.72,.25,1);
+}
+.topbar .nav-link.active::after { opacity: 1; transform: scaleX(1); }
+
+@keyframes view-content-arrive {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.view.is-entering.enter-home .home-copy,
+.view.is-entering.enter-home .home-model-card,
+.view.is-entering.enter-simulation .lesson-heading,
+.view.is-entering.enter-simulation .model-panel,
+.view.is-entering.enter-simulation .code-panel,
+.view.is-entering.enter-simulation .playback-bar,
+.view.is-entering.enter-library .page-heading,
+.view.is-entering.enter-library .catalog-tools,
+.view.is-entering.enter-library .catalog-result-head,
+.view.is-entering.enter-library .catalog-layout,
+.view.is-entering.enter-practice .page-heading,
+.view.is-entering.enter-practice .practice-layout,
+.view.is-entering.enter-compare .page-heading,
+.view.is-entering.enter-compare .compare-setup,
+.view.is-entering.enter-compare .compare-grid,
+.view.is-entering.enter-compare .compare-footnote {
+  animation: view-content-arrive .46s cubic-bezier(.2,.72,.25,1) both;
+}
+
+.view.is-entering.enter-home .home-model-card,
+.view.is-entering.enter-simulation .model-panel,
+.view.is-entering.enter-library .catalog-tools,
+.view.is-entering.enter-practice .practice-layout,
+.view.is-entering.enter-compare .compare-setup { animation-delay: .06s; }
+.view.is-entering.enter-simulation .playback-bar,
+.view.is-entering.enter-library .catalog-layout,
+.view.is-entering.enter-compare .compare-grid { animation-delay: .12s; }
+
+.view.is-entering.enter-home .home-storyboard .home-algo-card:nth-child(1) { animation: view-content-arrive .38s .12s cubic-bezier(.2,.72,.25,1) both; }
+.view.is-entering.enter-home .home-storyboard .home-algo-card:nth-child(2) { animation: view-content-arrive .38s .19s cubic-bezier(.2,.72,.25,1) both; }
+.view.is-entering.enter-home .home-storyboard .home-algo-card:nth-child(3) { animation: view-content-arrive .38s .26s cubic-bezier(.2,.72,.25,1) both; }
+.view.is-entering.enter-simulation #model-stage :is(.array-cell,.sort-bar,.binary-cell,.char-cell,.stack-block,.queue-item,.linked-node,.graph-node,.tree-node,.memory-cell,.maze-cell,.chess-square,.hanoi-disk,.dp-item,.branch-diamond,.oop-blueprint,.student-object,.call-frame) {
+  animation: model-object-arrive .48s cubic-bezier(.2,.72,.25,1) both;
+  animation-delay: .12s;
+}
+.view.is-entering.enter-simulation #model-stage :is(.array-cell,.sort-bar,.binary-cell,.char-cell,.stack-block,.queue-item,.linked-node,.graph-node,.tree-node,.memory-cell,.maze-cell,.chess-square,.hanoi-disk,.dp-item,.branch-diamond,.oop-blueprint,.student-object,.call-frame):nth-child(2) { animation-delay: .17s; }
+.view.is-entering.enter-simulation #model-stage :is(.array-cell,.sort-bar,.binary-cell,.char-cell,.stack-block,.queue-item,.linked-node,.graph-node,.tree-node,.memory-cell,.maze-cell,.chess-square,.hanoi-disk,.dp-item,.branch-diamond,.oop-blueprint,.student-object,.call-frame):nth-child(3) { animation-delay: .22s; }
+.view.is-entering.enter-simulation #model-stage :is(.array-cell,.sort-bar,.binary-cell,.char-cell,.stack-block,.queue-item,.linked-node,.graph-node,.tree-node,.memory-cell,.maze-cell,.chess-square,.hanoi-disk,.dp-item,.branch-diamond,.oop-blueprint,.student-object,.call-frame):nth-child(4) { animation-delay: .27s; }
+.view.is-entering.enter-simulation #model-stage :is(.array-cell,.sort-bar,.binary-cell,.char-cell,.stack-block,.queue-item,.linked-node,.graph-node,.tree-node,.memory-cell,.maze-cell,.chess-square,.hanoi-disk,.dp-item,.branch-diamond,.oop-blueprint,.student-object,.call-frame):nth-child(5) { animation-delay: .32s; }
+.view.is-entering.enter-simulation #model-stage :is(.array-cell,.sort-bar,.binary-cell,.char-cell,.stack-block,.queue-item,.linked-node,.graph-node,.tree-node,.memory-cell,.maze-cell,.chess-square,.hanoi-disk,.dp-item,.branch-diamond,.oop-blueprint,.student-object,.call-frame):nth-child(6) { animation-delay: .37s; }
+
+@keyframes home-model-object-arrive {
+  from { opacity: 0; translate: 0 11px; scale: .94 .9; }
+  to { opacity: 1; translate: 0 0; scale: 1 1; }
+}
+@keyframes home-key-settle {
+  0% { opacity: 0; translate: 0 11px; scale: .94 .9; }
+  65% { opacity: 1; translate: 0 -5px; scale: 1.02 1.03; }
+  100% { opacity: 1; translate: 0 0; scale: 1 1; }
+}
+@keyframes model-object-arrive {
+  from { opacity: .25; translate: 0 9px; scale: .97; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+.view.is-entering.enter-library .lesson-card:nth-child(-n+8) { animation: view-content-arrive .4s cubic-bezier(.2,.72,.25,1) both; }
+.view.is-entering.enter-library .lesson-card:nth-child(2) { animation-delay: .04s; }
+.view.is-entering.enter-library .lesson-card:nth-child(3) { animation-delay: .08s; }
+.view.is-entering.enter-library .lesson-card:nth-child(4) { animation-delay: .12s; }
+.view.is-entering.enter-library .lesson-card:nth-child(5) { animation-delay: .16s; }
+.view.is-entering.enter-library .lesson-card:nth-child(6) { animation-delay: .20s; }
+.view.is-entering.enter-library .lesson-card:nth-child(7) { animation-delay: .24s; }
+.view.is-entering.enter-library .lesson-card:nth-child(8) { animation-delay: .28s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar .nav-link,
+  .topbar .nav-link::after { transition: none; }
+  .view.is-entering *,
+  .view.is-entering::before,
+  .view.is-entering::after { animation: none !important; }
+}
+
+@media (max-width: 800px) {
+  .topbar .nav-link { font-size: 13px; }
+}
+@media (max-width: 560px) {
+  .topbar .nav-link { font-size: 12px; }
+  .topbar .brand-copy b { font-size: 14px; }
+  .topbar .brand-copy small { font-size: 11px; }
+}
+
+/* The landing preview has a single entrance treatment; object motion is driven
+   by its own algorithm timeline in home-previews.js. */
+@keyframes home-underline { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+@keyframes home-title-reveal { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+#view-home .home-copy h1 { animation:home-title-reveal .7s cubic-bezier(.2,.72,.25,1) both; }
+#view-home.is-entering .home-copy h1 { animation:home-title-reveal .7s cubic-bezier(.2,.72,.25,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  #view-home .home-copy h1,#view-home .home-copy h1 span::after,
+  #view-home .home-algo-card { animation:none!important; }
+}
+

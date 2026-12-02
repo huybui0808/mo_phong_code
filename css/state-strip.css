@@ -1,0 +1,33 @@
+/* Keep the teaching model visually dominant and its live state compact. */
+.learning-tools:has(.data-editor[hidden]){grid-template-columns:1fr}
+.state-inspector{padding:5px 8px 6px;margin-top:4px;border-radius:8px;background:#f7f3e9}
+.inspector-heading{margin-bottom:3px}
+.inspector-hint{display:none}
+.variable-list{gap:4px}
+/* Keep every active variable visible on one line, including four-variable traces. */
+#view-simulation #variable-list{grid-template-columns:repeat(var(--variable-count,3),minmax(0,1fr))}
+.variable-item{min-width:0;padding:4px 6px;border:1px solid var(--ink);border-radius:5px;overflow:hidden}
+.variable-item strong,.variable-item span,.variable-item small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.variable-item strong{font-size:clamp(9px,.8vw,11px)}
+.variable-item span{font-size:clamp(11px,1vw,14px);margin-top:1px}
+.variable-item small{font-size:clamp(8px,.72vw,10px);margin-top:2px}
+.array-model{grid-template-columns:repeat(var(--array-size),minmax(0,1fr));gap:8px;padding-left:8px;padding-right:8px}
+.array-model .array-cell{width:100%;min-width:0}
+.sort-bars-model{gap:clamp(4px,calc(26px - var(--sort-count)*1.8px),13px);padding-left:8px;padding-right:8px}
+.sort-bar-wrap{position:relative;flex:1 1 0;width:auto;max-width:66px;min-width:18px}
+.sort-bar-wrap small{position:absolute;left:50%;bottom:-22px;margin:0;transform:translateX(-50%);white-space:nowrap}
+@media(max-width:560px){.array-model{gap:4px}.array-model .array-cell{font-size:14px}.sort-bars-model{gap:3px;padding-left:3px;padding-right:3px}.sort-bar-wrap small{font-size:8px}.variable-item{padding:3px 4px}.variable-item strong{font-size:9px}.variable-item span{font-size:11px}.variable-item small{font-size:8px}}
+
+/* Tablet cards keep their row while allowing longer state labels and values to wrap. */
+@media (min-width: 601px) and (max-width: 1120px) {
+  .variable-item strong,
+  .variable-item span,
+  .variable-item small {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+    line-height: 1.25;
+  }
+}
+

@@ -1,0 +1,810 @@
+/* The stage itself is the only viewport for model objects. */
+#view-simulation #model-stage {
+  container-type: inline-size;
+  padding: clamp(8px, 1.25cqw, 18px);
+  overflow: hidden;
+}
+
+#view-simulation #model-stage::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* Keep the user's flat 2D treatment. State cues use fills, outlines and motion. */
+#view-simulation #model-stage :where(*) {
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+/* These layouts encode meaning through fixed coordinates. Highlight in place;
+   never lift or scale a graph node, grid cell, or table entry. */
+#view-simulation #model-stage .graph-node.node-current,
+#view-simulation #model-stage .tree-node.tree-current {
+  translate: none !important;
+  transform: translate(-50%, -50%) !important;
+  border: 3px solid #8f650d !important;
+  background: #f1b52e !important;
+  color: #49360d !important;
+}
+#view-simulation #model-stage .maze-cell.maze-current,
+#view-simulation #model-stage .matrix-cell.matrix-current,
+#view-simulation #model-stage .pattern-cell.pattern-current,
+#view-simulation #model-stage .binary-cell.mid-cell {
+  translate: none !important;
+  transform: none !important;
+  animation: none !important;
+  border: 3px solid #8f650d !important;
+  outline: 1px solid #8f650d;
+  outline-offset: -4px;
+  background: #f1b52e !important;
+  color: #49360d !important;
+}
+#view-simulation #model-stage .dp-cell-active {
+  translate: none !important;
+  transform: none !important;
+  outline: 3px solid #8f650d;
+  outline-offset: -3px;
+  background: #f1b52e !important;
+  color: #49360d !important;
+}
+
+#view-simulation #model-stage :where(.array-cell, .sort-bar, .binary-cell,
+  .hanoi-disk, .memory-cell, .queue-item, .linked-node, .maze-cell,
+  .queen-square, .stack-block, .dp-item, .char-cell, .call-frame,
+  .student-object)::before,
+#view-simulation #model-stage .sort-bar:not(.bar-hole)::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+#view-simulation #model-stage .object-value-layer,
+#view-simulation #model-stage .array-cell > b,
+#view-simulation #model-stage .sort-bar > b {
+  position: relative;
+  z-index: 2;
+}
+
+/* Short groups stay centered and slim. The renderer measures each track from
+   the real stage width, so long groups shrink evenly instead of hitting a
+   made-up inner frame. */
+#view-simulation #model-stage .array-model {
+  width: min(var(--array-layout-width, 100%), 100%);
+  max-width: 100%;
+  padding-inline: 0;
+  grid-template-columns: repeat(var(--array-size), minmax(0, var(--array-cell-width, 78px)));
+  column-gap: var(--array-gap, 8px);
+  justify-content: center;
+}
+
+/* Variable-length queues keep each item slim and centered; they only shrink
+   when the real stage width cannot hold their preferred size. */
+#view-simulation #model-stage .queue-track {
+  width: min(var(--queue-track-width, 82%), 100%);
+  min-height: var(--queue-track-height, 84px);
+  gap: var(--queue-gap, 8px);
+}
+#view-simulation #model-stage .queue-item {
+  width: var(--queue-item-size, 62px);
+  height: var(--queue-item-size, 58px);
+  min-width: 0;
+  flex: 0 1 var(--queue-item-size, 62px);
+  font-size: var(--queue-value-size, 17px);
+  overflow-wrap: anywhere;
+}
+
+/* Let variable tracks use the teaching stage instead of stopping at a
+   narrower decorative container. */
+#view-simulation #model-stage :where(.queue-scene, .linked-scene, .knapsack-scene) {
+  width: 100%;
+  max-width: 100%;
+}
+
+#view-simulation #model-stage .linked-row {
+  width: 100%;
+  max-width: 100%;
+  gap: var(--linked-gap, 7px);
+  row-gap: 7px;
+  margin-top: 6px;
+}
+#view-simulation #model-stage .linked-scene {
+  gap: 6px;
+  padding: 16px 8px 8px;
+}
+#view-simulation #model-stage .linked-node {
+  width: var(--linked-node-width, 88px);
+  height: var(--linked-node-height, 65px);
+  min-width: 0;
+  flex: 0 0 var(--linked-node-width, 88px);
+  grid-template-columns: minmax(0, 1fr) var(--linked-next-width, 30px);
+  grid-template-rows: minmax(0, 1fr) var(--linked-label-height, 20px);
+}
+#view-simulation #model-stage .linked-node b { font-size: var(--linked-value-size, 17px); }
+#view-simulation #model-stage .linked-node small,
+#view-simulation #model-stage .linked-node i { font-size: var(--linked-meta-size, 9px); }
+#view-simulation #model-stage .node-link { font-size: var(--linked-arrow-size, 18px); }
+
+/* Keep every next-pointer connection visible when a long list wraps into rows. */
+#view-simulation #model-stage .linked-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 0;
+}
+#view-simulation #model-stage .linked-chain {
+  position: relative;
+  display: grid;
+  flex: 0 1 auto;
+  width: min(var(--linked-chain-width, 100%), 100%);
+  min-width: 0;
+  grid-template-columns: repeat(var(--linked-columns, 1), var(--linked-node-width, 88px));
+  justify-content: center;
+  align-content: start;
+  gap: var(--linked-gap, 6px);
+  overflow: visible;
+}
+#view-simulation #model-stage .linked-chain > .head-tag,
+#view-simulation #model-stage .linked-chain > .null-tag {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  align-self: center;
+  white-space: nowrap;
+}
+#view-simulation #model-stage .linked-chain > .linked-node,
+#view-simulation #model-stage .linked-chain > .linked-insertion-slot {
+  position: relative;
+  z-index: 1;
+  width: var(--linked-node-width, 88px);
+  height: var(--linked-node-height, 65px);
+  min-width: 0;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) var(--linked-next-width, 30px);
+  grid-template-rows: minmax(0, 1fr) var(--linked-label-height, 20px);
+}
+#view-simulation #model-stage .linked-chain > .linked-insertion-slot {
+  border: 1px dashed transparent;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+#view-simulation #model-stage .linked-chain > .linked-node { box-shadow: none; }
+#view-simulation #model-stage .linked-node.node-new.node-confirmed:not(.node-focus) {
+  background: var(--state-confirmed);
+  color: var(--state-confirmed-ink);
+  border-color: #72aa7e;
+}
+#view-simulation #model-stage .linked-connectors {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+#view-simulation #model-stage .linked-edge {
+  fill: none;
+  stroke: #53627c;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#view-simulation #model-stage .linked-chain > .null-tag {
+  grid-column: auto;
+}
+#view-simulation #model-stage .linked-chain .linked-node i {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+#view-simulation #model-stage .linked-scene .linked-node i { white-space: nowrap; }
+#view-simulation #model-stage .linked-chain .linked-node b {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1;
+  text-align: center;
+}
+@media (max-width: 560px) {
+  #view-simulation #model-stage .linked-scene { gap: 3px; padding: 32px 8px 6px; }
+  #view-simulation #model-stage .linked-row { margin-top: 0; }
+  #view-simulation #model-stage .linked-detached { min-height: 58px; margin-top: 4px; padding: 4px 6px; gap: 4px 6px; }
+  #view-simulation #model-stage .linked-detached > small { font-size: 9px; }
+  #view-simulation #model-stage .linked-detached-next { padding: 4px 6px; font-size: 9px; }
+  #view-simulation #model-stage .link-caption { min-height: 24px; padding: 4px 7px; font-size: 10px; white-space: nowrap; }
+  #view-simulation #model-stage .linked-stdout { min-height: 22px; padding: 3px 7px; }
+}
+
+/* Stack cells share the available column height instead of growing beyond the
+   stage when learners add more values. */
+#view-simulation #model-stage .stack-blocks {
+  height: var(--stack-height, 150px);
+  min-height: var(--stack-height, 150px);
+  gap: var(--stack-gap, 6px);
+}
+#view-simulation #model-stage .stack-block {
+  height: var(--stack-block-height, 34px);
+  min-height: 0;
+  flex: 0 0 var(--stack-block-height, 34px);
+  font-size: var(--stack-value-size, 13px);
+  overflow-wrap: anywhere;
+}
+
+/* Keep the stack model inside the stage when its input has many values.
+   The input tokens wrap within the explanation column instead of extending
+   past the stage's right edge. */
+#view-simulation #model-stage .stack-model {
+  width: 100%;
+  max-width: none;
+  flex-wrap: wrap;
+  gap: clamp(8px, 1.5cqw, 16px);
+}
+#view-simulation #model-stage .stack-column {
+  width: clamp(118px, 43cqw, 190px);
+  min-width: 0;
+  flex: 0 1 190px;
+}
+#view-simulation #model-stage .stack-explanation {
+  width: min(320px, 100%);
+  max-width: 320px;
+  min-width: 0;
+  flex: 1 1 210px;
+  box-sizing: border-box;
+}
+#view-simulation #model-stage .token-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#view-simulation #model-stage .token-row > i {
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: 25px;
+  max-width: 100%;
+  padding-inline: 3px;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  font-size: clamp(8px, 1cqw, 10px);
+}
+@media (max-width: 560px) {
+  #view-simulation #model-stage .stack-model { gap: 8px; }
+  #view-simulation #model-stage .stack-column {
+    width: clamp(118px, 43cqw, 150px);
+    flex-basis: 45%;
+  }
+  #view-simulation #model-stage .stack-explanation {
+    width: min(160px, 100%);
+    max-width: 160px;
+    flex: 1 1 130px;
+  }
+}
+
+/* Recursive frames share the visible stack height as call depth grows. */
+#view-simulation #model-stage .call-stack-model {
+  height: var(--call-stack-height, 180px);
+  min-height: var(--call-stack-height, 180px);
+  gap: var(--call-frame-gap, 6px);
+}
+#view-simulation #model-stage .call-frame {
+  min-height: 0;
+  height: var(--call-frame-height, auto);
+  flex: 0 0 var(--call-frame-height, auto);
+  padding: 3px 6px;
+  align-items: center;
+  font-size: var(--call-frame-font-size, 10px);
+}
+#view-simulation #model-stage .call-frame b { font-size: var(--call-frame-font-size, 10px); }
+
+/* Knapsack cards stay at their natural size for a few items and contract
+   evenly as the item count grows. */
+#view-simulation #model-stage .item-shelf {
+  width: min(var(--item-shelf-width, 100%), 100%);
+  max-width: 100%;
+  gap: var(--item-shelf-gap, 10px);
+}
+#view-simulation #model-stage .dp-item {
+  width: var(--dp-item-width, 104px);
+  min-width: 0;
+  flex: 0 1 var(--dp-item-width, 104px);
+}
+#view-simulation #model-stage .dp-item .item-shape { font-size: var(--dp-item-shape-size, 20px); }
+#view-simulation #model-stage .dp-item b,
+#view-simulation #model-stage .dp-item small { font-size: var(--dp-item-meta-size, 10px); }
+
+#view-simulation #model-stage .pattern-scene {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 14px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+#view-simulation #model-stage .pattern-grid {
+  --pattern-cell-size: clamp(16px, 5.5cqw, 34px);
+  --pattern-cell-gap: clamp(2px, 0.55cqw, 5px);
+  width: max-content;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--pattern-cols), minmax(0, var(--pattern-cell-size, 34px)));
+  grid-template-rows: repeat(var(--pattern-rows), minmax(0, var(--pattern-cell-size, 34px)));
+  gap: var(--pattern-cell-gap, 5px);
+  justify-content: center;
+  max-width: 100%;
+}
+#view-simulation .model-caption.is-pattern-title {
+  max-width: min(680px, 56vw);
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#view-simulation #model-stage .pattern-cell {
+  min-width: 0;
+  min-height: 0;
+  border-width: 1.5px;
+  border-radius: var(--pattern-radius, 6px);
+  font-size: var(--pattern-font-size, 13px);
+  transition: background-color .22s ease, color .22s ease, border-color .22s ease;
+}
+#view-simulation #model-stage .pattern-cell.pattern-alt:not(.pattern-current) {
+  border-color: #bd9340;
+  background: #f8e4a7;
+  color: #714f0c;
+}
+#view-simulation #model-stage .pattern-cell.pattern-space:not(.pattern-current) {
+  border-color: transparent;
+  background: transparent;
+  color: transparent;
+}
+#view-simulation #model-stage .pattern-caption { flex: none; }
+
+/* Prime-check displays only a moving window of trial divisors; the stage is
+   the sole width boundary, even for inputs whose square root is large. */
+#view-simulation #model-stage .number-lab-scene {
+  width: 100%;
+  max-width: 100%;
+  padding: 4px clamp(8px, 1.5cqw, 18px);
+  gap: clamp(4px, .55cqw, 7px);
+  justify-content: center;
+}
+#view-simulation #model-stage .number-candidate {
+  width: clamp(132px, 19cqw, 160px);
+  min-height: clamp(76px, 11cqw, 86px);
+  max-width: 100%;
+  flex: none;
+  padding: 6px 9px;
+  gap: 3px;
+  border-radius: 14px;
+}
+#view-simulation #model-stage .number-candidate small {
+  font-size: 9px;
+  letter-spacing: .2px;
+  white-space: nowrap;
+}
+#view-simulation #model-stage .number-candidate b {
+  max-width: 100%;
+  font-size: clamp(18px, 3.2cqw, 26px);
+  overflow-wrap: anywhere;
+}
+#view-simulation #model-stage .number-candidate span { font-size: 10px; }
+#view-simulation #model-stage .prime-trial-heading {
+  width: min(620px, 100%);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  color: #6a7690;
+  font: 600 9px var(--mono);
+}
+#view-simulation #model-stage .prime-trial-heading b { color: var(--ink); font-weight: 600; }
+#view-simulation #model-stage .divisor-window {
+  width: min(620px, 100%);
+  max-width: 100%;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(4px, .65cqw, 8px);
+}
+#view-simulation #model-stage .divisor-empty {
+  grid-column: 1 / -1;
+  padding: 8px 10px;
+  border: 1px dashed #c9c3b7;
+  border-radius: 8px;
+  color: #69758a;
+  font-size: 10px;
+  text-align: center;
+}
+#view-simulation #model-stage .divisor-card {
+  min-width: 0;
+  width: 100%;
+  height: 62px;
+  min-height: 62px;
+  padding: 4px 3px;
+  display: grid;
+  grid-template-rows: 10px 20px 12px;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  overflow: hidden;
+  border-width: 1.5px;
+  transition: background-color .26s ease, border-color .26s ease, color .26s ease;
+}
+#view-simulation #model-stage .divisor-card small {
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  color: #66738a;
+  font: 600 9px/10px var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#view-simulation #model-stage .divisor-card b { font-size: clamp(13px, 1.8cqw, 17px); }
+#view-simulation #model-stage .divisor-card span {
+  max-width: 100%;
+  min-width: 0;
+  display: block;
+  color: #66738a;
+  font: 8px/12px var(--mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  white-space: nowrap;
+}
+#view-simulation #model-stage .divisor-card.divisor-current { border-color: #a77312; background: #f1b52e; color: #49360d; }
+#view-simulation #model-stage .divisor-card.divisor-upcoming { border-color: #bd9953; background: #f5e6bd; color: #594823; }
+#view-simulation #model-stage .divisor-card.divisor-upcoming small,
+#view-simulation #model-stage .divisor-card.divisor-upcoming span { color: #705b2f; }
+#view-simulation #model-stage .divisor-card.divisor-current small,
+#view-simulation #model-stage .divisor-card.divisor-current span { color: #5b4616; }
+#view-simulation #model-stage .divisor-card.divisor-current.divisor-hit { border-color: #a7443d; background: #ef9382; color: #672923; }
+#view-simulation #model-stage .divisor-card.divisor-current.divisor-hit small,
+#view-simulation #model-stage .divisor-card.divisor-current.divisor-hit span { color: #672923; }
+#view-simulation #model-stage .divisor-card.divisor-tested { border-color: #438b59; background: #b8e5c7; color: #155a35; }
+#view-simulation #model-stage .divisor-card.divisor-tested small,
+#view-simulation #model-stage .divisor-card.divisor-tested span { color: #286047; }
+#view-simulation #model-stage .divisor-card.divisor-hit { border-color: #a7443d; background: #ef9382; color: #672923; }
+#view-simulation #model-stage .divisor-card.divisor-hit small,
+#view-simulation #model-stage .divisor-card.divisor-hit span { color: #672923; }
+
+#view-simulation #model-stage .prime-equation-panel {
+  width: min(620px, 100%);
+  min-height: 68px;
+  padding: 5px clamp(8px, 1.3cqw, 14px);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  border: 1.5px solid #c8c1b2;
+  border-radius: 10px;
+  background: #f8f4ea;
+}
+#view-simulation #model-stage .prime-equation-label { color: #586780; font: 600 9px var(--mono); letter-spacing: .35px; }
+#view-simulation #model-stage .prime-equation { display: flex; align-items: center; justify-content: center; gap: clamp(5px, .8cqw, 10px); }
+#view-simulation #model-stage :where(.division-value, .division-divisor, .division-remainder) {
+  min-width: 38px;
+  min-height: 34px;
+  padding: 3px 8px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #263456;
+  border-radius: 8px;
+  background: #ded6ee;
+  color: var(--ink);
+  font: 700 clamp(15px, 2cqw, 19px) var(--mono);
+}
+#view-simulation #model-stage .division-divisor { border-color: #a77312; background: #f1b52e; color: #49360d; }
+#view-simulation #model-stage .prime-equation-panel.has-remainder .division-remainder { border-color: #438b59; background: #b8e5c7; color: #155a35; }
+#view-simulation #model-stage .prime-equation-panel.has-factor .division-remainder { border-color: #a7443d; background: #ef9382; color: #672923; }
+#view-simulation #model-stage .division-symbol,
+#view-simulation #model-stage .division-equals { color: #596781; font: 700 17px var(--mono); }
+#view-simulation #model-stage .prime-equation-explain { max-width: 100%; color: #4d5c75; font-size: 10px; line-height: 1.35; text-align: center; }
+#view-simulation #model-stage .prime-equation-panel.has-remainder .prime-equation-explain { color: #286047; }
+#view-simulation #model-stage .prime-equation-panel.has-factor .prime-equation-explain { color: #8c3830; }
+#view-simulation #model-stage .prime-condition {
+  width: min(620px, 100%);
+  padding: 5px 9px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 10px;
+  border-radius: 7px;
+  background: #f3efe4;
+  color: #68748a;
+  font-size: 9px;
+}
+#view-simulation #model-stage .prime-condition b { color: var(--ink); font: 600 10px var(--mono); }
+#view-simulation #model-stage .prime-condition small { grid-column: 1 / -1; font-size: 9px; }
+#view-simulation #model-stage .divisor-progress {
+  width: min(620px, 100%);
+  max-width: 100%;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 10px;
+  color: #65738b;
+  font: 500 10px var(--mono);
+}
+#view-simulation #model-stage .divisor-progress b { color: var(--ink); }
+#view-simulation #model-stage .divisor-progress-bar {
+  grid-column: 1 / -1;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e8e2d5;
+}
+#view-simulation #model-stage .divisor-progress-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--teal);
+  transition: width .32s ease;
+}
+#view-simulation #model-stage .number-result-slot { height: 23px; min-height: 23px; display: grid; place-items: center; }
+#view-simulation #model-stage .number-result { min-height: 26px; padding: 5px 12px; border-radius: 999px; font: 700 10px var(--mono); }
+#view-simulation #model-stage .number-result.is-prime { background: #b8e5c7; color: #155a35; }
+#view-simulation #model-stage .number-result.is-composite { background: #efb2a8; color: #762e27; }
+.model-panel:has(.number-lab-scene) .variable-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 4px;
+}
+.model-panel:has(.number-lab-scene) .variable-item {
+  min-width: 0;
+  padding: 4px 5px;
+  justify-content: center;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+.model-panel:has(.number-lab-scene) .variable-item strong,
+.model-panel:has(.number-lab-scene) .variable-item span {
+  font-size: 9px;
+  line-height: 1.15;
+}
+.number-divisor-ghost {
+  min-width: 42px;
+  min-height: 34px;
+  padding: 4px 7px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #8f650d;
+  border-radius: 8px;
+  background: #f1b52e;
+  color: #49360d;
+  font: 700 14px var(--mono);
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  #view-simulation #model-stage .pattern-scene { padding: 10px 8px 6px; gap: 7px; }
+  #view-simulation #model-stage .pattern-grid {
+    --pattern-cell-size: clamp(16px, 5.5cqw, 28px);
+    --pattern-cell-gap: clamp(2px, 0.55cqw, 4px);
+  }
+  #view-simulation #model-stage .number-lab-scene { padding: 8px 4px 6px; gap: 6px; }
+  #view-simulation #model-stage .number-candidate { width: 132px; min-height: 76px; }
+  #view-simulation #model-stage .divisor-window { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  #view-simulation #model-stage .divisor-card { height: 58px; min-height: 58px; grid-template-rows: 9px 19px 11px; padding: 3px 2px; }
+  #view-simulation #model-stage .divisor-card small { font-size: 7px; line-height: 9px; }
+  #view-simulation #model-stage .divisor-card span { font-size: 7px; line-height: 11px; }
+  #view-simulation #model-stage .prime-equation-panel { min-height: 62px; padding: 5px; }
+  #view-simulation #model-stage :where(.division-value, .division-divisor, .division-remainder) { min-width: 32px; min-height: 30px; padding: 2px 5px; }
+  #view-simulation #model-stage .prime-condition { grid-template-columns: 1fr; gap: 2px; }
+  #view-simulation #model-stage .prime-condition b { grid-row: 2; }
+  #view-simulation #model-stage .prime-condition small { grid-row: 3; }
+}
+
+#view-simulation #model-stage .array-model .for-controller {
+  width: min(760px, calc(100cqw - 48px));
+  max-width: calc(100cqw - 48px);
+  justify-self: center;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: clamp(5px, .9cqw, 10px);
+}
+
+#view-simulation #model-stage .sort-model,
+#view-simulation #model-stage .sort-bars-model {
+  width: 100%;
+  max-width: none;
+}
+
+#view-simulation #model-stage .sort-model .sort-bars-model,
+#view-simulation #model-stage .sort-model.sort-insertion > .sort-bars-model {
+  justify-content: center;
+  padding-inline: clamp(4px, 1cqw, 12px);
+}
+
+#view-simulation #model-stage .sort-model .sort-bar-wrap,
+#view-simulation #model-stage .sort-model.sort-insertion .sort-bar-wrap {
+  flex: 1 1 72px;
+  width: auto;
+  max-width: 72px;
+  min-width: 0;
+}
+
+#view-simulation #model-stage .binary-scene,
+#view-simulation #model-stage .binary-range,
+#view-simulation #model-stage .binary-array {
+  width: 100%;
+  max-width: none;
+}
+
+#view-simulation #model-stage .binary-array {
+  width: min(var(--binary-layout-width, 100%), 100%);
+  margin-inline: auto;
+}
+
+#view-simulation #model-stage .binary-markers,
+#view-simulation #model-stage .binary-cells {
+  width: 100%;
+  max-width: 100%;
+  grid-template-columns: repeat(var(--binary-count), minmax(0, var(--binary-cell-width, 58px)));
+  gap: var(--binary-gap, 6px);
+}
+
+#view-simulation #model-stage .binary-cell {
+  width: 100%;
+  min-width: 0;
+  font-size: clamp(9px, 1.2cqw, 16px);
+}
+
+/* Keep the chessboard square and scale it with its item count. */
+#view-simulation #model-stage .chessboard {
+  width: var(--queen-layout-width, 232px);
+  height: var(--queen-layout-width, 232px);
+  max-width: 100%;
+  min-height: 0;
+  flex: 0 0 auto;
+  aspect-ratio: 1 / 1;
+  grid-template-columns: repeat(var(--queen-count, 4), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--queen-count, 4), minmax(0, 1fr));
+}
+
+#view-simulation #model-stage .chess-square.queen-row-current {
+  outline: 1px solid #e3ac3e;
+  outline-offset: -1px;
+}
+
+#view-simulation #model-stage .chess-square.queen-candidate {
+  outline: 2px solid #d79621;
+  outline-offset: -3px;
+}
+
+#view-simulation #model-stage .chess-square.queen-conflict {
+  outline: 2px solid #b74c43;
+  outline-offset: -3px;
+}
+
+#view-simulation #model-stage .chess-square.queen-latest {
+  outline: 2px solid var(--teal);
+  outline-offset: -3px;
+  background: var(--state-confirmed);
+  color: var(--state-confirmed-ink);
+}
+
+#view-simulation #model-stage .chess-square.queen-backtrack {
+  outline: 2px solid #b74c43;
+  outline-offset: -3px;
+  background: #f4b5a8;
+  color: #762e27;
+}
+
+#view-simulation #model-stage .queen-backtrack-mark {
+  color: #8d3029;
+}
+
+/* Tree edges target each node's center; don't translate an active node away
+   from the SVG line endpoint. Keep the active state with an outline instead. */
+#view-simulation #model-stage .tree-node.tree-current {
+  translate: none;
+  outline: 2px solid #d79621;
+  outline-offset: 2px;
+  background: var(--state-primary);
+  color: var(--state-primary-ink);
+}
+
+#view-simulation #model-stage .sort-bar.bar-primary,
+#view-simulation #model-stage .binary-cell.mid-cell,
+#view-simulation #model-stage .array-cell.current,
+#view-simulation #model-stage .memory-cell.memory-active,
+#view-simulation #model-stage .hanoi-disk.disk-active {
+  border-color: #96650d;
+}
+
+#view-simulation #model-stage .sort-bar.bar-secondary,
+#view-simulation #model-stage .array-cell.comparing {
+  border-color: #b84f41;
+}
+
+/* Sorting lift belongs to the explicit trace state, never to a color role.
+   This keeps untouched/confirmed bars on the rail in every sorting lesson. */
+#view-simulation #model-stage .sort-bar,
+#view-simulation #model-stage .held-sort-key {
+  translate: none;
+}
+#view-simulation #model-stage .sort-bar.is-examined,
+#view-simulation #model-stage .held-sort-key.is-examined {
+  translate: 0 -10px;
+}
+#view-simulation #model-stage .sort-bar.is-examined {
+  z-index: 4;
+}
+
+/* A selected Selection Sort extreme stays visibly above the rail through the
+   full scan, including increment/exit frames that are not pairwise compares. */
+#view-simulation #model-stage .sort-model.sort-selection .sort-bar.bar-held-extreme {
+  position: relative;
+  top: -10px;
+  translate: 0 0;
+  z-index: 4;
+}
+
+#view-simulation #model-stage .sort-bar-wrap small {
+  font-size: var(--sort-index-size, 10px);
+}
+
+#view-simulation #model-stage .sort-bar.bar-confirmed,
+#view-simulation #model-stage .array-cell.visited,
+#view-simulation #model-stage .binary-cell.found-cell,
+#view-simulation #model-stage .hanoi-disk.disk-confirmed {
+  border-color: #42865d;
+}
+#view-simulation #model-stage .sort-bar.bar-confirmed {
+  background: #9bd4a7;
+  color: #155a35;
+}
+
+@media (max-width: 680px) {
+  #view-simulation #model-stage { padding: 7px; }
+  #view-simulation #model-stage .sort-model .sort-bar-wrap,
+  #view-simulation #model-stage .sort-model.sort-insertion .sort-bar-wrap {
+    flex-basis: 72px;
+    width: auto;
+    max-width: 72px;
+  }
+}
+
+/* Short viewports used by compact laptops and tablets must preserve the
+   Hanoi rods' top margin. Scale the rod and disk stack together while keeping
+   all seven supported disks inside the visible stage. */
+@media (max-height: 780px) {
+  #view-simulation .hanoi-pegs,
+  #view-simulation .hanoi-footer {
+    top: 12px;
+  }
+  #view-simulation #model-stage .hanoi-peg {
+    height: clamp(170px, calc(100vh - 520px), 240px);
+  }
+  #view-simulation #model-stage .hanoi-disk {
+    height: clamp(18px, calc(9.1vh - 45px), 24px);
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 1000px) and (max-height: 780px) {
+  #view-simulation #model-stage .hanoi-peg {
+    height: clamp(135px, calc(100vh - 568px), 170px);
+  }
+  #view-simulation #model-stage .hanoi-disk {
+    height: clamp(15px, 2.2vh, 18px);
+  }
+}
+
+@media (max-width: 560px) and (max-height: 780px) {
+  #view-simulation #model-stage .hanoi-disk { font-size: 10px; }
+}

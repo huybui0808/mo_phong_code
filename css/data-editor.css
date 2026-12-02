@@ -1,0 +1,141 @@
+/* Keep the data editor compact without changing its native disclosure behavior. */
+#view-simulation .data-editor summary small {
+  margin-top: 0;
+  font-size: 11px;
+}
+
+#view-simulation .data-editor-body {
+  padding: 6px 10px 8px;
+}
+
+#view-simulation .field-label {
+  margin: 3px 0 5px;
+  font-size: 10px;
+}
+
+#view-simulation .field-label span:last-child {
+  font-size: 10px;
+}
+
+#view-simulation .dataset-scenario {
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+#view-simulation .dataset-scenario select {
+  min-height: 33px;
+  padding-block: 3px;
+}
+
+#view-simulation .dataset-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+
+#view-simulation .dataset-row input {
+  min-height: 36px;
+  padding-inline: 9px;
+  font-size: 12px;
+}
+
+#view-simulation .dataset-row #apply-dataset {
+  min-width: 0;
+  min-height: 36px;
+  padding-inline: 9px;
+  font-size: 10px;
+}
+
+#view-simulation .dataset-actions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+#view-simulation .dataset-actions > label {
+  margin: 0;
+  font-size: 10px;
+}
+
+#view-simulation .dataset-actions input {
+  width: 100%;
+  min-height: 32px;
+  padding-inline: 7px;
+  font-size: 11px;
+}
+
+#view-simulation .dataset-actions .small-button {
+  min-height: 32px;
+  padding-inline: 7px;
+  font-size: 10px;
+}
+
+#view-simulation .field-feedback {
+  margin: 5px 0 0;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+#view-simulation .data-editor .summary-chevron {
+  transition: transform 220ms ease;
+}
+
+#view-simulation .data-editor[open] .summary-chevron {
+  transform: rotate(180deg);
+}
+
+#view-simulation .data-editor::details-content {
+  height: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    height 220ms ease,
+    opacity 170ms ease,
+    content-visibility 220ms allow-discrete;
+}
+
+#view-simulation .data-editor[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+
+@supports (interpolate-size: allow-keywords) {
+  #view-simulation .data-editor {
+    interpolate-size: allow-keywords;
+  }
+}
+
+@media (max-width: 560px) {
+  #view-simulation .data-editor-body {
+    padding: 7px 9px 9px;
+  }
+
+  #view-simulation .dataset-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #view-simulation .dataset-row input,
+  #view-simulation .dataset-row #apply-dataset {
+    width: 100%;
+  }
+
+  #view-simulation .dataset-row #apply-dataset {
+    min-height: 40px;
+  }
+
+  #view-simulation .dataset-actions {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  #view-simulation #remove-value-button {
+    grid-column: 2 / -1;
+    justify-self: end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #view-simulation .data-editor .summary-chevron,
+  #view-simulation .data-editor::details-content {
+    transition: none;
+  }
+}

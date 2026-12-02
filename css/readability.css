@@ -1,0 +1,206 @@
+/* Shared readability pass: stronger text contrast and comfortable type sizes. */
+:root {
+  --ink-soft: #3f4e67;
+}
+
+body {
+  font-size: 15px;
+  text-rendering: optimizeLegibility;
+}
+
+.section-kicker,
+.eyebrow,
+.level-pill,
+.mode-pill,
+.step-count,
+.step-chip,
+.language-tag,
+.top-meta {
+  color: #46546c;
+}
+
+.section-kicker { font-size: 11px; letter-spacing: .45px; }
+.eyebrow { font-size: 11px; letter-spacing: .45px; }
+.level-pill,.mode-pill { font-size: 11px; }
+.top-meta { font-size: 11px; }
+
+#view-simulation .lesson-heading h1 { font-size: 24px; }
+#view-simulation .lesson-heading > p { color: #46546c; font-size: 14px; line-height: 1.5; }
+#view-simulation .main-nav .nav-link { font-size: 12px; }
+#view-simulation .lesson-picker-copy strong { font-size: 13px; }
+#view-simulation .lesson-picker-copy small { color: #46546c; font-size: 11px; }
+#view-simulation .section-kicker { color: #46546c; font-size: 11px; }
+#view-simulation .model-caption { font-size: 16px; }
+#view-simulation .step-count { color: #315f57; font-size: 12px; }
+#view-simulation .model-legend { color: #46546c; font-size: 12px; }
+#view-simulation .inspector-heading h2 { font-size: 14px; }
+#view-simulation .variable-item strong { font-size: 12px; }
+#view-simulation .variable-item span { font-size: 14px; }
+#view-simulation .variable-item small { color: #46546c; font-size: 11px; }
+#view-simulation .code-panel-head b { font-size: 14px; }
+#view-simulation .code-view { color: #24344f; font-size: 14px; line-height: 1.8; }
+#view-simulation .code-line .line-number { color: #53627c; }
+#view-simulation .step-explainer h2 { font-size: 16px; }
+#view-simulation .step-explainer p { color: #3f4e67; font-size: 13px; line-height: 1.55; }
+#view-simulation .code-foot { color: #46546c; font-size: 12px; }
+#view-simulation .data-editor summary b { font-size: 13px; }
+#view-simulation .data-editor summary small { color: #46546c; font-size: 12px; }
+#view-simulation .playback-bar .play-button,
+#view-simulation .playback-bar .step-button,
+#view-simulation .playback-bar .reset-button { font-size: 13px; }
+#view-simulation .playback-tools label,
+#view-simulation .step-progress { color: #334762; font-size: 12px; }
+
+.lesson-heading h1,
+.page-heading h1 { line-height: 1.24; }
+.lesson-heading > p,
+.page-heading p { color: #46546c; font-size: 14px; line-height: 1.55; }
+
+.model-caption { font-size: 15px; }
+.step-count { font-size: 11px; }
+.model-legend { color: #46546c; font-size: 12px; }
+.model-legend span { line-height: 1.45; }
+.sort-annotation b { font-size: 15px; }
+.sort-annotation small { color: #46546c; font-size: 12px; line-height: 1.5; }
+.sort-bar-wrap small { color: #46546c; font-size: 11px; }
+.array-cell small,.binary-cell small { color: #46546c; font-size: 12px; }
+.held-sort-key small,.key-holder { color: #46546c; font-size: 10px; }
+.held-sort-key b { font-size: 14px; }
+
+.inspector-heading h2 { font-size: 14px; }
+.variable-item strong { font-size: 12px; }
+.variable-item span { font-size: 15px; }
+.variable-item small { color: #46546c; font-size: 11px; }
+
+.code-panel-head b,.editor-toolbar > span:first-child { font-size: 13px; }
+.code-view { font-size: 13px; line-height: 1.9; }
+.code-line .line-number { color: #5d6a80; }
+.step-explainer h2 { font-size: 15px; }
+.step-explainer p { color: #46546c; font-size: 13px; line-height: 1.55; }
+.step-chip { font-size: 11px; }
+.hint-text code { font-size: 11px; }
+.code-foot { color: #46546c; font-size: 11px; }
+
+.play-button,.step-button,.reset-button,.small-button,.primary-button,
+.text-button,.hint-toggle { font-size: 13px; }
+.playback-tools label,.step-progress { color: #46546c; font-size: 11px; }
+.playback-tools select,.lesson-picker select,.filter-label select { font-size: 13px; }
+
+.data-editor summary b { font-size: 13px; }
+.data-editor summary small,.expected-type,.field-feedback { color: #46546c; font-size: 12px; line-height: 1.45; }
+.field-label,.dataset-actions > label { color: #46546c; font-size: 11px; }
+.dataset-row input,.dataset-actions input,.compare-toolbar input { font-size: 13px; }
+.prediction-intro h2 { font-size: 14px; }
+.prediction-intro p,.answer-feedback { color: #46546c; font-size: 12px; line-height: 1.45; }
+.answer-option { font-size: 12px; }
+.demo-note { color: #46546c; font-size: 12px; }
+
+.library-count span,.catalog-result-head,.catalog-key { color: #46546c; font-size: 12px; }
+.filter-label { color: #46546c; font-size: 11px; }
+.search-box input { font-size: 14px; }
+.catalog-categories h2 { font-size: 15px; }
+.category-button { color: #46546c; font-size: 13px; }
+.lesson-card h3 { font-size: 15px; }
+.lesson-card p,.planned-label { color: #46546c; font-size: 12px; line-height: 1.5; }
+.lesson-status { font-size: 10px; }
+
+#view-library .page-heading h1 { font-size: 30px; }
+#view-library .page-heading p { color: #46546c; font-size: 14px; line-height: 1.55; }
+#view-library .library-count span { color: #5e4d27; font-size: 12px; }
+#view-library .catalog-tools .search-box input { font-size: 14px; }
+#view-library .filter-label { color: #46546c; font-size: 12px; }
+#view-library .filter-label select { min-height: 40px; font-size: 14px; }
+#view-library .catalog-result-head,
+#view-library .catalog-key { color: #46546c; font-size: 12px; }
+#view-library .catalog-categories h2 { font-size: 16px; }
+#view-library .category-button { min-height: 40px; color: #46546c; font-size: 13px; }
+#view-library .category-button small { font-size: 11px; opacity: 1; }
+#view-library .lesson-card-top .section-kicker { color: #46546c; font-size: 10px; letter-spacing: .35px; }
+#view-library .lesson-status { font-size: 10px; }
+#view-library .lesson-card h3 { font-size: 15px; }
+#view-library .lesson-card p { color: #46546c; font-size: 12.5px; line-height: 1.5; }
+#view-library .lesson-card .small-button { min-height: 32px; font-size: 12px; }
+#view-library .planned-label { color: #46546c; font-size: 12px; }
+
+.exercise-brief > p,.requirement-list p { color: #46546c; font-size: 13px; line-height: 1.6; }
+.requirement-list h3 { font-size: 14px; }
+.example-box b,.editor-actions,.exercise-result { font-size: 12px; }
+.exercise-result { color: #46546c; }
+.editor-card textarea { font-size: 13px; line-height: 1.8; }
+.check-item { font-size: 11px; }
+.runner-support p { color: #46546c; font-size: 12px; line-height: 1.55; }
+.stdin-box,.stdout-box { font-size: 13px; line-height: 1.65; }
+#runner-status.output-status { color: #46546c; font-size: 11px; }
+
+.scene-label,.maze-caption,.pointer-memory-note,.queen-caption,.hanoi-caption,
+.binary-caption,.dp-caption,.dp-item small,.dp-item b,.branch-arm,
+.object-row,.linked-detached > small { color: #46546c; font-size: 11px; }
+.maze-cell,.chess-square,.hanoi-disk,.dp-table,.binary-cell,
+.linked-node,.graph-node,.tree-node { color: #182748; }
+.dp-table { font-size: 11px; }
+.dp-table th,.dp-table td { padding: 5px 6px; }
+
+.compare-selection-status,.compare-step-status,.compare-explain,
+.compare-note,.compare-footnote,.metric span { color: #46546c; font-size: 12px; line-height: 1.5; }
+.metric b { font-size: 14px; }
+
+#view-compare .compare-method-picker legend { font-size: 14px; }
+#view-compare .compare-method-picker legend span { color: #46546c; font-size: 12px; }
+#view-compare .compare-method-option span { color: #243b58; font-size: 12px; }
+#view-compare .compare-toolbar > label { color: #46546c; font-size: 12px; }
+#view-compare .compare-toolbar .step-button,
+#view-compare .compare-toolbar .primary-button,
+#view-compare .compare-toolbar .small-button { font-size: 13px; }
+#view-compare .compare-board h2 { font-size: 16px; }
+#view-compare .compare-explain,
+#view-compare .compare-note,
+#view-compare .compare-footnote { color: #46546c; font-size: 12px; line-height: 1.5; }
+#view-compare .compare-tile { font-size: 14px; }
+#view-compare .metric span { color: #46546c; font-size: 11px; }
+#view-compare .metric b { font-size: 14px; }
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #167f75;
+  outline-offset: 2px;
+}
+
+@media (max-width: 800px) {
+  body { font-size: 14px; }
+  #view-simulation .workbench { height: auto; grid-template-columns: 1fr; }
+  #view-simulation .model-panel { height: 510px; min-height: 510px; }
+  #view-simulation .code-panel { height: 490px; min-height: 490px; }
+  #view-simulation .lesson-heading h1 { font-size: 23px; }
+  #view-simulation .lesson-heading > p,.page-heading p { font-size: 13px; }
+  #view-simulation .main-nav .nav-link { font-size: 12px; }
+  #view-simulation .code-view { font-size: 14px; }
+}
+
+@media (max-width: 560px) {
+  #view-simulation .workbench { height: auto; grid-template-columns: 1fr; }
+  #view-simulation .model-panel { height: 450px; min-height: 450px; }
+  #view-simulation .code-panel { height: 430px; min-height: 430px; }
+  .scene-label { font-size: 10px; }
+  #view-simulation .lesson-heading h1 { font-size: 21px; }
+  #view-simulation .lesson-heading > p { font-size: 12px; }
+  #view-simulation .model-caption { font-size: 14px; }
+  #view-simulation .code-view { font-size: 12px; }
+  .model-caption { font-size: 14px; }
+  .array-cell small,.binary-cell small { font-size: 10px; }
+  .sort-bar-wrap small { font-size: 10px; }
+  .variable-item strong { font-size: 11px; }
+  .variable-item span { font-size: 13px; }
+  .model-legend { font-size: 11px; }
+  .play-button,.step-button,.reset-button { font-size: 12px; }
+  #view-simulation .main-nav .nav-link { font-size: 11px; }
+  .lesson-card h3 { font-size: 14px; }
+  .lesson-card p { font-size: 12px; }
+  .dp-table { font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
