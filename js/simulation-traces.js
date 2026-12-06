@@ -11,7 +11,7 @@ function buildLessonSteps(){
   if(expandedTraceFactories[currentLesson])return expandedTraceFactories[currentLesson](values);
   if(lesson.kind==='condition'){
     const score=Number(values[0]??82),threshold=Number(values[1]??60),passes=score>=threshold,branch=passes?'true':'false',outcome=passes?'Đạt':'Cần cố gắng',branchName=passes?'if':'else',conditionText=`${score} >= ${threshold} → ${passes?'true':'false'}`;
-    const make=(label,detail,summary,line,phase,tokenPos,result=null)=>({label,detail,summary,line,vars:[['score',score,'Điểm đầu vào',true],['ngưỡng',threshold,'Mốc cần đạt',false],['điều kiện',phase==='input'?'chưa xét':conditionText,phase==='input'?'Chờ kiểm tra':passes?'Chọn nhánh if':'Chọn nhánh else',phase!=='input'],['result',result??'chưa gán','Giá trị đầu ra',!!result]],scene:{score,threshold,passes,branch:['route-start','route-mid','result','done'].includes(phase)?branch:null,phase,tokenPos,result,outcome}});
+    const make=(label,detail,summary,line,phase,tokenPos,result=null)=>({label,detail,summary,line,vars:[['score',score,'Điểm đầu vào',true],['ngưỡng',threshold,'Mốc cần đạt',false],['điều kiện',phase==='input'?'chưa xét':passes?'true':'false',phase==='input'?'Chờ kiểm tra':passes?'Chọn nhánh if':'Chọn nhánh else',phase!=='input'],['result',result??'chưa gán','Giá trị đầu ra',!!result]],scene:{score,threshold,passes,branch:['route-start','route-mid','result','done'].includes(phase)?branch:null,phase,tokenPos,result,outcome}});
     return [
       make('Đọc điểm đầu vào',`score nhận giá trị ${score}. Chương trình đưa dữ liệu tới biểu thức if.`,`score = ${score}`,0,'input','input'),
       make('Đánh giá điều kiện',`${score} >= ${threshold} là ${passes?'true':'false'}. Chỉ một trong hai nhánh sẽ được thực hiện.`,conditionText,3,'evaluate','condition'),
@@ -49,7 +49,7 @@ function buildLessonSteps(){
     const emit=(label,detail,line,phase,options={})=>{
       const pair=options.pair??null;
       frames.push({label,detail,arr:[...arr],ids:[...ids],pair,examinedIndices:options.examinedIndices??[],phase,resolved:phase==='resolved',sortedFrom,checks,swaps,i,j,line,condition:options.condition,didSwap:options.didSwap,output:options.output??null,summary:options.summary,
-        vars:[['i',i??'—','Lượt ngoài đang chạy',i!==null],['j',j??'—','Vị trí trong lượt',j!==null],['a[j], a[j+1]',pair?`${arr[pair[0]]}, ${arr[pair[1]]}`:'—','Cặp liền kề đang xét',!!pair],['đổi chỗ',swaps,'Tổng số lần hoán đổi',true]]});
+        vars:[['i',i??'—','Lượt ngoài đang chạy',i!==null],['j',j??'—','Vị trí trong lượt',j!==null],['cặp kề',pair?`${arr[pair[0]]}, ${arr[pair[1]]}`:'—','a[j], a[j+1]',!!pair],['số đổi',swaps,'Tổng số lần hoán đổi',true]]});
     };
     emit('Bắt đầu chương trình','main bắt đầu; dãy đầu vào sẽ được đưa vào mảng.',4,'start',{summary:'Bắt đầu main'});
     emit('Tạo mảng đầu vào',`a chứa ${arr.length} số: ${arr.join(', ')}.`,5,'setup',{summary:`nạp ${arr.length} phần tử`});
@@ -170,7 +170,9 @@ function buildLessonSteps(){
     }
     return frames;
   }
-  const stack=[];const frames=[{label:'Ngăn xếp đang rỗng',detail:'Stack hoạt động theo LIFO: phần tử vào sau sẽ được lấy ra trước.',stack:[],line:1,summary:'Stack rỗng'}];
-  values.forEach((v,i)=>{stack.push(v);frames.push({label:`PUSH ${v}`,detail:`Đưa ${v} lên đỉnh stack. Phần tử này trở thành top hiện tại.`,stack:[...stack],line:3,summary:`top = ${v}`});});
-  while(stack.length){const v=stack.pop();frames.push({label:`POP ${v}`,detail:`Lấy ${v} ra khỏi đỉnh. Phần tử vào sau cùng được lấy ra trước.`,stack:[...stack],line:stack.length?7:5,summary:stack.length?`top = ${stack.at(-1)}`:'Stack rỗng'});}return frames;
+  const stack=[];const frames=[{label:'Ngăn xếp đang rỗng',detail:'Stack hoạt động theo LIFO: phần tử vào sau sẽ được lấy ra trước.',stack:[],line:1,summary:'Stack rỗng',phase:'empty'}];
+  values.forEach(v=>{stack.push(v);frames.push({label:`PUSH ${v}`,detail:`Đưa ${v} lên đỉnh stack. Phần tử này trở thành top hiện tại.`,stack:[...stack],line:3,summary:`top = ${v}`,phase:'push'});});
+  while(stack.length){const v=stack.pop();frames.push({label:`POP ${v}`,detail:`Lấy ${v} ra khỏi đỉnh. Phần tử vào sau cùng được lấy ra trước.`,stack:[...stack],line:7,summary:stack.length?`top = ${stack.at(-1)}`:'Stack rỗng',phase:'pop'});}
+  frames.push({label:'Điều kiện sai · kết thúc vòng lặp',detail:`Stack rỗng nên !s.empty() là false. Vòng lặp dừng sau khi lấy hết ${values.length} phần tử.`,stack:[...stack],line:5,summary:'Stack rỗng · kết thúc vòng lặp',phase:'done'});
+  return frames;
 }

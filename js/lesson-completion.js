@@ -9,10 +9,13 @@ function registerConcept(def){
   lessonDetails[def.id]=lesson;extraLessonDetails[def.id]=lesson;
   completionTraceFactories[def.id]=(values)=>{
     if(def.id==='sorting-comparison'&&typeof buildSortingComparisonLesson==='function')return buildSortingComparisonLesson(values,sortDirectionFor(def.id));
-    return def.frames.map((f,index)=>({
-      label:f[0],detail:f[1],summary:f[2],line:f[3],vars:f[4],
-      scene:{heading:def.caption,lanes:f[5]||def.lanes,active:f[6]||[],confirmed:f[7]||[],warning:f[8]||[],note:f[9]||'',complexityGraph:def.id==='complexity-basics'?{active:['linear','quadratic','logarithmic'][index]||'linear',focusN:8}:null,...(f[10]||{})},
-    }));
+    return def.frames.map((frame,index)=>{
+      if(!Array.isArray(frame))return {...frame,scene:{heading:def.caption,...(frame.scene||{})}};
+      return {
+        label:frame[0],detail:frame[1],summary:frame[2],line:frame[3],vars:frame[4],
+        scene:{heading:def.caption,lanes:frame[5]||def.lanes,active:frame[6]||[],confirmed:frame[7]||[],warning:frame[8]||[],note:frame[9]||'',complexityGraph:def.id==='complexity-basics'?{active:['linear','quadratic','logarithmic'][index]||'linear',focusN:8}:null,...(frame[10]||{})},
+      };
+    });
   };
 }
 const lane=(title,items)=>({title,items:items.map((x,i)=>typeof x==='string'?{id:`${title}-${i}`,value:x}:x)});
@@ -151,14 +154,17 @@ f('Ghi y vào x rồi temp vào y','Hai ô gốc đổi giá trị; con trỏ v�
 registerConcept({id:'dynamic-array',title:'Cấp phát mảng động',chapter:'pointers',summary:'new[] xin vùng nhớ theo kích thước lúc chạy; delete[] giải phóng đúng vùng đó.',caption:'Heap: cấp phát → dùng → giải phóng',level:'TRUNG CẤP',code:['int n = 3;','int* a = new int[n];','a[0] = 4; a[1] = 7; a[2] = 2;','delete[] a;','a = nullptr;'],lanes:[lane('STACK',[card('n','3','n'),card('a','nullptr','con trỏ')]),lane('HEAP',[card('block','chưa cấp phát','3 ô int')])],frames:[
 f('Xin vùng nhớ trên heap','new int[n] tạo ba ô int liên tiếp; địa chỉ đầu được gán cho a.','a = new int[3]',1,[['n',3,'Kích thước',true],['a','0x300','Địa chỉ đầu vùng',true]], [lane('STACK',[card('n','3','n'),card('a','0x300','con trỏ a')]),lane('HEAP',[card('block','[ · ][ · ][ · ]','3 ô int đã cấp')])],['block','a']),
 f('Ghi và đọc phần tử','Chỉ số 0, 1, 2 nằm trong vùng ba phần tử vừa cấp.','a[0..2] = 4,7,2',2,[['size',3,'Ô hợp lệ: 0 đến 2',true]], [lane('STACK',[card('a','0x300','con trỏ a')]),lane('HEAP',[card('block','[4][7][2]','3 ô đã dùng')])],['block'],['a']),
-f('Giải phóng và xóa địa chỉ','delete[] trả vùng nhớ cho hệ thống; gán nullptr để a không còn giữ địa chỉ cũ.','delete[] a; a = nullptr',3,[['a','nullptr','Không còn trỏ vùng đã giải phóng',true]], [lane('STACK',[card('a','nullptr','an toàn hơn khi kiểm tra')]),lane('HEAP',[card('block','đã giải phóng','không được truy cập')])],['a'],[],['block'],'Dùng delete[] tương ứng với new[]; không dereference sau khi giải phóng.') ]});
+f('Giải phóng vùng nhớ','delete[] trả vùng nhớ cho hệ thống; a vẫn giữ địa chỉ cũ và trở thành con trỏ treo.','delete[] a',3,[['a','0x300','Địa chỉ cũ sau giải phóng',true]], [lane('STACK',[card('a','0x300','địa chỉ không còn hợp lệ')]),lane('HEAP',[card('block','đã giải phóng','không được truy cập')])],[],[],['a','block'],'Dùng delete[] tương ứng với new[]; không dereference con trỏ sau khi giải phóng.'),
+f('Xóa địa chỉ treo','Gán nullptr để a không còn giữ địa chỉ vùng nhớ đã giải phóng.','a = nullptr',4,[['a','nullptr','Đã xóa địa chỉ cũ',true]], [lane('STACK',[card('a','nullptr','con trỏ an toàn')]),lane('HEAP',[card('block','đã giải phóng','không được truy cập')])],['a'],[],['block'],'nullptr ngăn việc vô tình dùng lại địa chỉ cũ.') ]});
 
 registerConcept({id:'memory-lifetime',title:'Vòng đời vùng nhớ',chapter:'pointers',summary:'Biến cục bộ hết vòng đời khi rời khối; vùng new còn tồn tại tới khi delete.',caption:'Stack scope và heap lifetime',level:'TRUNG CẤP',code:['int* makeValue() {','    int local = 5;','    return &local; // sai','}','int* p = new int(5);','delete p;'],lanes:[lane('KHỐI HÀM',[card('local','5','biến cục bộ')]),lane('CON TRỎ',[card('p','địa chỉ','đích được trỏ')])],frames:[
 f('Tạo biến local','local được lưu trong stack frame của hàm hiện tại.','local sống trong hàm',1,[['local',5,'Stack · còn hiệu lực',true]],null,['local']),
 f('Rời hàm làm local hết hạn','Trả địa chỉ local ra ngoài tạo dangling pointer; ô nhớ không còn thuộc thời gian sống của biến.','địa chỉ local không hợp lệ',2,[['p','dangling','Không được dereference',true]], [lane('KHỐI HÀM',[card('local','đã hết vòng đời','stack frame bị lấy đi')]),lane('CON TRỎ',[card('p','địa chỉ cũ','không hợp lệ')])],['p'],[],['local'],'Không trả về địa chỉ của biến cục bộ.'),
-f('Heap cần được giải phóng','new tạo vùng sống độc lập với khối hiện tại; delete kết thúc vòng đời vùng heap.','new → dùng → delete',5,[['heap','được cấp → giải phóng','Vòng đời tường minh',true]], [lane('HEAP',[card('block','new int(5) → delete','vùng nhớ được thu hồi')]),lane('QUY TẮC',[card('rule','một lần cấp · một lần giải phóng','tránh leak/dangling')])],['rule'],['block'],'', 'RAII và smart pointer trong C++ hiện đại giúp quản lý vòng đời an toàn hơn.') ]});
+f('Cấp phát vùng heap','new int(5) xin một ô nhớ độc lập với stack frame của makeValue.','new int(5)',5,[['heap','5','Đang sống trên heap',true]], [lane('HEAP',[card('block','new int(5)','vùng nhớ vừa cấp phát')]),lane('QUY TẮC',[card('rule','một lần cấp · một lần giải phóng','con trỏ p nhận địa chỉ này')])],['block'],['rule']),
+f('Giải phóng vùng heap','delete p kết thúc vòng đời vùng heap; không đọc ô nhớ sau khi giải phóng.','delete p',6,[['heap','đã giải phóng','Không được truy cập',true]], [lane('HEAP',[card('block','đã giải phóng','delete p · không được đọc')]),lane('QUY TẮC',[card('rule','một lần cấp · một lần giải phóng','quyền sở hữu đã kết thúc')])],[],[],['block'],'', 'RAII và smart pointer trong C++ hiện đại giúp quản lý vòng đời an toàn hơn.') ]});
 lessonDetails['memory-lifetime'].code=['int* makeValue() {','    int local = 5;','    return &local; // sai: địa chỉ biến stack sẽ hết hạn','}','int main() {','    int* p = new int(5);','    delete p;','    return 0;','}'];
-lessonDetails['memory-lifetime'].concept.frames[2][3]=6;
+lessonDetails['memory-lifetime'].concept.frames[2][3]=5;
+lessonDetails['memory-lifetime'].concept.frames[3][3]=6;
 
 const doublyLinkedListCode = ["#include <iostream>","using namespace std;","struct Node { int value; Node* prev = nullptr; Node* next = nullptr; };","int main() {","    Node before{3}, after{8}, inserted{6};","    Node* current = &before; Node* node = &inserted;","    current->next = &after; after.prev = current;","    node->prev = current;","    node->next = current->next;","    current->next->prev = node;","    current->next = node;","    cout << current->next->value << '\\n';","    return 0;","}"];
 function buildDoublyLinkedListFrames() {
@@ -291,10 +297,13 @@ lessonDetails['complexity-basics'].code=[
 completionTraceFactories['complexity-basics']=values=>{
   const n=Math.max(2,Math.min(64,Math.trunc(values[0]??8))),logSteps=Math.max(1,Math.ceil(Math.log2(n)));
   const frames=[],outputs=[];
-  const emit=(label,detail,summary,line,vars,scene={})=>frames.push({label,detail,summary,line,vars,scene:{heading:`So sánh tăng trưởng tại n = ${n}`,complexityGraph:{active:'constant',focusN:n,domainN:n},active:[],confirmed:[],warning:[],note:'',...scene}});
+  const emit=(label,detail,summary,line,vars,scene={})=>{
+    const {complexityGraph,...otherScene}=scene;
+    frames.push({label,detail,summary,line,vars,scene:{heading:`So sánh tăng trưởng tại n = ${n}`,complexityGraph:{active:null,focusN:n,domainN:n,focusVisible:false,completed:[],traveling:null,...complexityGraph},active:[],confirmed:[],warning:[],note:'',...otherScene}});
+  };
   emit('Vào hàm main','Chương trình bắt đầu từ main trước khi thiết lập dữ liệu để so sánh.','int main()',2,[['chương trình','đang chạy','Điểm vào',true]]);
-  emit('Đặt kích thước n',`n nhận giá trị ${n}; các vòng lặp dùng cùng kích thước này.`,`n = ${n}`,3,[['n',n,'Kích thước đầu vào',true]]);
-  emit('Khởi tạo bộ đếm', 'steps bắt đầu bằng 0 trước khi đếm thao tác của mô hình đầu tiên.','steps = 0',4,[['n',n,'Kích thước đầu vào',false],['steps',0,'Bộ đếm',true]]);
+  emit('Đặt kích thước n',`n nhận giá trị ${n}; các vòng lặp dùng cùng kích thước này.`,`n = ${n}`,3,[['n',n,'Kích thước đầu vào',true]],{complexityGraph:{focusVisible:true}});
+  emit('Khởi tạo bộ đếm', 'steps bắt đầu bằng 0 trước khi đếm thao tác của mô hình đầu tiên.','steps = 0',4,[['n',n,'Kích thước đầu vào',false],['steps',0,'Bộ đếm',true]],{complexityGraph:{focusVisible:true}});
   const models=[
     {id:'constant',label:'O(1)',name:'Hằng số',count:1,line:5,description:'Số phép toán không đổi theo n.'},
     {id:'linear',label:'O(n)',name:'Tuyến tính',count:n,line:8,description:`Một lượt qua ${n} phần tử cần ${n} bước.`},
@@ -302,17 +311,20 @@ completionTraceFactories['complexity-basics']=values=>{
     {id:'logarithmic',label:'O(log n)',name:'Logarit',count:logSteps,line:15,description:`Mỗi bước chia đôi phạm vi; C++ đếm ceil(log₂ n) = ${logSteps} lượt nguyên. Đồ thị dùng log₂ n liên tục.`},
     {id:'linearithmic',label:'O(n log n)',name:'Tuyến tính nhân logarit',count:n*logSteps,line:19,description:`C++ đếm n × ceil(log₂ n) = ${n*logSteps} thao tác nguyên; đồ thị dùng n·log₂ n liên tục.`}
   ];
+  const completed=[];
   models.forEach((model,index)=>{
-    const graph={active:model.id,focusN:n,domainN:n};
+    const graph={active:model.id,focusN:n,domainN:n,focusVisible:true,completed:[...completed],traveling:model.id};
     emit(`${model.name} · ${model.label}`,`${model.description} Giá trị đang dùng: n = ${n}.`,`${model.count} phép toán mẫu · ${model.label}`,model.line,[['n',n,'Kích thước đầu vào',true],['mô hình',model.label,'Độ tăng trưởng',true],['bước mẫu',model.count,'Ước lượng theo công thức minh họa',false]],{complexityGraph:graph,active:[model.id],note:'Đây là mô hình tăng trưởng minh họa; Big-O bỏ qua hằng số và số hạng thấp.'});
     const outputLabel=model.id==='quadratic'?'O(n^2)':model.label;
     const output=`${outputLabel}: ${model.count}`;
     outputs.push(output);
     const outputLines=[6,9,13,16,20],resetLines=[7,10,14,17];
-    emit(`In kết quả ${model.label}`,`cout ghi “${output}” ra stdout.`,output,outputLines[index],[['n',n,'Kích thước đầu vào',false],['mô hình',model.label,'Kết quả vừa in',true],['bước mẫu',model.count,'Số thao tác',false],['stdout',outputs.join(' · '),'Kết quả tích lũy',true]],{complexityGraph:graph,active:[model.id],note:`STDOUT · ${outputs.join(' · ')}`});
-    if(index<models.length-1)emit('Đặt lại bộ đếm',`steps trở về 0 để đếm riêng mô hình tiếp theo: ${models[index+1].label}.`,'steps = 0',resetLines[index],[['mô hình kế',models[index+1].label,'Sắp được đếm',true],['steps',0,'Bộ đếm mới',true]],{complexityGraph:{active:models[index+1].id,focusN:n,domainN:n},note:'Bộ đếm được tách riêng cho từng mô hình.'});
+    completed.push(model.id);
+    const measuredGraph={active:model.id,focusN:n,domainN:n,focusVisible:true,completed:[...completed],traveling:null};
+    emit(`In kết quả ${model.label}`,`cout ghi “${output}” ra stdout.`,output,outputLines[index],[['n',n,'Kích thước đầu vào',false],['mô hình',model.label,'Kết quả vừa in',true],['bước mẫu',model.count,'Số thao tác',false],['stdout',outputs.join(' · '),'Kết quả tích lũy',true]],{complexityGraph:measuredGraph,active:[model.id],note:`STDOUT · ${outputs.join(' · ')}`});
+    if(index<models.length-1)emit('Đặt lại bộ đếm',`steps trở về 0 để đếm riêng mô hình tiếp theo: ${models[index+1].label}.`,'steps = 0',resetLines[index],[['mô hình kế',models[index+1].label,'Sắp được đếm',true],['steps',0,'Bộ đếm mới',true]],{complexityGraph:{active:models[index+1].id,focusN:n,domainN:n,focusVisible:true,completed:[...completed]},note:'Bộ đếm được tách riêng cho từng mô hình.'});
   });
-  emit('Kết thúc chương trình','return 0 kết thúc main sau khi đã in đủ năm kết quả.','return 0',21,[['n',n,'Kích thước đầu vào',false],['mô hình','đủ 5','Đã so sánh',true],['stdout','5 dòng','Đầu ra hoàn chỉnh',true],['return',0,'main đã kết thúc',true]],{complexityGraph:{active:'linearithmic',focusN:n,domainN:n},active:['linearithmic'],done:true,note:`STDOUT · ${outputs.join(' · ')}`});
+  emit('Kết thúc chương trình','return 0 kết thúc main sau khi đã in đủ năm kết quả.','return 0',21,[['n',n,'Kích thước đầu vào',false],['mô hình','đủ 5','Đã so sánh',true],['stdout','5 dòng','Đầu ra hoàn chỉnh',true],['return',0,'main đã kết thúc',true]],{complexityGraph:{focusVisible:true,completed:[...completed]},done:true,note:`STDOUT · ${outputs.join(' · ')}`});
   return frames;
 };
 
@@ -711,12 +723,12 @@ function buildPrimFrames() {
   return frames;
 }
 registerConcept({id:'mst-prim',title:'Cây khung nhỏ nhất',chapter:'graphs',summary:'Prim nới rộng một cây từ A; mỗi vòng lấy cạnh biên nhẹ nhất và bỏ cạnh nối hai đỉnh đã thăm.',caption:'Cây hiện tại → cạnh biên nhẹ nhất',level:'NÂNG CAO',code:primCode,lanes:[lane('BIÊN ƯU TIÊN',[card('e1','A—B · 1'),card('e3','A—C · 3')]),lane('MST',[card('tree','∅','chưa có cạnh')])],frames:buildPrimFrames()});
-registerConcept({id:'coin-change',title:'Đổi tiền',chapter:'graphs',summary:'DP một chiều lưu số đồng ít nhất để tạo mỗi số tiền; cập nhật từ các mệnh giá.',caption:'Mệnh giá → bảng số đồng nhỏ nhất',level:'NÂNG CAO',code:['dp[0] = 0;','for (int x = 1; x <= amount; ++x)','    for (int coin : coins)','        dp[x] = min(dp[x], dp[x-coin] + 1);'],lanes:[lane('COIN',[card('c1','1'),card('c3','3'),card('c4','4')]),lane('DP',[card('dp','0 1 2 1 1 2 2','tiền 0…6')])],frames:[
+registerConcept({id:'coin-change',title:'Đổi tiền',chapter:'graphs',summary:'DP một chiều lưu số đồng ít nhất để tạo mỗi số tiền; cập nhật từ các mệnh giá.',caption:'DP · số đồng tối thiểu',level:'NÂNG CAO',code:['dp[0] = 0;','for (int x = 1; x <= amount; ++x)','    for (int coin : coins)','        dp[x] = min(dp[x], dp[x-coin] + 1);'],lanes:[lane('COIN',[card('c1','1'),card('c3','3'),card('c4','4')]),lane('DP',[card('dp','0 1 2 1 1 2 2','tiền 0…6')])],frames:[
 f('Khởi tạo dp[0]','Tạo 0 đồng cần 0 đồng xu; các giá trị còn lại ban đầu là vô cùng.','dp[0] = 0',0,[['dp[0]',0,'Điểm gốc',true],['amount',6,'Số tiền cần đổi',false]],null,['dp']),
 f('Tính dp[4]','Với coin 4, dp[4] = dp[0] + 1 = 1 đồng; đây là phương án tốt nhất.','dp[4] = 1',3,[['x',4,'Số tiền đang tính',true],['dp[4]',1,'Một đồng 4',true]],null,['c4','dp']),
 f('Tạo số tiền 6','Hai đồng 3 cho tổng 6 với 2 đồng; dp[6] = 2.','dp[6] = 2',3,[['amount',6,'Mục tiêu',true],['số đồng',2,'3 + 3',true]], [lane('MỆNH GIÁ',[card('c1','1'),card('c3','3','được chọn'),card('c4','4')]),lane('DP',[card('dp','dp[6] = 2','hai đồng xu')])],['dp','c3'],['c1','c4'],'', 'Bài toán vô nghiệm cần biểu diễn trạng thái không thể tạo được; ví dụ này có lời giải.') ]});
 
-registerConcept({id:'lis',title:'Dãy con tăng dài nhất',chapter:'graphs',summary:'dp[i] lưu độ dài dãy con tăng dài nhất kết thúc tại a[i]; thử nối từ các vị trí trước.',caption:'So sánh các vị trí trước → cập nhật dp[i]',level:'NÂNG CAO',code:['for (int i = 0; i < n; ++i) {','    dp[i] = 1;','    for (int j = 0; j < i; ++j)','        if (a[j] < a[i]) dp[i] = max(dp[i], dp[j] + 1);','}'],lanes:[lane('DÃY',[card('v0','3'),card('v1','1'),card('v2','2'),card('v3','5')]),lane('dp',[card('d0','1'),card('d1','1'),card('d2','2'),card('d3','3')])],frames:[
+registerConcept({id:'lis',title:'Dãy con tăng dài nhất',chapter:'graphs',summary:'dp[i] lưu độ dài dãy con tăng dài nhất kết thúc tại a[i]; thử nối từ các vị trí trước.',caption:'Cập nhật dp[i]',level:'NÂNG CAO',code:['for (int i = 0; i < n; ++i) {','    dp[i] = 1;','    for (int j = 0; j < i; ++j)','        if (a[j] < a[i]) dp[i] = max(dp[i], dp[j] + 1);','}'],lanes:[lane('DÃY',[card('v0','3'),card('v1','1'),card('v2','2'),card('v3','5')]),lane('dp',[card('d0','1'),card('d1','1'),card('d2','2'),card('d3','3')])],frames:[
 f('Mỗi vị trí bắt đầu độ dài 1','Một phần tử tự nó tạo thành dãy con tăng có độ dài 1.','dp[i] = 1',1,[['dp','[1,1,1,1]','Khởi tạo',true]],null,['d0','d1','d2','d3']),
 f('Nối 1 trước 2','1 < 2 nên dãy kết thúc tại 2 nối được từ vị trí trước: độ dài 2.','dp[2] = dp[1] + 1 = 2',3,[['a[j]',1,'Nhỏ hơn a[i]',true],['a[i]',2,'Đang xét',true],['dp[i]',2,'Độ dài mới',true]],null,['v1','v2','d2'],['v0']),
 f('Nối 3, 2 trước 5','Cả 3 và 2 nhỏ hơn 5; dãy dài nhất là 1,2,5 với độ dài 3.','LIS = [1,2,5]',3,[['dp cuối',3,'Độ dài lớn nhất',true],['dãy','1 → 2 → 5','Một nghiệm',true]], [lane('DÃY',[card('v0','3'),card('v1','1'),card('v2','2'),card('v3','5','kết thúc LIS')]),lane('ĐƯỜNG',[card('path','1 → 2 → 5','độ dài 3')])],['v1','v2','v3','path'],['d1','d2','d3'],'', 'DP O(n²) này tìm độ dài; khôi phục một dãy cần lưu predecessor.') ]});
@@ -730,11 +742,6 @@ registerConcept({id:'two-sum',title:'Hai con trỏ · Two Sum',chapter:'classics
 f('Chọn hai đầu','Tổng 1 + 11 = 12 lớn hơn 9; cần giảm right để tổng nhỏ lại.','1 + 11 > 9',4,[['left',0,'Giá trị 1',true],['right',4,'Giá trị 11',true],['sum',12,'Quá lớn',true]],null,['a0','a4']),
 f('Dịch right sang trái','1 + 7 = 8 nhỏ hơn 9; tăng left để nâng tổng.','1 + 7 < 9',4,[['left',0,'Giữ',false],['right',3,'Giá trị 7',true],['sum',8,'Quá nhỏ',true]],null,['a0','a3']),
 f('Tìm được cặp 2 và 7','2 + 7 = 9, hai con trỏ dừng; trả về hai vị trí.','indices = (1, 3)',3,[['a[left]',2,'Chỉ số 1',true],['a[right]',7,'Chỉ số 3',true],['sum',9,'Đúng target',true]],null,['a1','a3'],[],[],'Cách hai con trỏ cần mảng đã sắp xếp; hash map phù hợp khi cần giữ mảng gốc O(n).') ]});
-
-registerConcept({id:'knapsack-classic',title:'Bài toán cái túi',chapter:'classics',summary:'Chọn hoặc bỏ từng món để tối đa hóa giá trị mà tổng khối lượng không vượt sức chứa.',caption:'Món đồ → giới hạn sức chứa',level:'NÂNG CAO',code:['struct Item { int weight; int value; };','vector<Item> items = {{2, 3}, {3, 4}, {4, 5}};','int capacity = 5;','vector<int> dp(capacity + 1, 0);','for (const Item& item : items)','    for (int w = capacity; w >= item.weight; --w)','        dp[w] = max(dp[w], dp[w - item.weight] + item.value);'],lanes:[lane('MÓN',[card('i1','2kg · 3đ'),card('i2','3kg · 4đ'),card('i3','4kg · 5đ')]),lane('BA LÔ',[card('bag','W = 5kg · giá trị tối đa 7')])],frames:[
-f('Xét món 2kg · 3 điểm','Món 1 nằm vừa sức chứa từ 2 đến 5; giá trị tạm là 3.','dp[2..5] = 3',5,[['item','(2,3)','Khối lượng, giá trị',true]],null,['i1']),
-f('Kết hợp món 2 với món 1','Sức chứa 5 nhận cả hai món: tổng 5kg và 7 điểm.','2 + 3 = 5kg · 3 + 4 = 7đ',6,[['đang chọn','món 1 + món 2','Tổng 5kg',true],['giá trị',7,'Tối ưu hiện tại',true]],null,['i1','i2']),
-f('Món 3 không cải thiện W=5','Món 3 cho 5 điểm ở 4kg, nhưng 7 điểm từ hai món vẫn tốt hơn tại 5kg.','best = 7 điểm',6,[['đáp án','món 1 + 2','5kg · 7đ',true]],null,['i1','i2'],['i3'],'', 'Mỗi món chỉ dùng một lần vì vòng sức chứa chạy giảm dần.') ]});
 
 registerConcept({id:'encapsulation-inheritance',title:'Đóng gói và kế thừa',chapter:'classics',summary:'Dữ liệu riêng được giữ trong Animal; Dog kế thừa giao diện speak() và thêm bark() công khai.',caption:'Animal → Dog · phạm vi truy cập và hành vi',code:[
   '#include <iostream>','#include <string>','using namespace std;','',
@@ -760,7 +767,7 @@ registerConcept({id:'encapsulation-inheritance',title:'Đóng gói và kế th�
   f('Kết thúc main','return 0 kết thúc chương trình sau khi hai phương thức đã chạy.','return 0',30,[['đối tượng','Dog dog','Đã gọi đủ hai hàm',true],['stdout','2 dòng','Kết quả chương trình',true]],null,['dog'],[],[],'Chương trình C++17 hoàn chỉnh đã kết thúc.',{runtime:{object:'Dog("Milo")',call:'main() → return 0',output:['Milo makes a sound','Milo barks']}}),
   f('Thoát chương trình','Dấu ngoặc đóng kết thúc main; sơ đồ lớp và hai dòng stdout vẫn được giữ để xem kết quả cuối.','}',31,[['kết quả','thoát thành công','return 0',true],['stdout','2 dòng','Kết quả chương trình',true]],null,['dog'],[],[],'',{runtime:{object:'Dog("Milo")',call:'main() → kết thúc',output:['Milo makes a sound','Milo barks']}})
 ]});
-registerConcept({id:'polymorphism',title:'Đa hình',chapter:'classics',summary:'Lời gọi area() qua con trỏ Shape chạy Rectangle::area() vì kiểu đối tượng thật là Rectangle.',caption:'Shape* → đối tượng Rectangle → dispatch ảo',code:[
+registerConcept({id:'polymorphism',title:'Đa hình',chapter:'classics',summary:'Lời gọi area() qua con trỏ Shape chạy Rectangle::area() vì kiểu đối tượng thật là Rectangle.',caption:'Shape* → Rectangle::area()',code:[
   '#include <iostream>','using namespace std;','class Shape {','public:','    virtual double area() const = 0;','    virtual ~Shape() = default;','};','',
   'class Rectangle final : public Shape {','    double width;','    double height;','public:','    Rectangle(double w, double h) : width(w), height(h) {}','    double area() const override {','        return width * height;','    }','};','',
   'int main() {','    Rectangle rectangle(4, 3);','    Shape* shape = &rectangle;','    cout << shape->area() << \'\\n\';','    return 0;','}'
@@ -781,7 +788,7 @@ registerConcept({id:'polymorphism',title:'Đa hình',chapter:'classics',summary:
   f('Kết thúc chương trình','return 0 kết thúc main; object cục bộ hết vòng đời và output vẫn được giữ lại để xem.','return 0',22,[['kết quả','12','Diện tích Rectangle',true],['trạng thái','hoàn tất','main đã kết thúc',true]],null,['out'],['ptr','obj','method'],[],'',{runtime:{object:'Rectangle(4, 3)',call:'main() → kết thúc',output:['12']}})
 ]});
 
-registerConcept({id:'oop-summary',title:'Bài tập OOP tổng hợp',chapter:'classics',summary:'Rectangle đóng gói dữ liệu trong lớp con; lời gọi area() qua Shape& chạy hàm override và trả diện tích 12.',caption:'Lớp trừu tượng → lớp cụ thể → đối tượng → kết quả',code:[
+registerConcept({id:'oop-summary',title:'Bài tập OOP tổng hợp',chapter:'classics',summary:'Rectangle đóng gói dữ liệu trong lớp con; lời gọi area() qua Shape& chạy hàm override và trả diện tích 12.',caption:'Shape → Rectangle → 12',code:[
   '#include <iostream>','using namespace std;','class Shape {','public:','    virtual double area() const = 0;','    virtual ~Shape() = default;','};','',
   'class Rectangle final : public Shape {','private:','    double width;','    double height;','public:','    Rectangle(double w, double h) : width(w), height(h) {}','    double area() const override {','        return width * height;','    }','};','',
   'int main() {','    Rectangle rectangle(4, 3);','    Shape& item = rectangle;','    cout << item.area() << \'\\n\';','    return 0;','}'

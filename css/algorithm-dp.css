@@ -66,6 +66,7 @@
   align-self: stretch;
   width: 100%;
   max-width: 100%;
+  font-size: 11px;
   line-height: 1.35;
 }
 #view-simulation #model-stage .queen-scene > .chessboard {
@@ -135,6 +136,14 @@
   }
   .chessboard {
     width: min(290px, 82vw);
+  }
+}
+/* Keep the queen scene's available height steady while trace captions change. */
+@media (max-width: 600px) {
+  #view-simulation .model-panel:has(.queen-scene) #model-stage {
+    height: clamp(270px, 36.5svh, 320px);
+    min-height: clamp(270px, 36.5svh, 320px);
+    flex: 0 0 clamp(270px, 36.5svh, 320px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -39,7 +39,7 @@
 
 .sort-model.sort-insertion > .key-holder .held-sort-key small {
   flex: none;
-  font-size: 7px;
+  font-size: 9px;
   line-height: 1.1;
   letter-spacing: .45px;
 }
@@ -47,7 +47,7 @@
 .sort-model.sort-insertion > .key-holder .held-sort-key b {
   min-width: 0;
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.1;
   letter-spacing: -.2px;
   white-space: nowrap;
@@ -99,10 +99,10 @@
   }
 
   .sort-model.sort-insertion .key-holder .held-sort-key small {
-    font-size: 6.5px;
+    font-size: 8px;
   }
 
   .sort-model.sort-insertion .key-holder .held-sort-key b {
-    font-size: 10px;
+    font-size: 12px;
   }
 }

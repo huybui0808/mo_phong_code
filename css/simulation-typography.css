@@ -7,6 +7,10 @@
   --stage-meta-size: clamp(9.5px, .78cqw, 10.5px);
 }
 
+#view-simulation #model-stage .stack-model .token-row > i {
+  font-size: 11px;
+}
+
 #view-simulation #model-stage .scene-label {
   top: 8px;
   left: 10px;
@@ -148,6 +152,9 @@
   font-weight: 750;
 }
 #view-simulation #model-stage .array-lab-cell > b { font-size: var(--lab-value-size, 18px); }
+#view-simulation #model-stage .sum-n-scene .scene-label,
+#view-simulation #model-stage .sum-n-scene .array-lab-cell small { font-size: 10px; }
+#view-simulation #model-stage .array-lab-scene > .scene-label { font-size: 10px; }
 #view-simulation #model-stage .pattern-cell { font-size: var(--pattern-font-size, 13px); }
 #view-simulation #model-stage .chess-square { font-size: var(--queen-glyph-size, 28px); }
 
@@ -171,6 +178,40 @@
 #view-simulation #model-stage .matrix-cell > small {
   display: var(--matrix-index-label-display, block);
   white-space: nowrap;
+  font-size: 10px;
+}
+
+#view-simulation #model-stage .matrix-lab-scene > .scene-label {
+  font-size: 10px;
+}
+
+#view-simulation #model-stage .matrix-output > small,
+#view-simulation #model-stage .matrix-index,
+#view-simulation #model-stage .matrix-index b {
+  font-size: 10px;
+}
+
+#view-simulation #model-stage .semantic-family-scene:has(.call-flow-diagram) .semantic-model-heading > span,
+#view-simulation #model-stage .call-flow-diagram .call-flow-box > small,
+#view-simulation #model-stage .call-flow-diagram .flow-arrow > small {
+  font-size: 10px;
+}
+
+#view-simulation #model-stage .call-flow-diagram .call-flow-box .call-output > small {
+  font-size: 10px !important;
+}
+
+#view-simulation #model-stage .semantic-recursion-scene .semantic-model-heading > span {
+  font-size: 10px;
+}
+
+#view-simulation #model-stage .semantic-family-scene:has(.euclid-visual) .semantic-model-heading > span,
+#view-simulation #model-stage .euclid-visual .euclid-register small,
+#view-simulation #model-stage .euclid-visual .euclid-pair small,
+#view-simulation #model-stage .euclid-visual .euclid-call-stack > small,
+#view-simulation #model-stage .euclid-visual .euclid-stack-call,
+#view-simulation #model-stage .euclid-visual .euclid-stack-empty {
+  font-size: 11px;
 }
 
 @media (max-width: 560px) {
@@ -191,4 +232,95 @@
   line-height: 1.3;
   text-overflow: clip;
   white-space: normal;
+}
+
+/* Keep the pointer lesson's labels legible and memory cells on a steady baseline. */
+#view-simulation #model-stage .memory-scene > .scene-label {
+  font-size: 10px;
+}
+#view-simulation #model-stage .memory-scene .pointer-connector > small {
+  font-size: 10px;
+}
+#view-simulation #model-stage .memory-cell {
+  box-shadow: none;
+}
+#view-simulation #model-stage .memory-cell.memory-active {
+  transform: none;
+  translate: none;
+  box-shadow: none;
+  border-color: #ad7513;
+}
+
+/* Keep pointer-dereference metadata consistent and active cards stationary. */
+#view-simulation #model-stage .semantic-model-scene:has(.pointer-read-diagram) > .semantic-model-heading > span,
+#view-simulation #model-stage .pointer-read-diagram .memory-unit > small,
+#view-simulation #model-stage .pointer-read-diagram .memory-connector > span,
+#view-simulation #model-stage .pointer-read-diagram .memory-pointer > small,
+#view-simulation #model-stage .pointer-read-diagram .memory-pointer > span,
+#view-simulation #model-stage .pointer-read-diagram .memory-readout > small {
+  font-size: 10px;
+}
+#view-simulation #model-stage .pointer-read-diagram .memory-unit.is-active,
+#view-simulation #model-stage .pointer-read-diagram .memory-pointer.is-active,
+#view-simulation #model-stage .pointer-read-diagram .memory-readout.is-active {
+  transform: none;
+  translate: none;
+}
+@media (max-width: 600px) {
+  #view-simulation #model-stage .pointer-read-diagram {
+    min-height: 191px;
+    justify-content: flex-start;
+  }
+}
+
+/* Keep swap metadata readable and its active cells on a stable baseline. */
+#view-simulation #model-stage .swap-memory-diagram small {
+  font-size: 10px;
+}
+#view-simulation #model-stage .swap-memory-diagram .is-active {
+  transform: none;
+  translate: none;
+  box-shadow: none;
+}
+
+/* Keep dynamic-allocation labels and zone positions steady across trace steps. */
+#view-simulation #model-stage .dynamic-memory-diagram small,
+#view-simulation #model-stage .dynamic-memory-diagram .memory-connector > span {
+  font-size: 10px;
+}
+#view-simulation #model-stage .dynamic-memory-diagram .memory-connector {
+  box-sizing: border-box;
+  flex: 0 0 112px;
+  width: 112px;
+  min-width: 112px;
+}
+#view-simulation #model-stage .dynamic-memory-diagram .is-active {
+  transform: none;
+  translate: none;
+  box-shadow: none;
+}
+
+/* Keep lifetime labels readable and the memory relationship stationary. */
+#view-simulation #model-stage .semantic-model-scene:has(.lifetime-diagram) > .semantic-model-heading > span,
+#view-simulation #model-stage .lifetime-diagram small,
+#view-simulation #model-stage .lifetime-diagram .memory-connector > span {
+  font-size: 10px;
+}
+#view-simulation #model-stage .lifetime-diagram .memory-connector {
+  box-sizing: border-box;
+  flex: 0 0 141px;
+  width: 141px;
+  min-width: 141px;
+}
+#view-simulation #model-stage .lifetime-diagram .is-active {
+  transform: none;
+  translate: none;
+  box-shadow: none;
+}
+@media (max-width: 600px) {
+  #view-simulation #model-stage .lifetime-diagram .memory-connector {
+    flex-basis: 90px;
+    width: 90px;
+    min-width: 90px;
+  }
 }

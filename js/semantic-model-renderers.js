@@ -90,13 +90,51 @@ function renderSemanticGraphScene(id,frame){
     const status=semanticStateClass(node.id,active,confirmed,warning),group=node.group||'',value=nodeValues.get(node.id)||node.value||'';
     return `<g class="semantic-graph-node ${status} ${group==='g1'?'component-one':group==='g2'?'component-two':''}" data-node-id="${escapeHtml(node.id)}" transform="translate(${node.x} ${node.y})"><circle r="38"/><text class="node-id" y="${value?'-3':'6'}" text-anchor="middle">${escapeHtml(node.id)}</text>${value?`<text class="node-value" y="19" text-anchor="middle">${escapeHtml(value)}</text>`:''}</g>`;
   }).join('');
+  const phoneComponentPositions=id==='connected-components'?new Map([['A',{x:50,y:200}],['B',{x:140,y:105}],['C',{x:140,y:275}],['D',{x:245,y:200}],['E',{x:335,y:200}]]):null;
+  const phoneComponentEdges=phoneComponentPositions?model.edges.map(edge=>{
+    const a=phoneComponentPositions.get(edge.from),b=phoneComponentPositions.get(edge.to),status=edgeStatus(edge);
+    return `<g class="semantic-graph-edge ${status}" data-edge-id="${escapeHtml(edge.id)}"><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/></g>`;
+  }).join(''):'';
+  const phoneComponentNodes=phoneComponentPositions?model.nodes.map(node=>{
+    const position=phoneComponentPositions.get(node.id),status=semanticStateClass(node.id,active,confirmed,warning),group=node.group||'';
+    const value=nodeValues.get(node.id)||node.value||'';
+    return `<g class="semantic-graph-node ${status} ${group==='g1'?'component-one':group==='g2'?'component-two':''}" data-node-id="${escapeHtml(node.id)}" transform="translate(${position.x} ${position.y})"><circle r="38"/><text class="node-id" y="${value?'-3':'6'}" text-anchor="middle">${escapeHtml(node.id)}</text>${value?`<text class="node-value" y="19" text-anchor="middle">${escapeHtml(value)}</text>`:''}</g>`;
+  }).join(''):'';
+  const compactDijkstraPositions=id==='dijkstra'?new Map([['A',{x:50,y:180}],['B',{x:180,y:90}],['C',{x:180,y:270}],['D',{x:310,y:180}]]):null;
+  const compactDijkstraEdges=compactDijkstraPositions?model.edges.map(edge=>{
+    const a=compactDijkstraPositions.get(edge.from),b=compactDijkstraPositions.get(edge.to),mx=(a.x+b.x)/2,my=(a.y+b.y)/2-12,status=edgeStatus(edge);
+    return `<g class="semantic-graph-edge ${status}" data-edge-id="${escapeHtml(edge.id)}"><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>${edge.weight!==undefined?`<g class="semantic-edge-weight"><rect x="${mx-18}" y="${my-13}" width="36" height="25" rx="8"/><text x="${mx}" y="${my+5}" text-anchor="middle">${edge.weight}</text></g>`:''}</g>`;
+  }).join(''):'';
+  const compactDijkstraNodes=compactDijkstraPositions?model.nodes.map(node=>{
+    const position=compactDijkstraPositions.get(node.id),status=semanticStateClass(node.id,active,confirmed,warning),value=nodeValues.get(node.id)||node.value||'';
+    return `<g class="semantic-graph-node ${status}" data-node-id="${escapeHtml(node.id)}" transform="translate(${position.x} ${position.y})"><circle r="38"/><text class="node-id" y="${value?'-3':'6'}" text-anchor="middle">${escapeHtml(node.id)}</text>${value?`<text class="node-value" y="19" text-anchor="middle">${escapeHtml(value)}</text>`:''}</g>`;
+  }).join(''):'';
+  const compactPrimPositions=id==='mst-prim'?new Map([['A',{x:50,y:180}],['B',{x:180,y:90}],['C',{x:180,y:270}],['D',{x:310,y:180}]]):null;
+  const compactPrimEdges=compactPrimPositions?model.edges.map(edge=>{
+    const a=compactPrimPositions.get(edge.from),b=compactPrimPositions.get(edge.to),mx=(a.x+b.x)/2,my=(a.y+b.y)/2-12,status=edgeStatus(edge);
+    return `<g class="semantic-graph-edge ${status}" data-edge-id="${escapeHtml(edge.id)}"><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>${edge.weight!==undefined?`<g class="semantic-edge-weight"><rect x="${mx-18}" y="${my-13}" width="36" height="25" rx="8"/><text x="${mx}" y="${my+5}" text-anchor="middle">${edge.weight}</text></g>`:''}</g>`;
+  }).join(''):'';
+  const compactPrimNodes=compactPrimPositions?model.nodes.map(node=>{
+    const position=compactPrimPositions.get(node.id),status=semanticStateClass(node.id,active,confirmed,warning);
+    return `<g class="semantic-graph-node ${status}" data-node-id="${escapeHtml(node.id)}" transform="translate(${position.x} ${position.y})"><circle r="38"/><text class="node-id" y="6" text-anchor="middle">${escapeHtml(node.id)}</text></g>`;
+  }).join(''):'';
   const detailLanes=(scene.lanes||[]).filter(lane=>!['ĐỒ THỊ','ĐỈNH'].includes(lane.title)&&!(id==='graph-representation'&&['DANH SÁCH KỀ','MA TRẬN'].includes(lane.title)));
   const side=detailLanes.map(lane=>`<section class="semantic-detail-lane"><h4>${escapeHtml(lane.title)}</h4><div>${lane.items.map(item=>`<span class="semantic-detail-chip ${semanticStateClass(item.id,active,confirmed,warning)}">${escapeHtml(item.label&&item.label!==item.value?`${item.label}: `:'')}${escapeHtml(item.value)}</span>`).join('')}</div></section>`).join('');
   const representation=scene.representation||{adjacency:[],matrix:[]};
   const adjacency=representation.adjacency||[],adjacencyMarkup=adjacency.map((neighbors,index)=>`<span>${escapeHtml(model.nodes[index]?.id||String(index))} → ${neighbors.length?neighbors.map(neighbor=>escapeHtml(model.nodes[neighbor]?.id||String(neighbor))).join(', '):'∅'}</span>`).join('');
   const matrixRows=(representation.matrix||[]).map(row=>row.map(value=>value?'1':'0').join(' ')).join('<br>');
   const matrix= id==='graph-representation' ? `<div class="semantic-adjacency"><b>Danh sách kề</b>${adjacencyMarkup}<b>Ma trận kề</b><code>${matrixRows||'—'}</code></div>`:'';
-  return `<div class="semantic-model-scene semantic-graph-scene"><header class="semantic-model-heading"><span>MÔ HÌNH ĐỒ THỊ</span><b>${escapeHtml(model.title)}</b></header><div class="semantic-graph-layout"><div class="semantic-graph-canvas"><svg viewBox="0 0 760 420" role="img" aria-label="${escapeHtml(model.title)}">${edgeMarkup}${nodeMarkup}</svg></div><aside class="semantic-graph-side">${side||'<p class="semantic-empty-state">Theo dõi các đỉnh và cạnh trong đồ thị.</p>'}${matrix}</aside></div></div>`;
+  const graphSvg=id==='dfs'
+    ?`<svg class="semantic-graph-wide" viewBox="0 0 760 420" role="img" aria-label="${escapeHtml(model.title)}">${edgeMarkup}${nodeMarkup}</svg><svg class="semantic-graph-tablet" viewBox="70 30 440 375" role="img" aria-label="${escapeHtml(model.title)}">${edgeMarkup}${nodeMarkup}</svg><svg class="semantic-graph-phone" viewBox="140 70 300 295" role="img" aria-label="${escapeHtml(model.title)}">${edgeMarkup}${nodeMarkup}</svg>`
+    :id==='connected-components'
+      ?`<svg class="semantic-graph-wide" viewBox="0 0 760 420" role="img" aria-label="${escapeHtml(model.title)}">${edgeMarkup}${nodeMarkup}</svg><svg class="semantic-graph-tablet" viewBox="90 35 595 280" role="img" aria-label="${escapeHtml(model.title)}">${edgeMarkup}${nodeMarkup}</svg><svg class="semantic-graph-phone" viewBox="0 0 390 380" role="img" aria-label="${escapeHtml(model.title)}">${phoneComponentEdges}${phoneComponentNodes}</svg>`
+    :id==='dijkstra'
+      ?`<svg class="semantic-graph-wide" viewBox="0 0 760 420" role="img" aria-label="${escapeHtml(model.title)}">${edgeMarkup}${nodeMarkup}</svg><svg class="semantic-graph-tablet" viewBox="0 0 360 360" role="img" aria-label="${escapeHtml(model.title)}">${compactDijkstraEdges}${compactDijkstraNodes}</svg><svg class="semantic-graph-phone" viewBox="0 0 360 360" role="img" aria-label="${escapeHtml(model.title)}">${compactDijkstraEdges}${compactDijkstraNodes}</svg>`
+    :id==='mst-prim'
+      ?`<svg class="semantic-graph-wide" viewBox="0 0 760 420" role="img" aria-label="${escapeHtml(model.title)}">${edgeMarkup}${nodeMarkup}</svg><svg class="semantic-graph-tablet" viewBox="0 0 360 360" role="img" aria-label="${escapeHtml(model.title)}">${compactPrimEdges}${compactPrimNodes}</svg><svg class="semantic-graph-phone" viewBox="0 0 360 360" role="img" aria-label="${escapeHtml(model.title)}">${compactPrimEdges}${compactPrimNodes}</svg>`
+    :`<svg viewBox="0 0 760 420" role="img" aria-label="${escapeHtml(model.title)}">${edgeMarkup}${nodeMarkup}</svg>`;
+  const graphModifier=id==='dfs'?'semantic-graph-dfs':id==='connected-components'?'semantic-graph-components':id==='dijkstra'?'semantic-graph-dijkstra':id==='mst-prim'?'semantic-graph-prim':'';
+  return `<div class="semantic-model-scene semantic-graph-scene ${graphModifier}"><header class="semantic-model-heading"><span>MÔ HÌNH ĐỒ THỊ</span><b>${escapeHtml(model.title)}</b></header><div class="semantic-graph-layout"><div class="semantic-graph-canvas">${graphSvg}</div><aside class="semantic-graph-side">${side||'<p class="semantic-empty-state">Theo dõi các đỉnh và cạnh trong đồ thị.</p>'}${matrix}</aside></div></div>`;
 }
 
 function renderSemanticTreeScene(id,frame){
@@ -116,24 +154,34 @@ function renderSemanticTreeScene(id,frame){
   const nodeMarkup=nodes.map(node=>{
     const item=items.get(node.id),value=item?.value??node.id.replace(/^n/,'');
     const label=item?.label&&item.label!==item.value?item.label:'';
+    const relationIndex=label.indexOf(' của '),labelLines=relationIndex<0?[label]:[label.slice(0,relationIndex),label.slice(relationIndex+1)];
+    const labelMarkup=labelLines.map((part,index)=>`<text class="node-value" y="${labelLines.length>1?12+index*15:18}" text-anchor="middle">${escapeHtml(part)}</text>`).join('');
     const status=semanticStateClass(node.id,active,confirmed,warning);
-    return `<g class="semantic-graph-node ${status}" data-node-id="${escapeHtml(node.id)}" transform="translate(${node.x} ${node.y})"><circle r="39"/><text class="node-id" y="${label?'-3':'6'}" text-anchor="middle">${escapeHtml(value)}</text>${label?`<text class="node-value" y="18" text-anchor="middle">${escapeHtml(label)}</text>`:''}</g>`;
+    return `<g class="semantic-graph-node ${status}" data-node-id="${escapeHtml(node.id)}" transform="translate(${node.x} ${node.y})"><circle r="39"/><text class="node-id" y="${label?'-8':'6'}" text-anchor="middle">${escapeHtml(value)}</text>${labelMarkup}</g>`;
   }).join('');
   const side=(scene.lanes||[]).filter(lane=>lane.title!==model.mainLane).map(lane=>`<section class="semantic-detail-lane"><h4>${escapeHtml(lane.title)}</h4><div>${lane.items.map(item=>`<span class="semantic-detail-chip ${semanticStateClass(item.id,active,confirmed,warning)}">${escapeHtml(item.label&&item.label!==item.value?`${item.label}: `:'')}${escapeHtml(item.value)}</span>`).join('')}</div></section>`).join('');
-  return `<div class="semantic-model-scene semantic-graph-scene semantic-tree-scene"><header class="semantic-model-heading"><span>MÔ HÌNH CÂY</span><b>${escapeHtml(model.title)}</b></header><div class="semantic-graph-layout"><div class="semantic-graph-canvas"><svg viewBox="0 0 760 430" role="img" aria-label="${escapeHtml(model.title)}"><g class="semantic-tree-edge">${edges}</g>${nodeMarkup}</svg></div><aside class="semantic-graph-side">${side}</aside></div></div>`;
+  const treeMarkup=`<g class="semantic-tree-edge">${edges}</g>${nodeMarkup}`;
+  const svgMarkup=id==='bst-search'
+    ?`<svg class="bst-search-wide" viewBox="150 0 430 460" role="img" aria-label="${escapeHtml(model.title)}">${treeMarkup}</svg><svg class="bst-search-phone" viewBox="185 30 390 370" role="img" aria-label="${escapeHtml(model.title)}">${treeMarkup}</svg>`
+    :`<svg viewBox="0 0 760 430" role="img" aria-label="${escapeHtml(model.title)}">${treeMarkup}</svg>`;
+  return `<div class="semantic-model-scene semantic-graph-scene semantic-tree-scene ${id==='bst-search'?'bst-search-model':''}"><header class="semantic-model-heading"><span>MÔ HÌNH CÂY</span><b>${escapeHtml(model.title)}</b></header><div class="semantic-graph-layout"><div class="semantic-graph-canvas">${svgMarkup}</div><aside class="semantic-graph-side">${side}</aside></div></div>`;
 }
 
 function renderSemanticHeapScene(frame){
   const scene=frame.scene||{},active=scene.active||[],confirmed=scene.confirmed||[],warning=scene.warning||[];
   const heapLane=(scene.lanes||[]).find(lane=>lane.title.startsWith('MAX-HEAP'))||{items:[]};
   const removedLane=(scene.lanes||[]).find(lane=>lane.title==='ĐÃ LẤY RA')||{items:[]};
-  const values=heapLane.items,depthOf=index=>Math.floor(Math.log2(index+1)),width=840,maxDepth=values.length?depthOf(values.length-1):0,height=Math.max(360,126+maxDepth*98);
-  const positions=values.map((item,index)=>{const depth=depthOf(index),first=(2**depth)-1,slot=index-first,slots=2**depth;return{x:(slot+1)*width/(slots+1),y:58+depth*98,depth,r:Math.max(18,Math.min(34,32-depth*4)),item};});
-  const edges=positions.map((node,index)=>{if(index===0)return '';const parent=positions[Math.floor((index-1)/2)];return `<line x1="${parent.x}" y1="${parent.y+parent.r}" x2="${node.x}" y2="${node.y-node.r}"/>`;}).join('');
-  const nodes=positions.map((node,index)=>{const status=semanticStateClass(node.item.id,active,confirmed,warning),font=Math.max(11,Math.min(22,node.r*.78));return `<g class="semantic-graph-node heap-tree-node ${status}" data-node-id="${escapeHtml(node.item.id)}" transform="translate(${node.x} ${node.y})"><circle r="${node.r}"/><text class="node-id" style="font-size:${font}px" y="-1" text-anchor="middle">${escapeHtml(node.item.value)}</text><text class="node-value" style="font-size:${Math.max(8,node.r*.34)}px" y="${node.r*.62}" text-anchor="middle">[${index}]</text></g>`;}).join('');
+  const values=heapLane.items,depthOf=index=>Math.floor(Math.log2(index+1)),width=600,phoneWidth=420,maxDepth=values.length?depthOf(values.length-1):0,height=Math.max(360,126+maxDepth*98);
+  const renderTree=treeWidth=>{
+    const positions=values.map((item,index)=>{const depth=depthOf(index),first=(2**depth)-1,slot=index-first,slots=2**depth;return{x:(slot+1)*treeWidth/(slots+1),y:58+depth*98,depth,r:Math.max(18,Math.min(34,32-depth*4)),item};});
+    const edges=positions.map((node,index)=>{if(index===0)return '';const parent=positions[Math.floor((index-1)/2)];return `<line x1="${parent.x}" y1="${parent.y+parent.r}" x2="${node.x}" y2="${node.y-node.r}"/>`;}).join('');
+    const nodes=positions.map((node,index)=>{const status=semanticStateClass(node.item.id,active,confirmed,warning),font=Math.max(11,Math.min(22,node.r*.78));return `<g class="semantic-graph-node heap-tree-node ${status}" data-node-id="${escapeHtml(node.item.id)}" transform="translate(${node.x} ${node.y})"><circle r="${node.r}"/><text class="node-id" style="font-size:${font}px" y="-1" text-anchor="middle">${escapeHtml(node.item.value)}</text><text class="node-value" style="font-size:18px" y="${node.r*.62}" text-anchor="middle">[${index}]</text></g>`;}).join('');
+    return `<g class="semantic-tree-edge">${edges}</g>${nodes}`;
+  };
+  const tree=renderTree(width),phoneTree=renderTree(phoneWidth);
   const array=values.map((item,index)=>`<span class="heap-array-cell ${semanticStateClass(item.id,active,confirmed,warning)}"><small>${index}</small><b>${escapeHtml(item.value)}</b></span>`).join('');
   const removed=removedLane.items.map(item=>`<span class="semantic-detail-chip is-confirmed"><small>${escapeHtml(item.label||'')}</small> ${escapeHtml(item.value)}</span>`).join('')||'<span class="semantic-empty-state">Chưa có phần tử nào được pop.</span>';
-  return `<div class="semantic-model-scene semantic-graph-scene semantic-heap-scene"><header class="semantic-model-heading"><span>MÔ HÌNH HEAP</span><b>Cây cha–con ↔ mảng level-order</b></header><div class="semantic-graph-layout"><div class="semantic-graph-canvas"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Cây max-heap với ${values.length} nút"><g class="semantic-tree-edge">${edges}</g>${nodes}</svg></div><aside class="semantic-graph-side"><section class="semantic-detail-lane"><h4>MẢNG HEAP · [CHỈ SỐ]</h4><div class="heap-array-row">${array||'<span class="semantic-empty-state">Heap rỗng.</span>'}</div></section><section class="semantic-detail-lane"><h4>ĐÃ LẤY RA · MAX TRƯỚC</h4><div>${removed}</div></section></aside></div></div>`;
+  return `<div class="semantic-model-scene semantic-graph-scene semantic-heap-scene"><header class="semantic-model-heading"><span>MÔ HÌNH HEAP</span><b>Cây cha–con ↔ mảng level-order</b></header><div class="semantic-graph-layout"><div class="semantic-graph-canvas"><svg class="heap-tree-wide" viewBox="0 0 ${width} ${height}" role="img" aria-label="Cây max-heap với ${values.length} nút">${tree}</svg><svg class="heap-tree-phone" viewBox="0 0 ${phoneWidth} ${height}" role="img" aria-label="Cây max-heap với ${values.length} nút">${phoneTree}</svg></div><aside class="semantic-graph-side"><section class="semantic-detail-lane"><h4>MẢNG HEAP · [CHỈ SỐ]</h4><div class="heap-array-row">${array||'<span class="semantic-empty-state">Heap rỗng.</span>'}</div></section><section class="semantic-detail-lane"><h4>ĐÃ LẤY RA · MAX TRƯỚC</h4><div>${removed}</div></section></aside></div></div>`;
 }
 
 function renderSemanticHashScene(frame){
@@ -161,12 +209,15 @@ function renderSemanticHashScene(frame){
   return `<div class="semantic-model-scene semantic-hash-scene"><header class="semantic-model-heading"><span>MÔ HÌNH BẢNG BĂM</span><b>Khóa → hàm băm → bucket</b></header><div class="hash-keys">${keyMarkup}</div><div class="hash-rule"><span>${escapeHtml(formula)}</span><b>${arrow}</b><strong>${escapeHtml(message)}</strong></div><div class="hash-buckets" role="img" aria-label="${escapeHtml(ariaLabel)}">${buckets}</div></div>`;
 }
 
-function renderSemanticDoublyList(frame){
+function renderSemanticDoublyList(frame,mobileLayout){
+  if(mobileLayout===undefined)return `<div class="doubly-list-responsive"><div class="doubly-layout-desktop">${renderSemanticDoublyList(frame,false)}</div><div class="doubly-layout-mobile">${renderSemanticDoublyList(frame,true)}</div></div>`;
   const scene=frame.scene||{},active=scene.active||[],confirmed=scene.confirmed||[],warning=scene.warning||[];
   const phase=scene.listPhase||'baseline';
   const finalState=phase==='complete'||(!scene.listPhase&&((active.includes('a')&&active.includes('b')&&active.includes('c'))||(confirmed.includes('a')&&confirmed.includes('b')&&confirmed.includes('c'))||(scene.lanes||[]).some(lane=>lane.title==='DANH SÁCH')));
   const inserting=phase!=='baseline'&&!finalState;
-  const positions=finalState?{a:[125,205],b:[380,205],c:[635,205]}:{a:[110,165],b:[380,315],c:[650,165]};
+  const arrowId=mobileLayout?'list-arrow-mobile':'list-arrow-desktop';
+  const nodeWidth=mobileLayout?300:152,nodeHeight=mobileLayout?68:74;
+  const positions=mobileLayout?{a:[230,58],b:[230,205],c:[230,352]}:finalState?{a:[125,205],b:[380,205],c:[635,205]}:{a:[110,165],b:[380,315],c:[650,165]};
   const data={
     a:['∅','3',finalState?'6':'8'],
     b:[phase==='baseline'?'∅':'3','6',['node-next','after-prev','complete'].includes(phase)?'8':'∅'],
@@ -174,8 +225,20 @@ function renderSemanticDoublyList(frame){
   };
   const edge=(from,to,both,label)=>{
     const [x1,y1]=positions[from],[x2,y2]=positions[to];
-    const curve=from==='b'&&!finalState?`<path d="M ${x1+(to==='a'?-54:54)} ${y1-38} Q ${(x1+x2)/2} ${(y1+y2)/2+12} ${x2+(to==='a'?54:-54)} ${y2+38}" marker-end="url(#list-arrow)"/>`:`<line x1="${x1+76}" y1="${y1-4}" x2="${x2-76}" y2="${y2-4}" marker-end="url(#list-arrow)"/>`;
-    const reverse=both?`<line class="return-pointer" x1="${x2-76}" y1="${y2+5}" x2="${x1+76}" y2="${y1+5}" marker-end="url(#list-arrow)"/>`:'';
+    if(mobileLayout){
+      const goesDown=y2>y1,startY=y1+(goesDown?nodeHeight/2:-nodeHeight/2),endY=y2+(goesDown?-nodeHeight/2:nodeHeight/2);
+      if(from==='a'&&to==='c'){
+        const right=450,left=10;
+        const forward=`<path d="M ${x1} ${startY} C ${right} ${startY+38} ${right} ${endY-38} ${x2} ${endY}" marker-end="url(#${arrowId})"/>`;
+        const reverse=both?`<path class="return-pointer" d="M ${x2} ${endY} C ${left} ${endY-38} ${left} ${startY+38} ${x1} ${startY}" marker-end="url(#${arrowId})"/>`:'';
+        return `<g class="list-pointer-link">${forward}${reverse}<text x="230" y="145" text-anchor="middle">${escapeHtml(label)}</text></g>`;
+      }
+      const offset=both?5:0,forward=`<line x1="${x1-offset}" y1="${startY}" x2="${x2-offset}" y2="${endY}" marker-end="url(#${arrowId})"/>`;
+      const reverse=both?`<line class="return-pointer" x1="${x2+offset}" y1="${endY}" x2="${x1+offset}" y2="${startY}" marker-end="url(#${arrowId})"/>`:'';
+      return `<g class="list-pointer-link ${from==='b'?'new-pointer-link':''}">${forward}${reverse}<text x="330" y="${(y1+y2)/2+4}" text-anchor="middle">${escapeHtml(label)}</text></g>`;
+    }
+    const curve=from==='b'&&!finalState?`<path d="M ${x1+(to==='a'?-54:54)} ${y1-38} Q ${(x1+x2)/2} ${(y1+y2)/2+12} ${x2+(to==='a'?54:-54)} ${y2+38}" marker-end="url(#${arrowId})"/>`:`<line x1="${x1+76}" y1="${y1-4}" x2="${x2-76}" y2="${y2-4}" marker-end="url(#${arrowId})"/>`;
+    const reverse=both?`<line class="return-pointer" x1="${x2-76}" y1="${y2+5}" x2="${x1+76}" y2="${y1+5}" marker-end="url(#${arrowId})"/>`:'';
     return `<g class="list-pointer-link ${from==='b'?'new-pointer-link':''}">${curve}${reverse}<text x="${(x1+x2)/2}" y="${Math.min(y1,y2)-15}" text-anchor="middle">${escapeHtml(label)}</text></g>`;
   };
   let links='';
@@ -187,9 +250,10 @@ function renderSemanticDoublyList(frame){
   else links=edge('a','c',true,'liên kết cũ');
   const nodes=['a','b','c'].map(id=>{
     const [x,y]=positions[id],status=semanticStateClass(id,active,confirmed,warning),parts=data[id];
+    if(mobileLayout)return `<g class="doubly-list-node ${status} ${id==='b'&&!inserting&&!finalState?'is-pending':''}" data-node-id="${id}" transform="translate(${x-nodeWidth/2} ${y-nodeHeight/2})"><rect class="node-shell" width="${nodeWidth}" height="${nodeHeight}" rx="12"/><rect class="node-data" x="75" y="1" width="150" height="66"/><path d="M75 0V68 M225 0V68"/><text class="pointer-label" x="37.5" y="-8" text-anchor="middle">prev</text><text class="pointer-label" x="262.5" y="-8" text-anchor="middle">next</text><text class="pointer-value" x="37.5" y="42" text-anchor="middle">${escapeHtml(parts[0])}</text><text class="node-value" x="150" y="45" text-anchor="middle">${escapeHtml(parts[1])}</text><text class="pointer-value" x="262.5" y="42" text-anchor="middle">${escapeHtml(parts[2])}</text></g>`;
     return `<g class="doubly-list-node ${status} ${id==='b'&&!inserting&&!finalState?'is-pending':''}" data-node-id="${id}" transform="translate(${x-76} ${y-37})"><rect class="node-shell" width="152" height="74" rx="12"/><rect class="node-data" x="44" y="1" width="64" height="72"/><path d="M44 0V74 M108 0V74"/><text class="pointer-label" x="22" y="-8" text-anchor="middle">prev</text><text class="pointer-label" x="130" y="-8" text-anchor="middle">next</text><text class="pointer-value" x="22" y="42" text-anchor="middle">${escapeHtml(parts[0])}</text><text class="node-value" x="76" y="45" text-anchor="middle">${escapeHtml(parts[1])}</text><text class="pointer-value" x="130" y="42" text-anchor="middle">${escapeHtml(parts[2])}</text></g>`;
   }).join('');
-  return `<div class="semantic-model-scene semantic-doubly-list-scene"><header class="semantic-model-heading"><span>MÔ HÌNH DANH SÁCH ĐÔI</span><b>Hai chiều liên kết · prev ↔ data ↔ next</b></header><svg class="doubly-list-canvas" viewBox="0 0 760 410" role="img" aria-label="Danh sách liên kết đôi gồm các node 3, 6 và 8"><defs><marker id="list-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0,0 L0,7 L8,3.5 z"/></marker></defs>${links}${nodes}</svg></div>`;
+  return `<div class="semantic-model-scene semantic-doubly-list-scene"><header class="semantic-model-heading"><span>MÔ HÌNH DANH SÁCH ĐÔI</span><b>Hai chiều liên kết · prev ↔ data ↔ next</b></header><svg class="doubly-list-canvas" viewBox="${mobileLayout?'0 0 460 410':'0 0 760 410'}" role="img" aria-label="Danh sách liên kết đôi gồm các node 3, 6 và 8"><defs><marker id="${arrowId}" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0,0 L0,7 L8,3.5 z"/></marker></defs>${links}${nodes}</svg></div>`;
 }
 
 function semanticFibViewportSize(){
@@ -256,7 +320,7 @@ function renderSemanticFibonacciScene(frame){
     if(child&&parent){const fromX=parent.x+(child.x-parent.x)*.76,fromY=parent.y+(child.y-parent.y)*.76,tokenWidth=Math.max(20,child.radius*1.7),tokenHeight=Math.max(14,child.radius*1.3),tokenFont=Math.max(8,Math.min(16,child.radius*.95));returnToken=`<g class="fib-return-token" data-return-path="${escapeHtml(child.path)}" data-parent-path="${escapeHtml(parent.path)}" transform="translate(${fromX} ${fromY})"><title>Kết quả ${model.returning.value} quay về fib(${parent.k})</title><animateTransform attributeName="transform" attributeType="XML" type="translate" from="${fromX} ${fromY}" to="${parent.x} ${parent.y}" dur="0.82s" begin="0s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.25 0.1 0.25 1"/><animate attributeName="opacity" values="1;1;0" keyTimes="0;0.72;1" dur="0.82s" begin="0s" fill="freeze"/><rect x="${-tokenWidth/2}" y="${-tokenHeight/2}" width="${tokenWidth}" height="${tokenHeight}" rx="${Math.min(9,tokenHeight*.32)}"/><text x="0" y="${tokenFont*.34}" text-anchor="middle" style="font-size:${tokenFont}px">${escapeHtml(model.returning.value)}</text></g>`;}
   }
   const complete=done?`<strong>fib(${model.n}) = ${results.r}</strong>`:`<span>Đã trả ${returned.size} / ${tree.nodes.length} lời gọi</span>`;
-  return `<div class="semantic-model-scene semantic-recursion-scene"><header class="semantic-model-heading"><span>CÂY LỜI GỌI</span><b>fib(n) = fib(n − 1) + fib(n − 2)</b></header><div class="recursion-tree-viewport"><svg class="fib-recursion-tree" viewBox="0 0 ${tree.width} ${tree.height}" preserveAspectRatio="xMidYMid meet" style="--fib-edge-width:${edgeWidth}px;--fib-active-edge-width:${activeEdgeWidth}px;--fib-confirmed-edge-width:${confirmedEdgeWidth}px;--fib-return-edge-width:${returnEdgeWidth}px;--fib-node-stroke-width:${nodeStrokeWidth}px;--fib-active-node-stroke-width:${activeNodeStrokeWidth}px;--fib-pending-node-stroke-width:${pendingNodeStrokeWidth}px" role="img" aria-label="Cây đệ quy Fibonacci gồm ${tree.nodes.length} lời gọi"><defs><marker id="fib-return-arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 Z"/></marker></defs><g>${edges}</g>${nodes}${returnToken}</svg></div><footer class="recursion-result">${complete}</footer></div>`;
+  return `<div class="semantic-model-scene semantic-recursion-scene"><header class="semantic-model-heading"><span>CÂY LỜI GỌI</span><b>fib(n) = fib(n − 1) + fib(n − 2)</b></header><div class="recursion-tree-scroll"><div class="recursion-tree-viewport"><svg class="fib-recursion-tree" data-call-count="${tree.nodes.length}" data-tree-density="${tree.nodes.length>40?'dense':'standard'}" viewBox="0 0 ${tree.width} ${tree.height}" preserveAspectRatio="xMidYMid meet" style="--fib-edge-width:${edgeWidth}px;--fib-active-edge-width:${activeEdgeWidth}px;--fib-confirmed-edge-width:${confirmedEdgeWidth}px;--fib-return-edge-width:${returnEdgeWidth}px;--fib-node-stroke-width:${nodeStrokeWidth}px;--fib-active-node-stroke-width:${activeNodeStrokeWidth}px;--fib-pending-node-stroke-width:${pendingNodeStrokeWidth}px" role="img" aria-label="Cây đệ quy Fibonacci gồm ${tree.nodes.length} lời gọi"><defs><marker id="fib-return-arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 Z"/></marker></defs><g>${edges}</g>${nodes}${returnToken}</svg></div></div><footer class="recursion-result">${complete}</footer></div>`;
 }
 
 function renderSemanticBacktrackingScene(frame){
@@ -274,14 +338,13 @@ function renderSemanticBacktrackingScene(frame){
     return `<g class="semantic-graph-node backtrack-node ${status}" data-node-id="${node.id}" transform="translate(${node.x} ${node.y})"><rect x="-88" y="-31" width="176" height="62" rx="16"/><text class="node-id" y="-2" text-anchor="middle">${escapeHtml(node.label)}</text><text class="node-value" y="18" text-anchor="middle">${escapeHtml(node.sub)}</text></g>`;
   }).join('');
   const path=frame.vars?.find(([name])=>name==='path')?.[1]??'[]';
-  return `<div class="semantic-model-scene semantic-recursion-scene backtracking-scene"><header class="semantic-model-heading"><span>CÂY QUAY LUI</span><b>Chọn → đi sâu → gỡ lựa chọn sai</b></header><div class="backtracking-path"><small>PATH HIỆN TẠI</small><strong>${escapeHtml(path)}</strong></div><div class="recursion-tree-viewport"><svg class="backtracking-tree" viewBox="0 0 900 410" role="img" aria-label="Cây lựa chọn quay lui, nhánh A dẫn tới ngõ cụt và nhánh B tiếp tục tìm kiếm">${edges}${nodes}</svg></div><p class="recursion-result">${escapeHtml(frame.detail||frame.summary||'Thử một lựa chọn, đi sâu rồi quay lại khi gặp ngõ cụt.')}</p></div>`;
+  return `<div class="semantic-model-scene semantic-recursion-scene backtracking-scene"><header class="semantic-model-heading"><span>CÂY QUAY LUI</span><b>Chọn → đi sâu → gỡ lựa chọn sai</b></header><div class="backtracking-path"><small>PATH HIỆN TẠI</small><strong>${escapeHtml(path)}</strong></div><div class="recursion-tree-viewport"><svg class="backtracking-tree" viewBox="150 25 600 365" role="img" aria-label="Cây lựa chọn quay lui, nhánh A dẫn tới ngõ cụt và nhánh B tiếp tục tìm kiếm">${edges}${nodes}</svg></div><p class="recursion-result">${escapeHtml(frame.detail||frame.summary||'Thử một lựa chọn, đi sâu rồi quay lại khi gặp ngõ cụt.')}</p></div>`;
 }
 
 const semanticDpCatalog={
   'coin-change':{eyebrow:'BẢNG DP · ĐỔI TIỀN',title:'Ít đồng nhất để tạo từng số tiền'},
   lis:{eyebrow:'BẢNG DP · LIS',title:'Độ dài dãy tăng kết thúc tại mỗi vị trí'},
   lcs:{eyebrow:'BẢNG DP · LCS',title:'Độ dài chung của hai tiền tố'},
-  'knapsack-classic':{eyebrow:'BẢNG DP · BA LÔ 0/1',title:'Giá trị tốt nhất theo sức chứa và số món'}
 };
 
 function semanticSortTreeLayout(sort){
@@ -289,9 +352,9 @@ function semanticSortTreeLayout(sort){
   if(!nodes.length)return null;
   const size=sort.kind==='merge'?(sort.values?.length||1):(sort.array?.length||1),depth=Math.max(...nodes.map(node=>node.depth||0));
   if(sort.kind==='merge'){
-    const width=360,padX=size>=8?32:48,slot=(width-padX*2)/Math.max(1,size-1);
+    const width=size>=5?430:360,padX=size>=8?32:48,slot=(width-padX*2)/Math.max(1,size-1);
     const rowSpacing=Math.min(32,Math.max(20,Math.floor(92/Math.max(1,depth+.5))));
-    const nodeHeight=Math.min(22,Math.max(14,Math.round(rowSpacing*.72))),padY=depth>=4?8:15;
+    const nodeHeight=Math.min(24,Math.max(16,Math.round(rowSpacing*.78))),padY=depth>=4?8:15;
     const height=padY+depth*rowSpacing+nodeHeight/2+(depth>=4?5:7),points=new Map();
     nodes.forEach(node=>{
       const center=(node.left+node.right)/2,x=size===1?width/2:padX+center*slot;
@@ -345,12 +408,13 @@ function renderSemanticSortTree(sort,algorithm){
     const state=active?'is-active':confirmed?'is-confirmed':divided?'is-divided':'is-pending';
     const range=horizontal||orientation==='wrapped'?`${node.left}–${node.right}`:denseMerge?node.left===node.right?`${node.left}`:`${node.left}–${node.right}`:`a[${node.left}..${node.right}]`;
     const detail=algorithm==='merge'?(denseMerge?'':node.left===node.right?`giá trị ${sort.values?.[node.left]??''}`:`${node.right-node.left+1} phần tử`):node.base?`đã xếp · ${sort.array?.find(item=>item.id===`quick-${node.left}`)?.value??''}`:node.pivot===null?'chờ phân hoạch':`pivot ${node.pivot} → a[${node.pivotIndex}]`;
-    const x=point.x,y=point.y,nodeW=algorithm==='merge'?Math.min(nodeWidth,Math.max(16,(node.right-node.left+1)*layout.slot*.78)):nodeWidth;
-    const rangeY=y+(horizontal?3:denseMerge?3:algorithm==='quick'?(orientation==='wrapped'?6:-5):-2),detailY=y+(horizontal?11:algorithm==='quick'?13:8);
+    const x=point.x,y=point.y,nodeW=algorithm==='merge'?Math.min(nodeWidth,Math.max(denseMerge?18:16,(node.right-node.left+1)*layout.slot*.78)):nodeWidth;
+    const rangeY=y+(horizontal?3:denseMerge?1:algorithm==='quick'?(orientation==='wrapped'?6:-5):-2),detailY=y+(horizontal?11:algorithm==='quick'?13:8);
     return `<g class="sort-tree-node ${state}" data-node-id="${escapeHtml(node.id)}"><rect x="${x-nodeW/2}" y="${y-nodeHeight/2}" width="${nodeW}" height="${nodeHeight}" rx="${horizontal?5:8}"/><text class="sort-tree-range ${denseMerge?'is-compact':''}" x="${x}" y="${rangeY}" text-anchor="middle">${escapeHtml(range)}</text>${detail?`<text class="sort-tree-detail" x="${x}" y="${detailY}" text-anchor="middle">${escapeHtml(detail)}</text>`:''}</g>`;
   }).join('');
   const label=algorithm==='merge'?'CÂY CHIA ĐÔI':'CÂY PHÂN HOẠCH',order=sort.direction==='desc'?'giảm dần':'tăng dần';
-  return `<div class="sort-tree-panel ${horizontal?'sort-tree-horizontal':''} ${orientation==='wrapped'?'sort-tree-wrapped':''}"><div class="sort-tree-label"><b>${label}</b><span>${algorithm==='merge'?`đoạn nhỏ → trộn ${order}`:'pivot đúng chỗ → xử lý hai đoạn con'}</span></div><div class="sort-tree-viewport"><svg class="semantic-sort-tree" viewBox="0 0 ${width} ${height}" role="img" aria-label="${algorithm==='merge'?'Cây chia mảng của Merge Sort':'Cây các đoạn đệ quy của Quick Sort'}">${edges}${nodeMarkup}</svg></div></div>`;
+  const sizingStyle=`--sort-tree-natural-width:${width}px;--sort-tree-natural-height:${height}px${algorithm==='quick'?`;--quick-narrow-range-size:${(11*width/400).toFixed(2)}px`:''}`;
+  return `<div class="sort-tree-panel ${horizontal?'sort-tree-horizontal':''} ${orientation==='wrapped'?'sort-tree-wrapped':''}"><div class="sort-tree-label"><b>${label}</b><span>${algorithm==='merge'?`đoạn nhỏ → trộn ${order}`:'pivot đúng chỗ → xử lý hai đoạn con'}</span></div><div class="sort-tree-viewport"><svg class="semantic-sort-tree" style="${sizingStyle}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${algorithm==='merge'?'Cây chia mảng của Merge Sort':'Cây các đoạn đệ quy của Quick Sort'}">${edges}${nodeMarkup}</svg></div></div>`;
 }
 
 function renderSemanticSortScene(id,frame){
@@ -361,7 +425,8 @@ function renderSemanticSortScene(id,frame){
     const lane=(title,items,focused=[])=>`<section class="sort-work-lane"><h4>${title}</h4><div class="sort-work-values">${items.length?items.map(item=>`<div class="concept-card ${title==='DÃY ĐANG GHÉP'&&printed.has(item.id)?'concept-printed':''} ${focused.includes(item.id)?'concept-active':''}" data-concept-id="${escapeHtml(item.id)}"><b>${escapeHtml(item.value)}</b></div>`).join(''):'<span class="sort-empty">—</span>'}</div></section>`;
     const wideOutput=sort.output.length>8;
     const work=`<div class="sort-work-area ${wideOutput?'has-wide-output':''}" style="--merge-count:${Math.max(1,sort.output.length)}">${lane('NỬA TRÁI',sort.left,sort.compareIds)}${lane('NỬA PHẢI',sort.right,sort.compareIds)}${lane('DÃY ĐANG GHÉP',sort.output,sort.compareIds)}</div>`;
-    return `<div class="semantic-model-scene semantic-sort-scene merge-sort-scene"><header class="semantic-model-heading"><span>MERGE SORT · CHIA VÀ TRỘN</span><b>${escapeHtml(frame.label||'Theo dõi từng lần ghép')}</b></header>${tree}${work}</div>`;
+    const denseTree=(sort.values?.length||0)>=5;
+    return `<div class="semantic-model-scene semantic-sort-scene merge-sort-scene ${denseTree?'has-dense-tree':''}"><header class="semantic-model-heading"><span>MERGE SORT · CHIA VÀ TRỘN</span><b>${escapeHtml(frame.label||'Theo dõi từng lần ghép')}</b></header>${tree}${work}</div>`;
   }
   const range=sort.activeRange,[left,right]=range||[null,null];
   const printed=new Set(sort.printedIds||[]),printPhase=['print-start','print','print-end','newline','exit'].includes(sort.phase);
@@ -379,29 +444,31 @@ function renderSemanticSortScene(id,frame){
 function renderSemanticDpScene(id,frame){
   const model=semanticDpCatalog[id],scene=frame.scene||{};
   if(!model)return null;
-  let table=scene.table||null,contextLanes=scene.lanes||[],itemsMarkup='';
-  if(id==='knapsack-classic'){
-    const capacity=scene.capacity??0,rows=scene.dp||[];
-    table={caption:'dp[c] · giá trị tối đa',columns:Array.from({length:capacity+1},(_,index)=>String(index)),rows:rows.map((row,index)=>({label:index===0?'khởi tạo':scene.workingRow&&index===rows.length-1?`đang xét món ${(scene.processed||0)+1}`:`sau món ${index}`,values:row.map(String)})),active:scene.activeCapacity===null||scene.activeCapacity===undefined?null:{row:Math.max(0,rows.length-1),col:scene.activeCapacity}};
-    itemsMarkup=(scene.items||[]).map((item,index)=>{const active=scene.item===index,processed=index<(scene.processed||0),chosen=(scene.chosen||[]).includes(index+1),status=active?'đang được xét':processed?'đã xử lý':'chưa xét',selection=chosen?'thuộc một phương án tối ưu':'không thuộc phương án tối ưu hiện tại';return `<div class="dp-object-card ${active?'is-active':''} ${processed?'is-processed':''} ${chosen?'is-chosen':''}" role="group" aria-label="Món ${index+1}, ${item.weight} kg, ${item.value} điểm; ${status}; ${selection}"><span>${index+1}</span><b>${item.weight} kg${chosen?'<i class="dp-chosen-mark" aria-hidden="true">✓</i>':''}</b><small>${item.value} điểm</small></div>`;}).join('');
-  }
+  let table=scene.table||null,contextLanes=scene.lanes||[];
   if(!table)return null;
   const active=table.active,tableRows=table.rows||[],tableColumns=table.columns||[];
   const context=contextLanes.map(lane=>`<section class="dp-context-lane"><h4>${escapeHtml(lane.title)}</h4><div>${lane.items.map(item=>{const status=semanticStateClass(item.id,scene.active||[],scene.confirmed||[],scene.warning||[]),related=(scene.related||[]).includes(item.id);return `<span class="dp-context-chip ${status} ${related?'is-related':''}"><small>${escapeHtml(item.label||'')}</small><b>${escapeHtml(item.value)}</b></span>`;}).join('')}</div></section>`).join('');
   const hasCell=(cells,row,col)=>(cells||[]).some(cell=>cell.row===row&&cell.col===col);
-  const rowsMarkup=tableRows.map((row,r)=>`<tr class="${r===tableRows.length-1&&id==='knapsack-classic'?'dp-row-current':''}"><th>${escapeHtml(row.label)}</th>${row.values.map((value,c)=>{const isActive=active?.row===r&&active?.col===c,isCandidate=id==='knapsack-classic'&&scene.phase==='candidate'&&isActive,isSource=id==='lis'&&scene.sourceIndex===c,isComplete=id==='lis'&&(scene.completedIndices||[]).includes(c),isLcsComplete=id==='lcs'&&hasCell(scene.completedCells,r,c),isLcsPath=id==='lcs'&&hasCell(scene.tracePath,r,c),isLcsMatched=id==='lcs'&&hasCell(scene.matchedCells,r,c),isLcsRelated=id==='lcs'&&hasCell(table.related,r,c);return `<td class="${isComplete||isLcsComplete?'dp-cell-complete':''} ${isSource?'dp-cell-source':''} ${isLcsPath?'lcs-cell-path':''} ${isLcsMatched?'lcs-cell-match':''} ${isLcsRelated?'dp-cell-related':''} ${isActive?'dp-cell-active':''} ${isCandidate?'dp-cell-candidate':''}">${escapeHtml(value)}</td>`;}).join('')}</tr>`).join('');
+  const rowsMarkup=tableRows.map((row,r)=>`<tr><th>${escapeHtml(row.label)}</th>${row.values.map((value,c)=>{const isActive=active?.row===r&&active?.col===c,isSource=id==='lis'&&scene.sourceIndex===c,isComplete=id==='lis'&&(scene.completedIndices||[]).includes(c),isLcsComplete=id==='lcs'&&hasCell(scene.completedCells,r,c),isLcsPath=id==='lcs'&&hasCell(scene.tracePath,r,c),isLcsMatched=id==='lcs'&&hasCell(scene.matchedCells,r,c),isLcsRelated=id==='lcs'&&hasCell(table.related,r,c);return `<td class="${isComplete||isLcsComplete?'dp-cell-complete':''} ${isSource?'dp-cell-source':''} ${isLcsPath?'lcs-cell-path':''} ${isLcsMatched?'lcs-cell-match':''} ${isLcsRelated?'dp-cell-related':''} ${isActive?'dp-cell-active':''}">${escapeHtml(value)}</td>`;}).join('')}</tr>`).join('');
   const columnsMarkup=tableColumns.map(column=>`<th>${escapeHtml(column)}</th>`).join('');
   const tableMarkup=`<div class="semantic-dp-table-wrap"><table class="semantic-dp-table"><thead><tr><th>${escapeHtml(table.caption||'Trạng thái')}</th>${columnsMarkup}</tr></thead><tbody>${rowsMarkup}</tbody></table></div>`;
-  const activeItem=Number.isInteger(scene.item)?scene.items?.[scene.item]:null;
-  const progress=id==='knapsack-classic'?(scene.phase==='condition'&&activeItem&&scene.activeCapacity!==null&&scene.activeCapacity!==undefined?`c = ${scene.activeCapacity} · ${scene.activeCapacity} ≥ ${activeItem.weight} → ${scene.activeCapacity>=activeItem.weight?'ĐÚNG':'SAI'}`:scene.activeCapacity===null||scene.activeCapacity===undefined?scene.phase==='output'?`dp[${scene.capacity}] = ${scene.dp?.at(-1)?.[scene.capacity]??0} · đã chọn ${scene.chosen?.join(', ')||'không món nào'}`:scene.phase==='exit'?'Chương trình đã kết thúc.':'Mỗi món được xét từ sức chứa lớn xuống thấp.':`c = ${scene.activeCapacity} · ứng viên = ${scene.candidate??'—'} · dp[c] = ${scene.dp?.at(-1)?.[scene.activeCapacity]??0}`):frame.summary||'';
+  const progress=frame.summary||'';
   const complete=scene.done||scene.solved;
-  const itemLegend=id==='knapsack-classic'&&itemsMarkup?'<div class="dp-object-shelf-note"><b>ĐỒ VẬT</b><span><i aria-hidden="true">✓</i> thuộc phương án giá trị tối ưu</span></div>':'';
   const lcsDirection=id==='lcs'&&scene.direction?`<span class="lcs-trace-direction">${escapeHtml(scene.direction)}</span>`:'';
   const lcsResult=id==='lcs'&&scene.result!==null&&scene.result!==undefined?`<div class="lcs-result-chip"><small>LCS · ${scene.length??0} KÝ TỰ</small><b>${escapeHtml(scene.result||'∅')}</b></div>`:'';
-  return `<div class="semantic-model-scene semantic-dp-scene"><header class="semantic-model-heading"><span>${model.eyebrow}</span><b>${model.title}</b></header>${itemsMarkup?`${itemLegend}<div class="dp-object-shelf">${itemsMarkup}</div>`:''}${context?`<div class="dp-context-strip">${context}</div>`:''}${lcsResult}${tableMarkup}<div class="semantic-dp-caption ${complete?'is-complete':''}"><b>${lcsDirection}${escapeHtml(progress)}</b><span>${escapeHtml(frame.label||'')}</span></div></div>`;
+  const lessonClass=id==='coin-change'?' coin-change-scene':id==='lis'?' lis-scene':id==='lcs'?' lcs-scene':'';
+  return `<div class="semantic-model-scene semantic-dp-scene${lessonClass}"><header class="semantic-model-heading"><span>${model.eyebrow}</span><b>${model.title}</b></header>${context?`<div class="dp-context-strip">${context}</div>`:''}${lcsResult}${tableMarkup}<div class="semantic-dp-caption ${complete?'is-complete':''}"><b>${lcsDirection}${escapeHtml(progress)}</b><span>${escapeHtml(frame.label||'')}</span></div></div>`;
 }
 
 function renderSemanticModel(id,frame){
+  if(typeof renderNewControlStringScene==='function'){
+    const custom=renderNewControlStringScene(id,frame);
+    if(custom)return custom;
+  }
+  if(typeof renderNewGraphScene==='function'){
+    const custom=renderNewGraphScene(id,frame);
+    if(custom)return custom;
+  }
   if(typeof renderSemanticAdditionalModel==='function'){
     const additional=renderSemanticAdditionalModel(id,frame);
     if(additional)return additional;

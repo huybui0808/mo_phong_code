@@ -1,0 +1,80 @@
+.precedence-tree-scene{z-index:1;width:min(760px,calc(100% - 24px));height:320px;display:grid;grid-template-rows:14px 180px 50px 42px 14px;align-content:center;gap:5px;color:#243653}
+.precedence-tree-scene>.scene-label{position:static;align-self:center;overflow:hidden;color:#596780;font:600 10px var(--mono);letter-spacing:.4px;white-space:nowrap;text-overflow:ellipsis}
+#view-simulation #model-stage .precedence-tree-scene>.scene-label{font-size:10px}
+.precedence-tree-pair{min-width:0;height:180px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.precedence-tree-card{min-width:0;padding:5px;display:grid;grid-template-rows:29px minmax(0,1fr);gap:3px;border:1.5px solid #b7bdc3;border-radius:10px;background:#fbfaf4}
+.precedence-y-tree{border-color:#83a8aa;background:#f5f9f7}
+.precedence-tree-card>header{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:5px;border-bottom:1px solid #e3dfd4}
+.precedence-tree-card>header>div{min-width:0;display:grid;gap:2px}
+.precedence-tree-card>header small{color:#727b8b;font:600 10px var(--mono);letter-spacing:.2px;white-space:nowrap}
+.precedence-tree-card>header b{overflow:hidden;color:#263653;font:700 11px var(--mono);white-space:nowrap;text-overflow:ellipsis}
+.precedence-tree-card>header>span{flex:none;color:#687588;font:600 10px var(--mono);white-space:nowrap}
+.precedence-tree-visual{position:relative;min-width:0;min-height:0;overflow:hidden}
+.precedence-tree-visual>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.precedence-tree-visual>svg path{fill:none;stroke:#aab3bd;stroke-width:1.8;vector-effect:non-scaling-stroke}
+.precedence-tree-node{position:absolute;z-index:1;min-width:0;box-sizing:border-box;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:4px;border:1.2px solid #b1bdc5;border-radius:7px;background:#fffdf8;color:#35445d;font-family:var(--mono);white-space:nowrap}
+.precedence-tree-node b{font-size:11px;line-height:1}
+.precedence-tree-node small{color:#67768b;font:600 10px var(--mono)}
+.precedence-operand{width:min(70px,22%);height:28px;border-radius:6px}
+.precedence-operator{width:27px;height:27px;border:1.5px solid #6d8492;border-radius:50%;background:#edf3f4;color:#233e53}
+.precedence-operator b{font-size:14px}
+.precedence-tree-node.is-active{border-color:#bd8417;background:#fff0c6;color:#674708;box-shadow:0 0 0 2px #f4bd5444}
+.precedence-operator.is-active{background:#f4bd54}
+.precedence-group-frame{position:absolute;z-index:0;left:12%;top:34%;width:51%;height:63%;border:1.3px dashed #4b9282;border-radius:10px;pointer-events:none}
+.precedence-group-frame small{position:absolute;top:-7px;left:5px;padding:0 3px;background:#f5f9f7;color:#34786b;font:700 10px var(--mono)}
+.precedence-tree-result{position:absolute;z-index:2;display:grid;place-items:center;transform:translate(-50%,-50%);opacity:0;visibility:hidden;pointer-events:none}
+.precedence-product-result{left:76%;top:68%}
+.precedence-group-result{left:38%;top:68%}
+.precedence-root-result{left:50%;top:42%}
+.precedence-tree-result.is-visible{opacity:1;visibility:visible}
+.precedence-result-static{width:42px;height:22px;display:grid;place-items:center;border:1px solid #55917c;border-radius:6px;background:#e6f3eb;color:#17614d;font:700 11px var(--mono)}
+.precedence-motion-token{width:44px;height:23px;box-sizing:border-box;display:grid;place-items:center;border:1.2px solid #548a78;border-radius:6px;background:#e4f3eb;color:#175d4b;will-change:translate,opacity}
+.precedence-motion-token b{font:700 11px var(--mono);line-height:1;white-space:nowrap}
+.precedence-motion-token.is-hidden{visibility:hidden;opacity:0;pointer-events:none}
+.precedence-register-bank{height:50px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.precedence-register{min-width:0;padding:4px 8px;display:grid;grid-template-columns:40px 22px minmax(0,1fr);align-items:center;gap:6px;border:1.3px solid #c2bdd0;border-radius:8px;background:#f0ebf7}
+.precedence-register.is-stored{border-color:#6ea18d;background:#e8f3ec}
+.precedence-register>small{color:#6e788a;font:600 10px var(--mono);letter-spacing:.2px}
+.precedence-register>b{color:#283a56;font:700 14px var(--mono)}
+.precedence-register>div{min-width:0;min-height:23px;display:flex;align-items:center;justify-content:flex-end}
+.precedence-register-empty{overflow:hidden;color:#8490a0;font:600 10px var(--mono);white-space:nowrap;text-overflow:ellipsis}
+.precedence-stdout{height:42px;padding:4px 8px;display:grid;grid-template-columns:53px minmax(0,1fr);align-items:center;gap:8px;border:1.3px solid #c5becd;border-radius:8px;background:#fffdf8}
+.precedence-stdout>header{display:grid;gap:3px}
+.precedence-stdout>header small{color:#6b7689;font:600 10px var(--mono);letter-spacing:.2px}
+.precedence-stdout>header b{color:#398168;font:700 10px var(--mono)}
+.precedence-output-row{min-width:0;min-height:24px;display:flex;align-items:center;justify-content:center;gap:5px;color:#245e4d;font:700 11px var(--mono)}
+.precedence-output-value{min-width:0;display:grid;place-items:center}
+.precedence-output-space{width:5px}
+.precedence-output-empty{color:#8d97a3;font:600 10px var(--mono)}
+.precedence-newline{color:#398168;font:700 12px var(--mono)}
+.precedence-program-state{height:14px;display:grid;place-items:center;color:#6a7588;font:600 10px var(--mono)}
+.precedence-program-state.is-done{color:#216b56}
+@media(max-width:600px){
+  .precedence-tree-scene{width:calc(100% - 12px);height:305px;grid-template-rows:14px 171px 46px 40px 14px;gap:5px}
+  .precedence-tree-scene>.scene-label{letter-spacing:.15px}
+  .precedence-tree-pair{height:171px;gap:5px}
+  .precedence-tree-card{padding:4px;grid-template-rows:42px minmax(0,1fr);gap:3px;border-radius:8px}
+  .precedence-tree-card>header{display:grid;grid-template-rows:repeat(3,1fr);align-content:center;gap:0}
+  .precedence-tree-card>header>div{display:contents}
+  .precedence-tree-card>header small{font-size:10px;letter-spacing:0}
+  .precedence-tree-card>header b{font-size:10px}
+  .precedence-tree-card>header>span{justify-self:start;font-size:10px}
+  .precedence-tree-node{gap:2px}
+  .precedence-tree-node b{font-size:10px}
+  .precedence-operand{width:min(60px,22%);height:25px}
+  .precedence-operator{width:25px;height:25px}
+  .precedence-operator b{font-size:14px}
+  .precedence-motion-token{width:40px;height:22px}
+  .precedence-motion-token b{font-size:10px}
+  .precedence-result-static{width:40px;height:22px;font-size:10px}
+  .precedence-register-bank{height:46px;gap:5px}
+  .precedence-register{padding:3px 5px;grid-template-columns:34px 18px minmax(0,1fr);gap:3px}
+  .precedence-register>b{font-size:13px}
+  .precedence-register>div{min-height:22px}
+  .precedence-register .precedence-motion-token{width:40px;height:21px}
+  .precedence-stdout{height:40px;padding:3px 5px;grid-template-columns:48px minmax(0,1fr);gap:4px}
+  .precedence-stdout>header{gap:2px}
+  .precedence-output-row{min-height:22px;gap:3px;font-size:10px}
+  .precedence-output-row .precedence-motion-token{width:40px;height:21px}
+  .precedence-output-space{width:2px}
+}

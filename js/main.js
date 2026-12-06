@@ -76,7 +76,7 @@ $('#apply-dataset').addEventListener('click',()=>{
     stringInput=result.values[0];stepIndex=0;setDatasetMessage(result.message);renderSimulation({animate:false});$('.data-editor').open=false;return;
   }
   if(currentLesson==='gcd-euclid'&&result.values.every(value=>value===0)){setDatasetMessage('Hai số không thể cùng bằng 0; hãy nhập ít nhất một số khác 0.',true);return;}
-  if(config.type==='string-pair'){
+  if(config.type==='string-pair'||config.type==='string-target'){
     stringPairInput[currentLesson]=[...result.values];stepIndex=0;setDatasetMessage(result.message);renderSimulation({animate:false});$('.data-editor').open=false;return;
   }
   dataValues=result.values;savedNumberData[currentLesson]=[...result.values];stepIndex=0;setDatasetMessage(result.message);renderSimulation({animate:false});$('.data-editor').open=false;

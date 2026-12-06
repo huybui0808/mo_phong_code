@@ -27,10 +27,38 @@ function pythonOverride(lines, cppProgram, anchors) {
 }
 
 function pythonSpecialProgram(id, values, cppProgram) {
+  if(typeof pythonAddedLessonProgram==='function'){
+    const added=pythonAddedLessonProgram(id,values,cppProgram);
+    if(added)return added;
+  }
   const list = values || [];
   const value = (index, fallback) => Number.isFinite(Number(list[index])) ? Number(list[index]) : fallback;
   const sourceArray = list.length ? `[${list.join(', ')}]` : '[]';
   const cases = {
+    variables: () => pythonOverride([
+      'if __name__ == "__main__":',
+      '    age = 16',
+      '    height = 1.62',
+      '    grade = "A"',
+      '    passed = True',
+      '    print(age, height, grade, str(passed).lower(), sep=" ")',
+      '    # Python returns normally after printing.'
+    ], cppProgram, [['int main()', 'if __name__'], ['int age =', 'age ='], ['double height =', 'height ='], ["char grade =", 'grade ='], ['bool passed =', 'passed ='], ['cout << age', 'print(age'], ['return 0;', '# Python returns']]),
+    io: () => pythonOverride([
+      'if __name__ == "__main__":',
+      '    age = None  # Khai báo biến trước khi đọc dữ liệu.',
+      '    age = int(input())',
+      '    print("Tuổi: ", age, sep="", end="")',
+      '    # Chương trình kết thúc tự nhiên sau khi in.'
+    ], cppProgram, [['int age;', 'age = None'], ['cin >> age;', 'age = int(input())'], ['cout << "Tuổi: " << age;', 'print("Tuổi: "'], ['return 0;', '# Chương trình kết thúc']]),
+    'base-summary': () => pythonOverride([
+      'if __name__ == "__main__":',
+      '    price = 12',
+      '    count = 3',
+      '    total = price * count',
+      '    print(total, sep="", end="")',
+      '    # Python returns normally after printing.'
+    ], cppProgram, [['int main()', 'if __name__'], ['int price =', 'price = 12'], ['int count =', 'count = 3'], ['int total =', 'total = price * count'], ['cout << total;', 'print(total'], ['return 0;', '# Python returns normally']]),
     pointer: () => pythonOverride([
       '# Python không có con trỏ thô; p giữ tên ô nhớ đang được tham chiếu.',
       `memory = {"x": ${value(0, 5)}, "y": ${value(1, 9)}}`,
@@ -42,17 +70,30 @@ function pythonSpecialProgram(id, values, cppProgram) {
     ], cppProgram, [['int x =', 'memory ='], ['int* p', 'p = None'], ['p = &x', 'p = "x"'], ['*p =', 'memory[p] ='], ['p = &y', 'p = "y"'], ['cout << *p', 'print(memory[p])']]),
     operators: () => {
       const a = value(0, 17), b = value(1, 5), quotient = Math.trunc(a / b), remainder = a - quotient * b;
-      const lines = [`a, b = ${a}, ${b}`, 'sum = a + b', 'quotient = int(a / b)  # C++ chia số nguyên: bỏ phần lẻ về 0', 'remainder = a - quotient * b  # giữ dấu phần dư như C++', 'ratio = a / b', 'print(f"{sum}, {quotient}, {remainder}, {ratio:.2f}")'];
-      return pythonOverride(lines, cppProgram, [['int a =', 'a, b ='], ['int sum', 'sum ='], ['int quotient', 'quotient ='], ['int remainder', 'remainder ='], ['double ratio', 'ratio ='], ['cout << sum', 'print(f"']]);
+      const lines = [`a, b = ${a}, ${b}`, 'sum = a + b', 'quotient = int(a / b)  # C++ chia số nguyên: bỏ phần lẻ về 0', 'remainder = a - quotient * b  # giữ dấu phần dư như C++', 'ratio = a / b', 'print(f"{sum}, {quotient}, {remainder}, {ratio:.2f}")', '# Python returns normally after printing.'];
+      return pythonOverride(lines, cppProgram, [['int a =', 'a, b ='], ['int sum', 'sum ='], ['int quotient', 'quotient ='], ['int remainder', 'remainder ='], ['double ratio', 'ratio ='], ['cout << sum', 'print(f"'], ['<< fixed << setprecision(2)', 'print(f"'], ['return 0;', '# Python returns normally']]);
     },
+    precedence: () => pythonOverride([
+      'if __name__ == "__main__":',
+      '    a, b, c = 2, 3, 4',
+      '    x = a + b * c',
+      '    y = (a + b) * c',
+      '    print(x, y)',
+      '    # Python returns normally after printing.'
+    ], cppProgram, [['int a = 2, b = 3, c = 4;', 'a, b, c ='], ['int x = a + b * c;', 'x ='], ['int y = (a + b) * c;', 'y ='], ['cout << x', 'print(x'], ['return 0;', '# Python returns']]),
     casts: () => pythonOverride([
-      'whole = 7 // 2', 'exact = 7.0 / 2', 'pi = 3.14159', 'print(whole, exact, pi)'
-    ], cppProgram, [['int whole', 'whole ='], ['double exact', 'exact ='], ['const double pi', 'pi ='], ['cout << whole', 'print(whole']]),
+      'whole = 7 // 2', 'exact = 7.0 / 2', 'pi = 3.14159', 'print(whole, exact, pi)',
+      '# Python returns normally after printing.'
+    ], cppProgram, [['int whole', 'whole ='], ['double exact', 'exact ='], ['const double pi', 'pi ='], ['cout << whole', 'print(whole'], ['return 0;', '# Python returns']]),
     scope: () => pythonOverride([
       'score = 60',
-      '# Python if không tạo phạm vi khối như C++; dùng tên riêng để minh họa.',
-      'if True:', '    inner_score = 90', '    print(inner_score, end="")', 'print(score, end="")'
-    ], cppProgram, [['int score = 60', 'score = 60'], ['if (true)', 'if True:'], ['int score = 90', 'inner_score ='], ['cout << score', 'print(inner_score)'], ['cout << score', 'print(score)']]),
+      'if True:',
+      '    inner_score = 90',
+      '    print(inner_score, end="")',
+      '# C++ hết vòng đời biến cục bộ khi đóng khối; Python if không tạo scope mới.',
+      'print(score, end="")',
+      '# Python returns normally after printing.'
+    ], cppProgram, [['int score = 60', 'score = 60'], ['if (true)', 'if True:'], ['int score = 90', 'inner_score ='], ['cout << score;', 'print(inner_score'], ['}', '# C++ hết vòng đời'], ['cout << score;', 'print(score'], ['return 0;', '# Python returns']]),
     matrix: () => {
       const rows = Math.max(1, Math.min(5, value(0, 2))), cols = Math.max(1, Math.min(5, value(1, 3)));
       const lines = [
@@ -178,7 +219,8 @@ function pythonSpecialProgram(id, values, cppProgram) {
         'steps = 0', 'width = 1', 'while width < n:', '    steps += 1', '    width *= 2', 'print("O(log n):", steps)',
         'steps = 0', 'for i in range(n):', '    width = 1', '    while width < n:', '        steps += 1', '        width *= 2', 'print("O(n log n):", steps)'
       ];
-      return pythonOverride(lines, cppProgram, [['const int n', 'n ='], ['++steps', 'steps +='], ['for (int i', 'for i'], ['for (int j', 'for j'], ['for (int width', 'width = 1'], ['width *= 2', 'width *= 2'], ['cout << "O(1)', 'print("O(1):"'], ['cout << "O(n):', 'print("O(n):"'], ['cout << "O(n^2)', 'print("O(n^2):"'], ['cout << "O(log n)', 'print("O(log n):"'], ['cout << "O(n log n)', 'print("O(n log n):"']]);
+      lines.push('# Python returns normally after printing.');
+      return pythonOverride(lines, cppProgram, [['const int n', 'n ='], ['++steps', 'steps +='], ['for (int i', 'for i'], ['for (int j', 'for j'], ['for (int width', 'width = 1'], ['width *= 2', 'width *= 2'], ['cout << "O(1)', 'print("O(1):"'], ['cout << "O(n):', 'print("O(n):"'], ['cout << "O(n^2)', 'print("O(n^2):"'], ['cout << "O(log n)', 'print("O(log n):"'], ['cout << "O(n log n)', 'print("O(n log n):"'], ['return 0;', '# Python returns normally after printing']]);
     },
     tree: () => pythonOverride([
       'class Node:', '    def __init__(self, value):', '        self.value = value', '        self.left = None', '        self.right = None',
@@ -326,7 +368,6 @@ function pythonSpecialProgram(id, values, cppProgram) {
       'print(total_weight)'
     ], cppProgram, [['struct Edge', 'import heapq'], ['int n = 4', 'graph ='], ['auto addEdge', 'def add_edge'], ['graph[u].push_back', 'graph[u].append'], ['addEdge(0, 1', 'add_edge(0, 1'], ['vector<bool> visited', 'visited ='], ['priority_queue<Edge', 'pq ='], ['while (!pq.empty()', 'while pq'], ['Edge edge = pq.top()', 'weight, to ='], ['visited[edge.to]', 'if visited[to]'], ['cout << totalWeight', 'print(total_weight)']]),
     'knapsack': () => pythonKnapsackProgram(list, cppProgram),
-    'knapsack-classic': () => pythonKnapsackProgram(list, cppProgram),
     'encapsulation-inheritance': () => pythonOverride([
       'class Animal:', '    def __init__(self, name):', '        self.__name = name',
       '    def name_label(self):', '        return self.__name',

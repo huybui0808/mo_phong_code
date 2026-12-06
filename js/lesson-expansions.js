@@ -9,20 +9,56 @@ function flowFrame(label,detail,summary,line,slots,expression,result,focus){
   return [label,detail,summary,line,[['bước',label,'Thao tác hiện tại',true],['biểu thức',expression||'—','Lệnh đang chạy',!!expression],['kết quả',result??'đang xử lý','Giá trị sau thao tác',result!==undefined&&result!==null]],{slots,expression,result,focus}];
 }
 
-registerFlow('variables','Biến và kiểu dữ liệu','base','Tạo biến có kiểu rõ ràng, lưu giá trị vào ô nhớ và cập nhật đúng biến.',
-  ['int age = 16;','double height = 1.62;','char grade = \'A\';','bool passed = true;'],[
-    flowFrame('Khai báo age','int dành một ô nhớ số nguyên và gán giá trị 16.','age = 16',0,[['age','16','int · số nguyên','active'],['height','—','double · số thực'],['grade','—','char · ký tự'],['passed','—','bool · đúng/sai']],'int age = 16',null,'age'),
-    flowFrame('Lưu height','double giữ được phần thập phân 1.62 trong ô nhớ height.','height = 1.62',1,[['age','16','int · số nguyên','done'],['height','1.62','double · số thực','active'],['grade','—','char · ký tự'],['passed','—','bool · đúng/sai']],'height = 1.62',null,'height'),
-    flowFrame('Lưu grade','char lưu một ký tự duy nhất, ở đây là chữ A.','grade = A',2,[['age','16','int · số nguyên','done'],['height','1.62','double · số thực','done'],['grade','A','char · ký tự','active'],['passed','—','bool · đúng/sai']],'grade = \'A\'',null,'grade'),
-    flowFrame('Lưu trạng thái passed','bool chỉ nhận true hoặc false. Giá trị hiện tại là true.','passed = true',3,[['age','16','int · số nguyên','done'],['height','1.62','double · số thực','done'],['grade','A','char · ký tự','done'],['passed','true','bool · đúng/sai','active']],'passed = true','4 biến đã có giá trị','passed')
-  ]);
+const typedMemorySlots=[
+  {id:'age',name:'age',type:'int',typeLabel:'SỐ NGUYÊN',value:'16'},
+  {id:'height',name:'height',type:'double',typeLabel:'SỐ THỰC',value:'1.62'},
+  {id:'grade',name:'grade',type:'char',typeLabel:'KÝ TỰ',value:"'A'"},
+  {id:'passed',name:'passed',type:'bool',typeLabel:'ĐÚNG / SAI',value:'true'}
+];
+function typedMemoryFrame(label,detail,summary,line,stored=[],focus=null,output=null,done=false){
+  const count=stored.length,expression=focus&&focus!=='stdout'?`${focus} = ${typedMemorySlots.find(slot=>slot.id===focus)?.value||''}`:focus==='stdout'?'cout → stdout':done?'return 0':'main()';
+  const vars=[['ô nhớ',`${count}/4`,'Biến có giá trị',true],['đang xét',focus||'—','Dòng đang thực hiện',!!focus],['stdout',output?'4 giá trị':'chưa in','Dữ liệu được in',!!output]];
+  return [label,detail,summary,line,vars,{slots:typedMemorySlots,stored,focus,expression,output,done}];
+}
+const typedMemoryLesson={
+  title:'Biến và kiểu dữ liệu',category:'CODE NỀN TẢNG',summary:'Tạo biến có kiểu rõ ràng, lưu giá trị vào ô nhớ và cập nhật đúng biến.',
+  caption:'Mã khởi tạo → ô nhớ có kiểu',kind:'typedMemory',level:'CƠ BẢN',chapter:'base',
+  code:['int age = 16;','double height = 1.62;','char grade = \'A\';','bool passed = true;',"cout << age << ' ' << height << ' ' << grade << ' ' << boolalpha << passed << '\\n';",'return 0;'],
+  steps:[
+    typedMemoryFrame('Chuẩn bị khai báo age','Dòng khai báo đang được xét. Literal 16 còn ở mã nguồn và age chưa được khởi tạo; bước kế tiếp ghi giá trị vào ô nhớ.', 'chuẩn bị age = 16',0,[],'age'),
+    typedMemoryFrame('Khởi tạo age','int age = 16 tạo biến age kiểu int; literal 16 được ghi vào ô nhớ age.','age = 16',0,['age'],'age'),
+    typedMemoryFrame('Khởi tạo height','double height = 1.62 tạo biến height; giá trị thập phân được ghi vào đúng ô nhớ.','height = 1.62',1,['age','height'],'height'),
+    typedMemoryFrame('Khởi tạo grade',"char grade = 'A' tạo biến ký tự; giá trị A được ghi vào grade.",'grade = A',2,['age','height','grade'],'grade'),
+    typedMemoryFrame('Khởi tạo passed','bool passed = true tạo biến bool và lưu trạng thái true.','passed = true',3,['age','height','grade','passed'],'passed'),
+    typedMemoryFrame('In các biến','cout đọc bốn biến theo thứ tự; dấu cách phân tách giá trị và boolalpha in true bằng chữ.','stdout = 16 1.62 A true',4,['age','height','grade','passed'],'stdout','16 1.62 A true'),
+    typedMemoryFrame('Kết thúc chương trình','return 0 kết thúc main. Các ô nhớ vẫn giữ giá trị và stdout đã có một dòng kết quả.','return 0',5,['age','height','grade','passed'],null,'16 1.62 A true',true)
+  ]
+};
+extraLessonDetails.variables=typedMemoryLesson;lessonDetails.variables=typedMemoryLesson;
 
-registerFlow('io','Nhập xuất với cin / cout','base','cin đưa dữ liệu vào biến; cout đọc biến và in kết quả ra màn hình.',
-  ['int age;','cin >> age;','cout << "Tuổi: " << age;'],[
-    flowFrame('Chờ dữ liệu','Biến age đã được khai báo nhưng chưa nhận dữ liệu.','age chưa có giá trị',0,[['stdin','16','Người dùng nhập'],['age','chưa gán','Ô nhớ int','active'],['stdout','trống','Màn hình kết quả']],'int age;',null,'age'),
-    flowFrame('Đọc bằng cin','Toán tử >> lấy số 16 từ stdin và ghi vào biến age.','cin >> age',1,[['stdin','đã đọc 16','Dữ liệu đầu vào','done'],['age','16','Ô nhớ int','active'],['stdout','trống','Chưa in']],'cin >> age',null,'age'),
-    flowFrame('In bằng cout','cout đọc age rồi gửi chuỗi “Tuổi: 16” ra stdout.','Tuổi: 16',2,[['stdin','16','Đã đọc','done'],['age','16','Giữ nguyên','done'],['stdout','Tuổi: 16','Kết quả được in','active']],'cout << age','Tuổi: 16','stdout')
-  ]);
+function ioPipelineFrame(label,detail,summary,line,phase){
+  const inputConsumed=phase!=='declaring',hasOutput=phase==='printing'||phase==='done',done=phase==='done';
+  const expression=['int age;','cin >> age;','cout << "Tuổi: " << age;','return 0;'][line];
+  const vars=[
+    ['stdin',inputConsumed?'đã đọc':'16','Dữ liệu đầu vào',phase==='declaring'||phase==='reading'],
+    ['age',inputConsumed?'16':'chưa gán','Ô nhớ int',phase==='reading'],
+    ['stdout',hasOutput?'Tuổi: 16':'trống','Màn hình kết quả',phase==='printing']
+  ];
+  return [label,detail,summary,line,vars,{phase,inputValue:'16',inputConsumed,ageValue:inputConsumed?'16':null,outputPrefix:hasOutput?'Tuổi: ':'',outputValue:hasOutput?'16':null,done,expression}];
+}
+const ioPipelineLesson={
+  title:'Nhập xuất với cin / cout',category:'CODE NỀN TẢNG',
+  summary:'cin chuyển dữ liệu từ stdin vào biến; cout đưa văn bản và giá trị biến tới stdout.',
+  caption:'stdin → age → stdout',kind:'ioPipeline',level:'CƠ BẢN',chapter:'base',
+  code:['int age;','cin >> age;','cout << "Tuổi: " << age;','return 0;'],
+  steps:[
+    ioPipelineFrame('Khai báo age','int age; tạo ô nhớ chưa khởi tạo. Số 16 đang chờ ở stdin.','age chưa gán',0,'declaring'),
+    ioPipelineFrame('Đọc bằng cin','cin >> age lấy 16 từ stdin và ghi vào đúng biến age.','age = 16',1,'reading'),
+    ioPipelineFrame('In bằng cout','cout ghi chuỗi “Tuổi: ” rồi đưa một bản giá trị age vào stdout; age vẫn giữ 16.','Tuổi: 16',2,'printing'),
+    ioPipelineFrame('Kết thúc chương trình','return 0 kết thúc main sau khi stdout đã nhận “Tuổi: 16”.','return 0',3,'done')
+  ]
+};
+extraLessonDetails.io=ioPipelineLesson;lessonDetails.io=ioPipelineLesson;
 
 registerFlow('operators','Toán tử số học','base','Toán tử nhận hai giá trị, tính kết quả rồi lưu vào biến mới.',
   ['int a = 17, b = 5;','int sum = a + b;','int rem = a % b;','double ratio = 17.0 / 5;'],[
@@ -31,34 +67,98 @@ registerFlow('operators','Toán tử số học','base','Toán tử nhận hai g
     flowFrame('Lấy phần dư','17 chia 5 được 3 dư 2; toán tử % lấy phần dư 2.','rem = 2',2,[['17','17','Số bị chia'],['5','5','Số chia'],['17 % 5','2','Phần dư','active'],['rem','2','Giá trị mới','done']],'a % b','2','rem'),
     flowFrame('Chia số thực','17.0 khiến phép chia giữ phần thập phân, kết quả là 3.4.','ratio = 3.4',3,[['17.0','17.0','double'],['5','5','int được đổi kiểu'],['17.0 / 5','3.4','Phép chia','active'],['ratio','3.4','Giá trị mới','done']],'17.0 / 5','3.4','ratio')
   ]);
+extraLessonDetails.operators.kind='operatorBench';
 
 expandedTraceFactories.operators=values=>{
-  const [a=17,b=5]=values,sum=a+b,quotient=Math.trunc(a/b),remainder=a%b,ratio=(a/b).toFixed(2);
-  const frames=[
-    flowFrame('Đọc hai số',`Hai ô đầu vào giữ a = ${a} và b = ${b}. Chưa có kết quả phép tính nào được ghi.`,`a = ${a}, b = ${b}`,4,[['a',a,'Số thứ nhất','active'],['b',b,'Số thứ hai','active'],['sum','—','Chưa tính'],['quotient','—','Chưa chia nguyên'],['remainder','—','Chưa lấy phần dư'],['ratio','—','Chưa chia thực']],`a = ${a}, b = ${b}`,null,'a'),
-    flowFrame('Cộng hai số',`${a} + ${b} = ${sum}; phép cộng tạo một giá trị mới trong biến sum.`,`sum = ${sum}`,5,[['a',a,'Giữ nguyên','done'],['b',b,'Giữ nguyên','done'],[`${a} + ${b}`,sum,'Phép cộng','active'],['sum',sum,'Kết quả đã lưu','done']],'a + b',String(sum),'sum'),
-    flowFrame('Chia nguyên',`Với hai số nguyên, C++ bỏ phần thập phân bằng cách tiến về 0: ${a} / ${b} = ${quotient}.`,`quotient = ${quotient}`,6,[['a',a,'Số bị chia','done'],['b',b,'Số chia','done'],[`${a} / ${b}`,quotient,'Chia nguyên · bỏ phần lẻ','active'],['quotient',quotient,'Kết quả int','done']],'a / b',String(quotient),'quotient'),
-    flowFrame('Lấy phần dư',`${a} = ${quotient} × ${b} + ${remainder}; vì vậy a % b = ${remainder}. Trong C++, phần dư mang dấu của số bị chia a.`,`remainder = ${remainder}`,7,[['a',a,'Số bị chia','done'],['b',b,'Số chia','done'],[`${a} % ${b}`,remainder,'Phần dư','active'],['remainder',remainder,'Kết quả int','done']],'a % b',String(remainder),'remainder'),
-    flowFrame('Chia thực',`Đổi a sang double trước khi chia để giữ phần lẻ: ${a} / ${b} ≈ ${ratio}.`,`ratio = ${ratio}`,8,[['a',a,'Đổi sang double','done'],['b',b,'Mẫu số · khác 0','done'],[`double(${a}) / ${b}`,ratio,'Chia thực','active'],['ratio',ratio,'Kết quả double','done']],'static_cast<double>(a) / b',ratio,'ratio'),
-    flowFrame('In các kết quả',`Chương trình in lần lượt tổng, thương nguyên, phần dư và thương thực: ${sum}, ${quotient}, ${remainder}, ${ratio}.`,`stdout = ${sum}, ${quotient}, ${remainder}, ${ratio}`,9,[['sum',sum,'Tổng','done'],['quotient',quotient,'Thương nguyên','done'],['remainder',remainder,'Phần dư','done'],['ratio',ratio,'Thương thực','done'],['stdout',`${sum}, ${quotient}, ${remainder}, ${ratio}`,'Dòng kết quả','active']],'cout << sum << quotient << remainder << ratio',`${sum}, ${quotient}, ${remainder}, ${ratio}`,'stdout')
+  const [a=17,b=5]=values,sum=a+b,quotient=Math.trunc(a/b),remainder=a% b,ratioValue=a/b;
+  const ratio=Object.is(ratioValue,-0)?'-0.00':ratioValue.toFixed(2),output=[String(sum),String(quotient),String(remainder),ratio];
+  const registerValues={sum,quotient,remainder,ratio};
+  const frame=(label,detail,summary,line,phase,expression,helper,activeRegister=null,stored=[],printed=false,done=false)=>{
+    const currentResult=activeRegister?registerValues[activeRegister]:null;
+    const statusExpression=phase==='input'?'a, b':phase==='output'?'cout':phase==='done'?'return 0':activeRegister==='ratio'?`${a} / ${b} (double)`:expression;
+    const statusResult=printed?output.join(','):currentResult??(done?'đã xong':'—');
+    const vars=[
+      ['a',String(a),'Số nguyên đầu vào',true],
+      ['b',String(b),'Số nguyên đầu vào',true],
+      ['biểu thức',statusExpression,'Lệnh đang chạy',Boolean(statusExpression)],
+      ['kết quả',statusResult,printed?'Dòng stdout':'Giá trị phép tính',printed||currentResult!==null||done]
+    ];
+    return {label,detail,summary,line,vars,scene:{phase,operands:{a,b},expression,helper,activeRegister,transferKey:activeRegister,registers:Object.entries(registerValues).map(([id,value])=>({id,value:stored.includes(id)?String(value):null,stored:stored.includes(id)})),output:printed?output:null,outputText:printed?output.join(', '):null,done}};
+  };
+  return [
+    frame('Đọc hai số',`a = ${a} và b = ${b} được giữ ở hai cổng đầu vào. Chưa phép toán nào chạy.`,`a = ${a}, b = ${b}`,4,'input',`a = ${a} · b = ${b}`,'Hai toán hạng đã sẵn sàng'),
+    frame('Cộng hai số',`${a} + ${b} = ${sum}; C++ ghi kết quả vào sum trên cùng câu lệnh.`,`sum = ${sum}`,5,'compute',`${a} + ${b}`,'CỘNG · GHI VÀO sum','sum',['sum']),
+    frame('Chia nguyên',`Chia hai số nguyên cắt phần lẻ về 0: ${a} / ${b} = ${quotient}; kết quả được lưu ở quotient.`,`quotient = ${quotient}`,6,'compute',`${a} / ${b}`,'CHIA NGUYÊN · CẮT VỀ 0','quotient',['sum','quotient']),
+    frame('Lấy phần dư',`${a} = ${quotient} × ${b} + ${remainder}; toán tử % trả phần dư ${remainder}, mang dấu của a.`,`remainder = ${remainder}`,7,'compute',`${a} % ${b}`,'PHẦN DƯ · DẤU THEO a','remainder',['sum','quotient','remainder']),
+    frame('Chia thực',`Ép a sang double trước khi chia giữ phần thập phân: ${a} / ${b} = ${ratio}.`,`ratio = ${ratio}`,8,'compute',`static_cast<double>(${a}) / ${b}`,'CHIA double · GIỮ PHẦN LẺ','ratio',['sum','quotient','remainder','ratio']),
+    frame('In các kết quả',`cout gửi sum, quotient, remainder và ratio ra stdout theo đúng thứ tự: ${output.join(', ')}.`,`stdout = ${output.join(', ')}`,9,'output','cout << sum, quotient, remainder, ratio','STDOUT · 4 GIÁ TRỊ',null,['sum','quotient','remainder','ratio'],true),
+    frame('Kết thúc chương trình','return 0 kết thúc main sau khi đã in đủ bốn kết quả.','return 0',11,'done','return 0;','CHƯƠNG TRÌNH ĐÃ KẾT THÚC',null,['sum','quotient','remainder','ratio'],true,true)
   ];
-  return frames.map(([label,detail,summary,line,vars,scene])=>({label,detail,summary,line,vars,scene}));
 };
 
 registerFlow('casts','Ép kiểu và hằng số','base','Phép ép kiểu đổi cách biểu diễn giá trị; const khóa biến sau khi khởi tạo.',
-  ['int whole = 7 / 2;','double exact = 7.0 / 2;','const double pi = 3.14159;'],[
+  ['int whole = 7 / 2;','double exact = 7.0 / 2;','const double pi = 3.14159;','cout << whole << \' \' << exact << \' \' << pi << \'\\n\';','return 0;'],[
     flowFrame('Chia số nguyên','Cả hai toán hạng là int nên phần thập phân bị bỏ: 7 / 2 bằng 3.','whole = 3',0,[['7','7','int'],['2','2','int'],['7 / 2','3','Chia nguyên','active'],['whole','3','int']],'7 / 2','3','whole'),
     flowFrame('Giữ phần thập phân','7.0 là double; phép chia cho kết quả 3.5.','exact = 3.5',1,[['7.0','7.0','double'],['2','2.0','được nâng kiểu'],['7.0 / 2','3.5','Chia thực','active'],['exact','3.5','double']],'7.0 / 2','3.5','exact'),
     flowFrame('Tạo hằng số pi','const cho phép đọc pi nhưng không cho gán giá trị mới sau đó.','pi = 3.14159',2,[['whole','3','int'],['exact','3.5','double'],['pi','3.14159','const double','active']],'const double pi','3.14159','pi')
   ]);
 
+const castWorkbenchLesson={...lessonDetails.casts,caption:'Chia nguyên → nâng kiểu → ô nhớ const',kind:'castWorkbench',summary:'Theo dõi phép chia int, phép nâng toán hạng sang double, rồi giữ hằng pi trong ô nhớ chỉ đọc.'};
+extraLessonDetails.casts=castWorkbenchLesson;lessonDetails.casts=castWorkbenchLesson;
+expandedTraceFactories.casts=()=>{
+  const phases=[
+    ['Xét phép chia nguyên','Hai toán hạng 7 và 2 đều là int. Câu lệnh int whole = 7 / 2 chuẩn bị tính phép chia nguyên.','7 int · 2 int',0,'integer-ready'],
+    ['Tạo kết quả nguyên','Phép chia int bỏ phần lẻ: 7 / 2 cho giá trị tạm 3 trước khi gán.','7 / 2 = 3',0,'integer-result'],
+    ['Lưu vào whole','Giá trị tạm 3 được ghi vào whole. Các toán hạng trong biểu thức vẫn giữ nguyên.','whole = 3',0,'whole-stored'],
+    ['Nâng 2 từ int sang double','Ở 7.0 / 2, 7.0 là double nên C++ đổi toán hạng int 2 thành double 2.0 trước phép chia.','2 int → 2.0 double',1,'promote-two'],
+    ['Tạo kết quả double','Hai toán hạng double 7.0 và 2.0 cho kết quả tạm 3.5.','7.0 / 2.0 = 3.5',1,'exact-result'],
+    ['Lưu vào exact','Giá trị double 3.5 được ghi vào exact; whole vẫn giữ 3.','exact = 3.5',1,'exact-stored'],
+    ['Đọc literal của pi','Literal 3.14159 khởi tạo biến const double pi. Sau lệnh này, pi được dùng để đọc nhưng không thể gán lại.','const double pi = 3.14159',2,'pi-source'],
+    ['Khóa ô nhớ pi','Giá trị 3.14159 được ghi vào pi và ô nhớ chuyển sang trạng thái chỉ đọc.','pi = 3.14159 · chỉ đọc',2,'pi-stored'],
+    ['In whole','cout sao chép whole ra ô stdout đầu tiên; whole vẫn giữ giá trị 3.','stdout: 3',3,'print-whole'],
+    ['In exact','cout tiếp tục sao chép exact ra stdout sau một dấu cách.','stdout: 3 3.5',3,'print-exact'],
+    ['In pi và xuống dòng','cout sao chép pi, thêm ký tự xuống dòng; kết quả là 3 3.5 3.14159.','stdout: 3 3.5 3.14159',3,'print-pi'],
+    ['Kết thúc chương trình','return 0 kết thúc main. Ba ô nhớ và dòng stdout vẫn giữ nguyên.','return 0',4,'done']
+  ];
+  return phases.map(([label,detail,summary,line,phase],index)=>{
+    const wholeStored=index>=2,exactStored=index>=5,piStored=index>=7;
+    const outputCount=Math.max(0,Math.min(3,index-7));
+    const outputText=['3','3.5','3.14159'].slice(0,outputCount).join(' ');
+    const vars=[
+      ['whole',wholeStored?'3':'chưa lưu','int · chia nguyên',wholeStored],
+      ['exact',exactStored?'3.5':'chưa lưu','double · chia thực',exactStored],
+      ['pi',piStored?'3.14159 · const':'chưa khởi tạo','double · chỉ đọc',piStored],
+      ['stdout',outputCount?outputText:'trống','các giá trị đã in',outputCount>0]
+    ];
+    return {label,detail,summary,line,vars,scene:{phase,wholeStored,exactStored,piStored,outputCount,outputText,done:phase==='done'}};
+  });
+};
+
 registerFlow('precedence','Biểu thức và thứ tự ưu tiên','base','Dấu ngoặc và thứ tự ưu tiên quyết định biểu thức được tính theo từng cụm nào.',
-  ['int a = 2, b = 3, c = 4;','int x = a + b * c;','int y = (a + b) * c;'],[
-    flowFrame('Đọc biểu thức','Phép nhân có ưu tiên cao hơn phép cộng.','2 + 3 × 4',0,[['a','2','Toán hạng'],['b','3','Toán hạng'],['c','4','Toán hạng'],['x','—','Chưa tính']],'a + b * c',null,'b'),
-    flowFrame('Tính phép nhân trước','3 × 4 được tính trước và tạo giá trị trung gian 12.','3 × 4 = 12',1,[['3 × 4','12','Cụm được tính trước','active'],['2 + 12','chờ','Phép cộng chờ'],['x','—','Chưa gán']],'b * c','12','b'),
-    flowFrame('Cộng phần còn lại','Cộng 2 + 12 và lưu x = 14.','x = 14',1,[['2 + 12','14','Phép cộng cuối','active'],['x','14','Kết quả','done']],'a + (b * c)','14','x'),
-    flowFrame('Dấu ngoặc đổi thứ tự','Trong y, ngoặc buộc tính 2 + 3 trước; sau đó nhân 5 × 4.','y = 20',2,[['2 + 3','5','Trong ngoặc','done'],['5 × 4','20','Phép nhân sau','active'],['y','20','Kết quả','done']],'(a + b) * c','20','y')
-  ]);
+  ['int a = 2, b = 3, c = 4;','int x = a + b * c;','int y = (a + b) * c;','cout << x << \' \' << y << \'\\n\';','return 0;'],[]);
+extraLessonDetails.precedence.kind='precedenceTree';
+extraLessonDetails.precedence.caption='Cây cú pháp → thanh ghi x/y';
+expandedTraceFactories.precedence=()=>{
+  const a=2,b=3,c=4,x=a+b*c,y=(a+b)*c,frames=[];
+  const make=(label,detail,summary,line,phase,focus=null,stdout=false,done=false)=>({
+    label,detail,summary,line,
+    vars:[
+      ['a',String(a),'Toán hạng trái',true],
+      ['b',String(b),'Toán hạng giữa',true],
+      ['c',String(c),'Toán hạng phải',true],
+      ['x/y',`${['store-x','add-y','store-y','output','done'].includes(phase)?x:'—'}/${['store-y','output','done'].includes(phase)?y:phase==='add-y'?'5*':'—'}`,'* y là giá trị tạm',['store-x','add-y','store-y','output','done'].includes(phase)]
+    ],
+    scene:{phase,focus,product:b*c,insideSum:a+b,x,y,xStored:['store-x','add-y','store-y','output','done'].includes(phase),yStored:['store-y','output','done'].includes(phase),stdout:stdout?`${x} ${y}`:null,done}
+  });
+  frames.push(make('Đọc hai biểu thức','Cả hai cây giữ nguyên toán hạng a=2, b=3 và c=4. Ở x, phép nhân là nhánh sâu hơn; ở y, dấu ngoặc gom phép cộng trước.','a = 2 · b = 3 · c = 4',0,'read'));
+  frames.push(make('Tính nhánh nhân của x','Trong a + b * c, b * c được tính trước: 3 * 4 = 12. Nút cộng phía trên còn chờ nhánh này.','b * c = 12',1,'product-x','x-product'));
+  frames.push(make('Cộng và lưu x','Nút cộng nhận a=2 và kết quả 12, tạo x = 14. Giá trị x được chuyển vào thanh ghi x.','2 + 12 = 14 · lưu x = 14',1,'store-x','x-root'));
+  frames.push(make('Tính nhóm trong ngoặc','Ở biểu thức thứ hai, ngoặc gom a + b trước: 2 + 3 = 5. Thanh ghi x vẫn giữ 14.','a + b = 5 · x vẫn bằng 14',2,'add-y','y-add'));
+  frames.push(make('Nhân sau ngoặc và lưu y','Giá trị 5 từ nhóm trong ngoặc được nhân với c=4; y = 20 được chuyển vào thanh ghi y.','5 * 4 = 20 · lưu y = 20',2,'store-y','y-root'));
+  frames.push(make('In x rồi y','Câu lệnh cout in hai giá trị theo thứ tự: 14 20, sau đó xuống dòng. Hai token stdout đi từ thanh ghi tương ứng.','stdout = 14 20',3,'output',null,true));
+  frames.push(make('Kết thúc chương trình','return 0 kết thúc main. Hai cây, thanh ghi x=14, y=20 và stdout vẫn giữ trạng thái cuối.','return 0',4,'done',null,true,true));
+  return frames;
+};
 
 registerFlow('scope','Phạm vi biến','base','Biến cục bộ chỉ sống trong khối khai báo; biến ngoài khối giữ giá trị riêng.',
   ['int score = 60;','if (true) {','    int score = 90;','    cout << score;','}','cout << score;'],[
@@ -75,6 +175,34 @@ registerFlow('base-summary','Bài tập tổng hợp nền tảng','base','Theo 
     flowFrame('Nhân để tính tổng','12 × 3 bằng 36; gán vào total.','total = 36',2,[['12 × 3','36','phép tính','active'],['total','36','đã gán','done']],'price * count','36','total'),
     flowFrame('In thành tiền','cout đọc total và gửi 36 ra màn hình.','stdout = 36',3,[['total','36','giữ nguyên','done'],['stdout','36','đã in','active']],'cout << total','36','stdout')
   ]);
+
+const baseSummaryReceiptLesson={...lessonDetails['base-summary'],code:[...lessonDetails['base-summary'].code,'return 0;'],kind:'summaryReceipt',caption:'ĐƠN GIÁ × SỐ LƯỢNG → PHIẾU IN',steps:[]};
+extraLessonDetails['base-summary']=baseSummaryReceiptLesson;
+lessonDetails['base-summary']=baseSummaryReceiptLesson;
+expandedTraceFactories['base-summary']=()=>{
+  const phases=[
+    ['Gán đơn giá','price được khởi tạo bằng 12; số tiền đơn vị nằm trên thẻ giá.','price = 12',0,'price'],
+    ['Gán số lượng','count nhận giá trị 3. Hai giá trị nguồn vẫn được giữ riêng trước khi tính.','count = 3',1,'count'],
+    ['Tính tích','Đọc price và count từ hai ô, rồi tính 12 × 3 = 36. Đây là giá trị tạm trước khi ghi vào total.','12 × 3 = 36',2,'evaluate'],
+    ['Ghi thành tiền','Ghi kết quả 36 của phép nhân vào total; price và count vẫn giữ nguyên.','total = 36',2,'store'],
+    ['In phiếu','cout sao chép total sang stdout. total vẫn là 36; lệnh không thêm ký tự xuống dòng.','stdout = 36',3,'print'],
+    ['Kết thúc main','return 0 kết thúc chương trình. Thẻ giá, số lượng, total và phiếu in giữ nguyên.','return 0',4,'done']
+  ];
+  return phases.map(([label,detail,summary,line,phase])=>{
+    const countStored=phase!=='price';
+    const calculated=['evaluate','store','print','done'].includes(phase);
+    const totalStored=['store','print','done'].includes(phase);
+    const outputPrinted=['print','done'].includes(phase);
+    const operandsAt=phase==='count'?'source':calculated?'calculator':null;
+    const resultAt=outputPrinted?'receipt':totalStored?'total':phase==='evaluate'?'calculator':null;
+    const vars=[
+      ['price / count',countStored?'12 / 3':'12 / —','Hai ô nguồn · int',true],
+      ['total',totalStored?'36':calculated?'chưa lưu':'chưa tính','Giá × số lượng',totalStored],
+      ['stdout',outputPrinted?'36':'chưa in','Phiếu đầu ra',outputPrinted]
+    ];
+    return {label,detail,summary,line,vars,scene:{phase,price:12,count:3,countStored,calculated,totalStored,outputPrinted,operandsAt,resultAt,done:phase==='done'}};
+  });
+};
 
 function registerArray(id,title,chapter,summary,code,mode,defaultValues=[4,1,7,3,9],level='CƠ BẢN'){
   const lesson={title,category:chapterData.find(x=>x.id===chapter)?.title.toLocaleUpperCase('vi')||'MẢNG · DUYỆT',summary,caption:'Mảng → con trỏ → kết quả',kind:'arrayLab',level,chapter,code,dataInput:true,mode};extraLessonDetails[id]=lesson;lessonDetails[id]=lesson;savedNumberData[id]=[...defaultValues];
@@ -229,7 +357,7 @@ extraLessonDetails['sum-n'].dataInput=false;
 lessonDetails['sum-n'].caption='Vòng for → biến sum';
 registerArray('break-continue','break và continue','loops','continue bỏ phần còn lại của lượt hiện tại; break kết thúc vòng lặp.',
   ['#include <iostream>','using namespace std;','int main() {','    int a[] = {2, 3, 4, 5, 7, 8};','    int sum = 0;','    for (int x : a) {','        if (x == 7) {','            break;','        }','        if (x % 2 != 0) {','            continue;','        }','        sum += x;','    }','    cout << sum;','    return 0;','}'],'breakContinue',[2,3,4,5,7,8]);
-lessonDetails['break-continue'].caption='Vòng for → kiểm tra → điều khiển luồng';
+lessonDetails['break-continue'].caption='Vòng for → break / continue';
 
 function registerStatic(id,title,chapter,summary,caption,kind,code,steps,level='CƠ BẢN'){
   const lesson={title,category:chapterData.find(x=>x.id===chapter)?.title.toLocaleUpperCase('vi')||chapter.toLocaleUpperCase('vi'),summary,caption,kind,level,chapter,code,steps};extraLessonDetails[id]=lesson;lessonDetails[id]=lesson;

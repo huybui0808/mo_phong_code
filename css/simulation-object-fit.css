@@ -77,20 +77,54 @@
   justify-content: center;
 }
 
-/* Variable-length queues keep each item slim and centered; they only shrink
-   when the real stage width cannot hold their preferred size. */
-#view-simulation #model-stage .queue-track {
+/* Keep dense queues readable by scrolling the labeled track as one unit. */
+#view-simulation #model-stage .queue-scrollport {
   width: min(var(--queue-track-width, 82%), 100%);
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+#view-simulation #model-stage .queue-scroll-content {
+  width: max(100%, var(--queue-content-width, 100%));
+  min-width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+#view-simulation #model-stage .queue-track {
+  width: 100%;
   min-height: var(--queue-track-height, 84px);
   gap: var(--queue-gap, 8px);
+  justify-content: flex-start;
+  overflow: hidden;
+}
+#view-simulation #model-stage .queue-direction {
+  width: 100%;
+}
+#view-simulation #model-stage .queue-cap:last-child {
+  margin-left: auto;
+}
+#view-simulation #model-stage .queue-empty {
+  flex: 1 1 auto;
+  text-align: center;
 }
 #view-simulation #model-stage .queue-item {
   width: var(--queue-item-size, 62px);
-  height: var(--queue-item-size, 58px);
-  min-width: 0;
-  flex: 0 1 var(--queue-item-size, 62px);
+  height: var(--queue-item-height, 58px);
+  min-width: var(--queue-item-size, 62px);
+  flex: 0 0 var(--queue-item-size, 62px);
   font-size: var(--queue-value-size, 17px);
   overflow-wrap: anywhere;
+}
+#view-simulation #model-stage .queue-scroll-hint {
+  display: none;
+  color: #68748a;
+  font-size: 10px;
+  text-align: center;
+}
+#view-simulation #model-stage .queue-scene.queue-overflowing .queue-scroll-hint {
+  display: block;
 }
 
 /* Let variable tracks use the teaching stage instead of stopping at a
@@ -121,7 +155,9 @@
 }
 #view-simulation #model-stage .linked-node b { font-size: var(--linked-value-size, 17px); }
 #view-simulation #model-stage .linked-node small,
-#view-simulation #model-stage .linked-node i { font-size: var(--linked-meta-size, 9px); }
+#view-simulation #model-stage .linked-node i { font-size: var(--linked-meta-size, 10px); }
+#view-simulation #model-stage .linked-scene .scene-label { font-size: 10px; }
+#view-simulation #model-stage .linked-scene .linked-stdout span { font-size: 10px; }
 #view-simulation #model-stage .node-link { font-size: var(--linked-arrow-size, 18px); }
 
 /* Keep every next-pointer connection visible when a long list wraps into rows. */
@@ -212,9 +248,11 @@
 @media (max-width: 560px) {
   #view-simulation #model-stage .linked-scene { gap: 3px; padding: 32px 8px 6px; }
   #view-simulation #model-stage .linked-row { margin-top: 0; }
+  #view-simulation #model-stage .linked-chain > .head-tag,
+  #view-simulation #model-stage .linked-chain > .null-tag { padding: 4px 5px; font-size: 10px; }
   #view-simulation #model-stage .linked-detached { min-height: 58px; margin-top: 4px; padding: 4px 6px; gap: 4px 6px; }
-  #view-simulation #model-stage .linked-detached > small { font-size: 9px; }
-  #view-simulation #model-stage .linked-detached-next { padding: 4px 6px; font-size: 9px; }
+  #view-simulation #model-stage .linked-detached > small { font-size: 10px; }
+  #view-simulation #model-stage .linked-detached-next { padding: 4px 6px; font-size: 10px; }
   #view-simulation #model-stage .link-caption { min-height: 24px; padding: 4px 7px; font-size: 10px; white-space: nowrap; }
   #view-simulation #model-stage .linked-stdout { min-height: 22px; padding: 3px 7px; }
 }
@@ -332,6 +370,35 @@
   justify-content: center;
   gap: 8px;
 }
+#view-simulation #model-stage .multiplication-table-pattern-scene > .scene-label { font-size: 10px; }
+#view-simulation #model-stage .diamond-pattern-scene > .scene-label { font-size: 10.5px; }
+#view-simulation #model-stage .hollow-square-pattern-scene > .scene-label { font-size: 10.5px; }
+#view-simulation #model-stage .x-pattern-scene > .scene-label { font-size: 10.5px; }
+#view-simulation #model-stage .right-triangle-pattern-scene > .scene-label { font-size: 10.5px; }
+#view-simulation #model-stage .inverted-pyramid-pattern-scene > .scene-label { top: 0; font-size: 10.5px; }
+#view-simulation #model-stage .hollow-pyramid-pattern-scene > .scene-label { top: 0; font-size: 10.5px; }
+#view-simulation #model-stage .hollow-diamond-pattern-scene > .scene-label { font-size: 10.5px; }
+#view-simulation #model-stage .butterfly-pattern-scene > .scene-label { font-size: 10.5px; }
+#view-simulation #model-stage .checkerboard-pattern-scene > .scene-label { font-size: 10.5px; }
+#view-simulation #model-stage .floyd-pattern-scene > .scene-label { font-size: 10.5px; }
+#view-simulation #model-stage .number-triangle-pattern-scene > .scene-label { font-size: 10.5px; }
+#view-simulation #model-stage .break-continue-scene > .scene-label { font-size: 10.5px; }
+#view-simulation .model-panel:has(.floyd-pattern-scene) #variable-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#view-simulation .model-panel:has(.break-continue-scene) #variable-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 1100px) {
+  #view-simulation #model-stage .multiplication-table-pattern-scene { padding: 0 8px; gap: 6px; }
+  #view-simulation #model-stage .multiplication-table-pattern-scene > .scene-label {
+    position: static;
+    align-self: stretch;
+    max-width: 100%;
+    margin: 0;
+    text-align: center;
+  }
+}
 #view-simulation #model-stage .pattern-grid {
   --pattern-cell-size: clamp(16px, 5.5cqw, 34px);
   --pattern-cell-gap: clamp(2px, 0.55cqw, 5px);
@@ -395,6 +462,39 @@
   font-size: 9px;
   letter-spacing: .2px;
   white-space: nowrap;
+}
+#view-simulation #model-stage .prime-check-scene > .scene-label,
+#view-simulation #model-stage .prime-check-scene .prime-trial-heading,
+#view-simulation #model-stage .prime-check-scene .prime-equation-label,
+#view-simulation #model-stage .prime-check-scene .prime-condition,
+#view-simulation #model-stage .prime-check-scene .prime-condition small { font-size: 10px; }
+#view-simulation #model-stage .prime-check-scene .number-candidate small {
+  font: 600 10px/1.15 var(--sans);
+  letter-spacing: .1px;
+  white-space: normal;
+}
+#view-simulation #model-stage .prime-check-scene .divisor-card small { font-size: 10px; line-height: 12px; }
+#view-simulation #model-stage .prime-check-scene .divisor-card span { font-size: 10px; line-height: 11px; }
+@media (max-width: 1100px) {
+  #view-simulation #model-stage .prime-check-scene { padding: 0 8px; gap: 5px; }
+  #view-simulation #model-stage .prime-check-scene > .scene-label {
+    position: static;
+    align-self: stretch;
+    max-width: 100%;
+    margin: 0;
+    text-align: center;
+  }
+}
+@media (min-width: 601px) and (max-width: 1100px) {
+  #view-simulation #model-stage .prime-check-scene {
+    justify-content: flex-start;
+    padding: 8px 8px 0;
+  }
+  #view-simulation .model-panel:has(.prime-check-scene) { min-height: 580px; }
+  #view-simulation .model-panel:has(.prime-check-scene) #model-stage { min-height: 404px; }
+  #view-simulation .model-panel:has(.prime-check-scene) #variable-list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 #view-simulation #model-stage .number-candidate b {
   max-width: 100%;
@@ -576,6 +676,8 @@
   font-size: 9px;
   line-height: 1.15;
 }
+#view-simulation .model-panel:has(.prime-check-scene) .variable-item strong,
+#view-simulation .model-panel:has(.prime-check-scene) .variable-item span { font-size: 10px; }
 .number-divisor-ghost {
   min-width: 42px;
   min-height: 34px;
@@ -591,21 +693,110 @@
 }
 @media (max-width: 560px) {
   #view-simulation #model-stage .pattern-scene { padding: 10px 8px 6px; gap: 7px; }
+  #view-simulation #model-stage .multiplication-table-pattern-scene { padding: 0 8px; gap: 4px; }
   #view-simulation #model-stage .pattern-grid {
     --pattern-cell-size: clamp(16px, 5.5cqw, 28px);
     --pattern-cell-gap: clamp(2px, 0.55cqw, 4px);
   }
   #view-simulation #model-stage .number-lab-scene { padding: 8px 4px 6px; gap: 6px; }
+  #view-simulation #model-stage .prime-check-scene { padding: 0 8px; gap: 4px; }
   #view-simulation #model-stage .number-candidate { width: 132px; min-height: 76px; }
   #view-simulation #model-stage .divisor-window { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-  #view-simulation #model-stage .divisor-card { height: 58px; min-height: 58px; grid-template-rows: 9px 19px 11px; padding: 3px 2px; }
-  #view-simulation #model-stage .divisor-card small { font-size: 7px; line-height: 9px; }
-  #view-simulation #model-stage .divisor-card span { font-size: 7px; line-height: 11px; }
+  #view-simulation #model-stage .divisor-card { height: 64px; min-height: 64px; grid-template-rows: 12px 20px 22px; padding: 3px 2px; gap: 1px; }
+  #view-simulation #model-stage .prime-check-scene .divisor-card span { white-space: normal; overflow-wrap: normal; }
   #view-simulation #model-stage .prime-equation-panel { min-height: 62px; padding: 5px; }
   #view-simulation #model-stage :where(.division-value, .division-divisor, .division-remainder) { min-width: 32px; min-height: 30px; padding: 2px 5px; }
   #view-simulation #model-stage .prime-condition { grid-template-columns: 1fr; gap: 2px; }
   #view-simulation #model-stage .prime-condition b { grid-row: 2; }
   #view-simulation #model-stage .prime-condition small { grid-row: 3; }
+}
+
+@media (max-width: 1100px) {
+  #view-simulation #model-stage .nested-loops-pattern-scene,
+  #view-simulation #model-stage .rectangle-pattern-scene,
+  #view-simulation #model-stage .inverted-triangle-pattern-scene,
+  #view-simulation #model-stage .pyramid-pattern-scene,
+  #view-simulation #model-stage .diamond-pattern-scene,
+  #view-simulation #model-stage .hollow-square-pattern-scene,
+  #view-simulation #model-stage .x-pattern-scene,
+  #view-simulation #model-stage .right-triangle-pattern-scene,
+  #view-simulation #model-stage .inverted-pyramid-pattern-scene,
+  #view-simulation #model-stage .hollow-diamond-pattern-scene,
+  #view-simulation #model-stage .butterfly-pattern-scene,
+  #view-simulation #model-stage .checkerboard-pattern-scene,
+  #view-simulation #model-stage .floyd-pattern-scene,
+  #view-simulation #model-stage .number-triangle-pattern-scene {
+    justify-content: flex-start;
+    padding: 10px 8px 6px;
+    gap: 7px;
+  }
+  #view-simulation #model-stage .nested-loops-pattern-scene > .scene-label,
+  #view-simulation #model-stage .rectangle-pattern-scene > .scene-label,
+  #view-simulation #model-stage .inverted-triangle-pattern-scene > .scene-label,
+  #view-simulation #model-stage .pyramid-pattern-scene > .scene-label,
+  #view-simulation #model-stage .diamond-pattern-scene > .scene-label,
+  #view-simulation #model-stage .hollow-square-pattern-scene > .scene-label,
+  #view-simulation #model-stage .x-pattern-scene > .scene-label,
+  #view-simulation #model-stage .right-triangle-pattern-scene > .scene-label,
+  #view-simulation #model-stage .inverted-pyramid-pattern-scene > .scene-label,
+  #view-simulation #model-stage .hollow-diamond-pattern-scene > .scene-label,
+  #view-simulation #model-stage .butterfly-pattern-scene > .scene-label,
+  #view-simulation #model-stage .checkerboard-pattern-scene > .scene-label,
+  #view-simulation #model-stage .floyd-pattern-scene > .scene-label,
+  #view-simulation #model-stage .number-triangle-pattern-scene > .scene-label {
+    position: static;
+    align-self: stretch;
+    max-width: 100%;
+    margin: 0;
+    text-align: center;
+  }
+}
+@media (min-width: 561px) and (max-width: 1100px) {
+  #view-simulation .model-panel:has(.nested-loops-pattern-scene, .rectangle-pattern-scene, .inverted-triangle-pattern-scene, .pyramid-pattern-scene, .right-triangle-pattern-scene, .inverted-pyramid-pattern-scene, .hollow-pyramid-pattern-scene, .hollow-diamond-pattern-scene, .butterfly-pattern-scene, .checkerboard-pattern-scene, .floyd-pattern-scene, .number-triangle-pattern-scene) #model-stage { min-height: 346px; }
+  #view-simulation .model-panel:has(.hollow-square-pattern-scene) #model-stage { min-height: 346px; }
+  #view-simulation .model-panel:has(.x-pattern-scene) #model-stage { min-height: 346px; }
+  #view-simulation .model-panel:has(.floyd-pattern-scene) #model-stage { min-height: 338px; }
+  #view-simulation .model-panel:has(.floyd-pattern-scene) #variable-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #view-simulation .model-panel:has(.number-triangle-pattern-scene) #model-stage { min-height: 318px; }
+  #view-simulation .model-panel:has(.number-triangle-pattern-scene) #variable-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #view-simulation .model-panel:has(.number-triangle-pattern-scene) #variable-list .variable-item:last-child { grid-column: 1 / -1; }
+  #view-simulation .model-panel:has(.number-triangle-pattern-scene) #variable-list .variable-item { padding: 2px 6px; }
+}
+@media (min-width: 561px) {
+  #view-simulation .model-panel:has(.diamond-pattern-scene) #model-stage { min-height: 390px; }
+  #view-simulation .model-panel:has(.nested-loops-pattern-scene, .rectangle-pattern-scene, .inverted-triangle-pattern-scene, .pyramid-pattern-scene, .diamond-pattern-scene, .hollow-square-pattern-scene, .x-pattern-scene, .right-triangle-pattern-scene, .inverted-pyramid-pattern-scene, .hollow-pyramid-pattern-scene, .hollow-diamond-pattern-scene, .butterfly-pattern-scene, .checkerboard-pattern-scene, .floyd-pattern-scene, .number-triangle-pattern-scene) #variable-list .variable-item:last-child {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+  #view-simulation .model-panel:has(.nested-loops-pattern-scene, .rectangle-pattern-scene, .inverted-triangle-pattern-scene, .pyramid-pattern-scene, .diamond-pattern-scene, .hollow-square-pattern-scene, .x-pattern-scene, .right-triangle-pattern-scene, .inverted-pyramid-pattern-scene, .hollow-pyramid-pattern-scene, .hollow-diamond-pattern-scene, .butterfly-pattern-scene, .checkerboard-pattern-scene, .floyd-pattern-scene, .number-triangle-pattern-scene) #variable-list .variable-item:last-child span {
+    min-width: 0;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+}
+@media (max-width: 560px) {
+  #view-simulation .model-panel:has(.nested-loops-pattern-scene, .rectangle-pattern-scene, .inverted-triangle-pattern-scene, .pyramid-pattern-scene, .diamond-pattern-scene, .hollow-square-pattern-scene, .x-pattern-scene, .right-triangle-pattern-scene, .inverted-pyramid-pattern-scene, .hollow-pyramid-pattern-scene, .hollow-diamond-pattern-scene, .butterfly-pattern-scene, .checkerboard-pattern-scene, .floyd-pattern-scene, .number-triangle-pattern-scene) #model-stage {
+    height: 292px;
+    min-height: 292px;
+    flex: 0 0 auto;
+  }
+  #view-simulation .model-panel:has(.inverted-triangle-pattern-scene) #model-stage {
+    height: 320px;
+    min-height: 320px;
+  }
+  #view-simulation .model-panel:has(.diamond-pattern-scene) #model-stage {
+    height: 342px;
+    min-height: 342px;
+  }
+  #view-simulation .model-panel:has(.hollow-square-pattern-scene) #model-stage {
+    height: 292px;
+    min-height: 292px;
+  }
+  #view-simulation .model-panel:has(.nested-loops-pattern-scene, .rectangle-pattern-scene, .inverted-triangle-pattern-scene, .pyramid-pattern-scene, .diamond-pattern-scene, .hollow-square-pattern-scene, .x-pattern-scene, .right-triangle-pattern-scene, .inverted-pyramid-pattern-scene, .hollow-pyramid-pattern-scene, .hollow-diamond-pattern-scene, .butterfly-pattern-scene, .checkerboard-pattern-scene, .floyd-pattern-scene, .number-triangle-pattern-scene) #variable-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #view-simulation .model-panel:has(.nested-loops-pattern-scene, .rectangle-pattern-scene, .inverted-triangle-pattern-scene, .pyramid-pattern-scene, .diamond-pattern-scene, .hollow-square-pattern-scene, .x-pattern-scene, .right-triangle-pattern-scene, .inverted-pyramid-pattern-scene, .hollow-pyramid-pattern-scene, .hollow-diamond-pattern-scene, .butterfly-pattern-scene, .checkerboard-pattern-scene, .floyd-pattern-scene, .number-triangle-pattern-scene) #variable-list .variable-item:last-child { grid-column: 1 / -1; }
 }
 
 #view-simulation #model-stage .array-model .for-controller {
@@ -756,6 +947,20 @@
 
 #view-simulation #model-stage .sort-bar-wrap small {
   font-size: var(--sort-index-size, 10px);
+}
+
+#view-simulation #model-stage .sort-bar.bar-value-above > b {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  z-index: 5;
+  padding: 1px 2px;
+  border-radius: 3px;
+  background: var(--white);
+  color: var(--ink);
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(-50%);
 }
 
 #view-simulation #model-stage .sort-bar.bar-confirmed,

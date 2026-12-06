@@ -618,5 +618,17 @@
   #model-stage .sort-model .sort-bars-model[data-density="dense"] .sort-index-label span {
     display: block;
   }
+
+  #model-stage .sort-model .sort-bars-model[data-density="dense"] .sort-bar-wrap > .sort-index-label {
+    --sort-index-size: 10px;
+  }
+
+  #model-stage .sort-model:is(.sort-bubble, .sort-selection, .sort-insertion) .sort-bars-model[data-density="dense"] .sort-index-label span::before,
+  #model-stage .sort-model:is(.sort-bubble, .sort-selection, .sort-insertion) .sort-bars-model[data-density="dense"] .sort-index-label span::after {
+    content: none;
+  }
 }
+
+#model-stage .sort-model:is(.sort-bubble, .sort-selection, .sort-insertion) .sort-index-label span::before { content: "["; }
+#model-stage .sort-model:is(.sort-bubble, .sort-selection, .sort-insertion) .sort-index-label span::after { content: "]"; }
 

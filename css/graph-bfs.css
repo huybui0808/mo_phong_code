@@ -45,6 +45,41 @@
   }
 }
 
+@media (max-width: 600px) {
+  #view-simulation:has(.graph-bfs-ledger) #variable-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #view-simulation:has(.graph-bfs-ledger) #variable-list .variable-item:last-child {
+    display: none;
+  }
+
+  #view-simulation:has(.graph-bfs-ledger) #variable-list .variable-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 2px;
+    overflow: visible;
+  }
+
+  #view-simulation:has(.graph-bfs-ledger) #variable-list .variable-item strong,
+  #view-simulation:has(.graph-bfs-ledger) #variable-list .variable-item span {
+    display: block;
+    font-size: 11px;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+    line-height: 1.25;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 1120px) {
+  #view-simulation:has(.graph-bfs-ledger) #variable-list .variable-item {
+    grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr);
+  }
+}
+
 #model-stage .graph-bfs-ledger {
   width: min(760px, 100%);
   display: grid;

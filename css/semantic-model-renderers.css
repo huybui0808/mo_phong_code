@@ -20,6 +20,10 @@
 .semantic-graph-node.is-warning circle{fill:#f2aaa0;stroke:#bb5149}
 .semantic-graph-node .node-id{fill:#1c2d50;font:800 19px var(--sans,system-ui)}
 .semantic-graph-node .node-value{fill:#34415d;font:700 12px var(--mono,monospace)}
+.semantic-graph-dfs .semantic-graph-tablet,.semantic-graph-dfs .semantic-graph-phone{display:none}
+.semantic-graph-components .semantic-graph-tablet,.semantic-graph-components .semantic-graph-phone{display:none}
+.semantic-graph-dijkstra .semantic-graph-tablet,.semantic-graph-dijkstra .semantic-graph-phone{display:none}
+.semantic-graph-dfs .semantic-graph-phone{display:none}
 .semantic-graph-side{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:10px}
 .semantic-detail-lane{padding:10px 12px;border:1px solid #ddd5c7;border-radius:13px;background:#f8f3e8}
 .semantic-detail-lane h4{margin:0 0 8px;color:#63718a;font:700 10px var(--mono,monospace);letter-spacing:.07em}
@@ -54,25 +58,27 @@
 .hash-rule span,.hash-rule strong{padding:7px 10px;border-radius:8px;background:#f1ecdf}.hash-rule b{color:#168b7f;font-size:22px}
 .hash-buckets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:900px;width:100%;margin-inline:auto}
 .hash-bucket{min-width:0;min-height:58px;padding:5px 7px;display:flex;align-items:center;gap:8px;border:1.5px solid #283758;border-radius:10px;background:#e8e1f3;color:#263554;transition:background .25s,border-color .25s}
-.hash-bucket>small{flex:0 0 20px;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:#fffaf1;color:#596780;font:700 10px var(--mono,monospace)}
+.hash-bucket>small{flex:0 0 20px;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:#fffaf1;color:#596780;font:700 11px var(--mono,monospace)}
 .hash-bucket>div{min-width:0;display:flex;flex-wrap:wrap;gap:4px}
 .hash-bucket.is-target{border-width:2.5px;border-color:#188b7f;background:#d5eee6}.hash-bucket.is-target.is-active{background:#f4d375;border-color:#a87510}.hash-bucket.is-target.is-confirmed{background:#b5e0bf;border-color:#4d9861}
-.hash-value{padding:4px 6px;border-radius:6px;background:#c8bce3;color:#22314e;font:700 10px var(--mono,monospace)}
+.hash-value{padding:4px 6px;border-radius:6px;background:#c8bce3;color:#22314e;font:700 12px var(--mono,monospace)}
 .hash-value.is-active{background:#e9b83e;color:#513907}.hash-value.is-confirmed{background:#8cc99c;color:#165232}.hash-value.is-warning{background:#e98f84;color:#682922}
 
 .semantic-doubly-list-scene{gap:clamp(10px,1.7vh,18px)}
 .doubly-list-canvas{display:block;flex:1 1 0;min-height:230px;width:100%;max-height:100%;margin:auto;object-fit:contain;overflow:visible}
+.doubly-list-responsive,.doubly-layout-desktop{box-sizing:border-box;width:100%;height:100%;min-height:0}
+.doubly-layout-mobile{display:none}
 .list-pointer-link line,.list-pointer-link path{fill:none;stroke:#2c3b5c;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .list-pointer-link.new-pointer-link path{stroke:#188b7f;stroke-dasharray:7 5}
 .list-pointer-link .return-pointer{stroke:#188b7f}
 .list-pointer-link marker path{fill:#2c3b5c;stroke:none}
-.list-pointer-link text{fill:#596780;font:700 11px var(--mono,monospace)}
+.list-pointer-link text{fill:#596780;font:700 14px var(--mono,monospace)}
 .doubly-list-node .node-shell{fill:#e4dcf2;stroke:#253453;stroke-width:3}
 .doubly-list-node .node-data{fill:#d4c7ea;stroke:none}
 .doubly-list-node path{fill:none;stroke:#253453;stroke-width:2}
-.doubly-list-node .pointer-label{fill:#627089;font:600 10px var(--mono,monospace)}
-.doubly-list-node .pointer-value{fill:#253453;font:700 13px var(--mono,monospace)}
-.doubly-list-node .node-value{fill:#1e2e4f;font:800 21px var(--mono,monospace)}
+.doubly-list-node .pointer-label{fill:#627089;font:600 14px var(--mono,monospace)}
+.doubly-list-node .pointer-value{fill:#253453;font:700 16px var(--mono,monospace)}
+.doubly-list-node .node-value{fill:#1e2e4f;font:800 24px var(--mono,monospace)}
 .doubly-list-node.is-active .node-shell{fill:#f5ce68;stroke:#a87510}
 .doubly-list-node.is-confirmed .node-shell{fill:#a9d9b3;stroke:#4d9861}
 .doubly-list-node.is-warning .node-shell{fill:#f1aaa0;stroke:#bc5149}
@@ -80,6 +86,7 @@
 
 .semantic-recursion-scene{padding:clamp(4px,.7vw,8px) clamp(8px,1.2vw,14px);gap:clamp(2px,.55vh,5px);justify-content:space-between}
 
+.recursion-tree-scroll{box-sizing:border-box;flex:1 1 0;min-height:0;min-width:0;width:100%;display:flex;justify-content:center;overflow:visible}
 .recursion-tree-viewport{box-sizing:border-box;flex:1 1 0;min-height:0;min-width:0;width:100%;display:grid;place-items:center;overflow:visible;border:0;border-radius:0;background:transparent}
 .fib-recursion-tree,.backtracking-tree{display:block;width:100%;height:100%;max-height:100%;object-fit:contain}
 .recursion-edge{stroke:#53617a;stroke-width:var(--fib-edge-width,2.5px);stroke-linecap:round;transition:stroke .34s ease,stroke-width .34s ease}
@@ -100,15 +107,15 @@
 .backtracking-path{align-self:center;min-width:170px;padding:7px 12px;display:flex;align-items:center;gap:10px;border-radius:10px;background:#f1ecdf;color:#34415d}
 .backtracking-path small{color:#65748b;font:700 10px var(--mono,monospace);letter-spacing:.06em}
 .backtracking-path strong{font:800 14px var(--mono,monospace)}
-.backtracking-tree{max-width:100%}
+.backtracking-tree{width:min(100%,600px);max-width:600px}
 .backtrack-edge line{stroke:#53617a;stroke-width:4;stroke-linecap:round;transition:stroke .28s,stroke-width .28s}
 .backtrack-edge path{fill:none;stroke:#53617a;stroke-width:4;stroke-linejoin:round;transition:stroke .28s}
 .backtrack-edge.is-active line,.backtrack-edge.is-active path{stroke:#d69a16;stroke-width:6}
 .backtrack-edge.is-confirmed line,.backtrack-edge.is-confirmed path{stroke:#4d9c68}
 .backtrack-edge.is-warning line,.backtrack-edge.is-warning path{stroke:#c94f46;stroke-width:6}
 .backtrack-node rect{fill:#e8e1f3;stroke:#263654;stroke-width:3;transition:fill .28s,stroke .28s}
-.backtrack-node .node-id{fill:#1c2d50;font:800 15px var(--sans,system-ui)}
-.backtrack-node .node-value{fill:#52617b;font:600 11px var(--mono,monospace)}
+.backtrack-node .node-id{fill:#1c2d50;font:800 19px var(--sans,system-ui)}
+.backtrack-node .node-value{fill:#52617b;font:600 18px var(--mono,monospace)}
 .backtrack-node.is-active rect{fill:#f3c75f;stroke:#a87510;stroke-width:4}
 .backtrack-node.is-confirmed rect{fill:#a9d9b3;stroke:#4d9861}
 .backtrack-node.is-warning rect{fill:#f1aaa0;stroke:#bc5149}
@@ -168,7 +175,7 @@
 .semantic-sort-tree{box-sizing:border-box;display:block;flex:0 1 auto;width:100%;max-width:100%;height:100%;max-height:100%;object-fit:contain;overflow:visible}
 .quick-sort-scene .sort-tree-panel{flex:1 1 0;min-height:0;overflow:hidden}
 .quick-sort-scene .sort-tree-viewport{flex:1 1 0;min-height:0;overflow:hidden}
-.quick-sort-scene .semantic-sort-tree{flex:1 1 0;min-height:0;height:100%;max-height:100%;object-fit:contain}
+.quick-sort-scene .semantic-sort-tree{flex:1 1 0;min-height:0;width:min(100%,var(--sort-tree-natural-width,760px));max-width:var(--sort-tree-natural-width,760px);height:min(100%,var(--sort-tree-natural-height,600px));max-height:var(--sort-tree-natural-height,600px);object-fit:contain}
 .quick-sort-scene .sort-tree-horizontal .semantic-sort-tree{object-fit:contain}
 .quick-sort-scene .sort-tree-horizontal .sort-tree-range{font-size:14px}
 .quick-sort-scene .sort-tree-horizontal .sort-tree-detail{display:none}
@@ -212,7 +219,7 @@
 .quick-live-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .quick-live-heading b{margin:0;color:#263653}
 .quick-live-heading span{color:#50617c;font:600 11px/1.4 var(--mono,monospace)}
-.sort-live-array{display:grid;grid-template-columns:repeat(var(--quick-count,1),minmax(0,1fr));align-items:stretch;justify-content:center;gap:var(--quick-gap,6px);width:min(100%,var(--quick-grid-width,100%));max-width:100%;margin-inline:auto}
+.sort-live-array{display:grid;grid-template-columns:repeat(var(--quick-count,1),minmax(var(--quick-cell-min,34px),1fr));align-items:stretch;justify-content:start;gap:var(--quick-gap,6px);width:min(100%,var(--quick-grid-width,100%));max-width:100%;margin-inline:auto;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#a9b3c3 #eee8db;-webkit-overflow-scrolling:touch}
 .sort-live-cell{position:relative;box-sizing:border-box;min-width:0;min-height:46px;padding:4px 2px;display:grid;align-content:center;justify-items:center;gap:3px;border:2px solid #293654;border-radius:10px;background:#ded5ef;color:#223451;transition:background .22s,border-color .22s,translate .22s;container-type:inline-size}
 .sort-live-cell.in-active-range{background:#f3e8c7}
 .sort-live-cell.is-accepted{background:#c7e6ce;border-color:#538b60}
@@ -222,15 +229,171 @@
 .quick-stdout{min-width:0;display:flex;align-items:baseline;gap:9px;padding:5px 9px;border-radius:8px;background:#edf5ee;color:#2b4934;font:700 11px/1.4 var(--mono,monospace)}
 .quick-stdout b{color:#42734e;font-size:10px;letter-spacing:.05em;text-transform:uppercase}
 .quick-stdout span{min-width:0;overflow-wrap:anywhere}
-.sort-live-cell b{font:800 clamp(9px,1vw,var(--quick-value-size,14px))/1 var(--mono,monospace);overflow:hidden;max-width:100%;text-overflow:ellipsis}
-.sort-live-cell small{color:#5d6880;font:600 clamp(6px,25cqi,9px) var(--mono,monospace);white-space:nowrap}
-#view-simulation #model-stage .quick-sort-scene .sort-live-cell small{font-size:clamp(6px,25cqi,9px)}
+.sort-live-cell b{font:800 clamp(11px,1vw,16px)/1 var(--mono,monospace);overflow:hidden;max-width:100%;text-overflow:ellipsis}
+.sort-live-cell small{color:#5d6880;font:600 clamp(9px,.6vw,10px) var(--mono,monospace);white-space:nowrap}
+@media(max-width:700px){
+  #view-simulation #model-stage:has(.quick-sort-scene){height:400px;min-height:400px;flex:0 0 400px}
+  #view-simulation #model-stage .quick-sort-scene .sort-tree-panel{flex:0 0 auto;overflow:hidden}
+  #view-simulation #model-stage .quick-sort-scene .sort-tree-viewport{flex:0 0 auto;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#a9b3c3 #eee8db;-webkit-overflow-scrolling:touch}
+  #view-simulation #model-stage .quick-sort-scene .semantic-sort-tree{box-sizing:border-box;flex:0 0 400px;width:400px;max-width:none;height:auto;max-height:none;object-fit:fill}
+  #view-simulation #model-stage .quick-sort-scene .sort-tree-horizontal .sort-tree-range,
+  #view-simulation #model-stage .quick-sort-scene .sort-tree-wrapped .sort-tree-range,
+  #view-simulation #model-stage .quick-sort-scene:not(:has(.sort-tree-horizontal)) .sort-tree-range{font-size:var(--quick-narrow-range-size,14px)}
+  #view-simulation #model-stage .quick-sort-scene .sort-tree-detail{display:none}
+  #view-simulation #model-stage .quick-sort-scene .sort-tree-label span{display:none}
+  #view-simulation #model-stage .quick-sort-scene .quick-live-work{max-height:none;overflow:hidden}
+}
 @media(max-width:700px){.sort-work-area{grid-template-columns:1fr;gap:4px}.sort-work-area.has-wide-output{grid-template-columns:1fr}.sort-work-area.has-wide-output .sort-work-lane:last-child{grid-column:auto}.sort-work-lane{padding:4px 7px}.sort-tree-panel{flex:1 1 auto}.sort-tree-viewport{min-height:0;max-height:none}.sort-tree-label{font-size:11px}.quick-live-work{padding:7px}.sort-live-array{grid-template-columns:repeat(auto-fit,minmax(var(--quick-cell-min,34px),1fr))}.sort-live-cell{min-height:44px}}
+@media(max-width:700px){#view-simulation #model-stage .quick-sort-scene .sort-live-array{grid-template-columns:repeat(var(--quick-count,1),minmax(var(--quick-cell-min,34px),1fr))}}
 @media(max-width:700px){#view-simulation #model-stage:has(.merge-sort-scene){height:350px;min-height:350px;flex:0 0 350px}}
+@media(max-width:700px){
+  #view-simulation #model-stage .merge-sort-scene.has-dense-tree .sort-tree-viewport{overflow-x:auto;overflow-y:hidden;justify-content:flex-start;scrollbar-width:thin;scrollbar-color:#a9b3c3 #eee8db;-webkit-overflow-scrolling:touch}
+  #view-simulation #model-stage .merge-sort-scene.has-dense-tree .semantic-sort-tree{width:clamp(320px,100%,430px);max-width:none;height:100%;flex:0 0 auto}
+  #view-simulation #model-stage .merge-sort-scene.has-dense-tree .sort-tree-range{font-size:13.5px}
+  #view-simulation #model-stage .merge-sort-scene:not(.has-dense-tree) .sort-tree-range{font-size:14.5px}
+  #view-simulation #model-stage .merge-sort-scene .sort-tree-detail{display:none}
+  #view-simulation #model-stage:has(.merge-sort-scene.has-dense-tree){height:370px;min-height:370px;flex:0 0 370px}
+}
 @media(max-width:600px){.semantic-model-scene{justify-content:flex-start;overflow:visible}.semantic-graph-scene{padding:10px;gap:8px}.semantic-graph-layout{grid-template-columns:minmax(0,1fr)}.semantic-graph-canvas{height:250px}.semantic-graph-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));align-items:start}}
+@media(max-width:600px){.semantic-graph-dfs .semantic-graph-canvas svg.semantic-graph-wide{display:none}.semantic-graph-dfs .semantic-graph-canvas svg.semantic-graph-phone{display:block;min-width:0;min-height:0}}
+@media(min-width:861px) and (max-width:1120px){.semantic-graph-dfs .semantic-graph-canvas svg.semantic-graph-wide{display:none}.semantic-graph-dfs .semantic-graph-canvas svg.semantic-graph-tablet{display:block;min-width:0;min-height:0}}
+@media(max-width:600px){
+  .semantic-graph-components .semantic-graph-canvas{box-sizing:border-box;display:grid;place-items:center;height:292px;overflow:hidden}
+  .semantic-graph-components .semantic-graph-canvas svg.semantic-graph-wide,.semantic-graph-components .semantic-graph-canvas svg.semantic-graph-tablet{display:none}
+  .semantic-graph-components .semantic-graph-canvas svg.semantic-graph-phone{display:block;width:100%;height:260px;min-width:0;min-height:0;max-width:100%;max-height:none;margin:0;object-fit:contain}
+}
+@media(min-width:861px) and (max-width:1120px){
+  .semantic-graph-components .semantic-graph-canvas svg.semantic-graph-wide{display:none}
+  .semantic-graph-components .semantic-graph-canvas svg.semantic-graph-tablet{display:block;min-width:0;min-height:0}
+}
 @media(max-width:460px){.semantic-model-heading{align-items:center;flex-direction:column;gap:5px}.semantic-graph-canvas{height:210px}.semantic-graph-node .node-id{font-size:17px}.semantic-edge-weight text{font-size:13px}}
+@media(max-width:600px){.semantic-graph-dijkstra .semantic-graph-canvas svg.semantic-graph-wide{display:none}.semantic-graph-dijkstra .semantic-graph-canvas svg.semantic-graph-phone{display:block;min-width:0;min-height:0}}
+@media(min-width:861px) and (max-width:1120px){.semantic-graph-dijkstra .semantic-graph-canvas svg.semantic-graph-wide{display:none}.semantic-graph-dijkstra .semantic-graph-canvas svg.semantic-graph-tablet{display:block;min-width:0;min-height:0}}
+@media(max-width:1120px){.semantic-graph-dijkstra .semantic-graph-node .node-value{font-size:16px}.semantic-graph-dijkstra .semantic-edge-weight text{font-size:17px}}
+@media(max-width:460px){.semantic-graph-dijkstra .semantic-graph-canvas{height:250px}}
+ .semantic-graph-prim .semantic-graph-tablet,.semantic-graph-prim .semantic-graph-phone{display:none}
+@media(max-width:600px){.semantic-graph-prim .semantic-graph-canvas svg.semantic-graph-wide,.semantic-graph-prim .semantic-graph-canvas svg.semantic-graph-tablet{display:none}.semantic-graph-prim .semantic-graph-canvas svg.semantic-graph-phone{display:block;min-width:0;min-height:0}}
+@media(min-width:861px) and (max-width:1120px){.semantic-graph-prim .semantic-graph-canvas svg.semantic-graph-wide{display:none}.semantic-graph-prim .semantic-graph-canvas svg.semantic-graph-tablet{display:block;min-width:0;min-height:0}}
+@media(max-width:1120px){.semantic-graph-prim .semantic-graph-node .node-id{font-size:18px}.semantic-graph-prim .semantic-edge-weight text{font-size:17px}}
+@media(max-width:460px){.semantic-graph-prim .semantic-graph-canvas{height:250px}}
 @media(max-width:600px){.recursion-tree-viewport{min-height:0}.fib-call-node .node-id{font-size:10px}.backtracking-tree{min-width:0}}
+@media(max-width:600px){#view-simulation .model-panel:has(.backtracking-scene) .model-stage{height:330px;min-height:330px;flex:0 0 330px}}
+@media(max-width:480px){
+  #view-simulation .model-panel:has(.fib-recursion-tree[data-tree-density="dense"]){height:auto;min-height:0}
+  #view-simulation #model-stage:has(.fib-recursion-tree[data-tree-density="dense"]){height:472px;min-height:472px;flex:0 0 472px}
+  #view-simulation #model-stage .semantic-recursion-scene:has(.fib-recursion-tree[data-tree-density="dense"]){padding:6px 8px;gap:4px}
+  #view-simulation #model-stage .recursion-tree-scroll:has(.fib-recursion-tree[data-tree-density="dense"]){box-sizing:border-box;display:block;flex:0 0 344px;width:100%;height:344px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#a9b3c3 #eee8db;-webkit-overflow-scrolling:touch}
+  #view-simulation #model-stage .recursion-tree-viewport:has(.fib-recursion-tree[data-tree-density="dense"]){box-sizing:border-box;display:grid;flex:0 0 560px;min-width:560px;width:560px;height:333px;min-height:333px;overflow:visible}
+  #view-simulation #model-stage .fib-recursion-tree[data-tree-density="dense"]{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+  #view-simulation #model-stage .semantic-recursion-scene:has(.fib-recursion-tree[data-tree-density="dense"]) .recursion-result::after{content:"Kéo ngang để xem cả cây";color:#68748a;font:600 10px/1.4 var(--sans,system-ui);white-space:nowrap}
+}
 @media(max-width:600px){.semantic-dp-table{font-size:10px}.semantic-dp-table th,.semantic-dp-table td{min-width:34px;padding:6px}.dp-object-card{min-width:70px;padding:6px 9px}.dp-object-shelf-note{gap:7px;font-size:9px}.dp-context-lane{max-width:100%}}
-@media(max-width:600px){.doubly-list-canvas{min-height:210px}.hash-buckets{gap:5px}.hash-bucket{min-height:48px;padding:4px}.hash-bucket>small{flex-basis:18px;width:18px;height:18px}.hash-value{padding:3px 4px;font-size:9px}}
+/* Classic 0/1 knapsack: keep its row labels readable beside six capacity cells. */
+#view-simulation #model-stage:has(.dp-object-shelf-note) .semantic-model-heading>span{font-size:10px}
+#view-simulation #model-stage:has(.dp-object-shelf-note) .semantic-dp-table{font-size:11px}
+@media(min-width:601px) and (max-width:900px){
+  #view-simulation #model-stage:has(.dp-object-shelf-note) .semantic-dp-scene{gap:13px}
+}
+@media(min-width:601px) and (max-height:800px){
+  #view-simulation #model-stage:has(.dp-object-shelf-note) .semantic-dp-scene{gap:6px}
+}
+@media(max-width:600px){
+  #view-simulation #model-stage:has(.dp-object-shelf-note) .semantic-dp-table{font-size:10.5px}
+  #view-simulation #model-stage:has(.dp-object-shelf-note) .semantic-dp-table thead th:first-child,
+  #view-simulation #model-stage:has(.dp-object-shelf-note) .semantic-dp-table tbody th{width:64px}
+  #view-simulation #model-stage:has(.dp-object-shelf-note) .semantic-dp-table thead th:not(:first-child),
+  #view-simulation #model-stage:has(.dp-object-shelf-note) .semantic-dp-table td{min-width:28px;padding-inline:3px}
+  #view-simulation #model-stage:has(.dp-object-shelf-note) .dp-object-shelf-note{gap:5px;font-size:10px}
+}
+@media(max-width:360px){
+  #view-simulation .model-panel:has(.maze-grid) .model-caption{letter-spacing:-.4px}
+}
+@media(min-width:1920px){
+  #view-simulation #model-stage:has(.maze-grid) .scene-label{font-size:11px}
+  #view-simulation #model-stage:has(.maze-grid) .grid-queue{font-size:12px}
+  #view-simulation #model-stage:has(.maze-grid) .maze-caption{font-size:12px}
+}
+@media(max-width:600px){.doubly-list-canvas{min-height:210px}.hash-buckets{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.hash-bucket{min-height:48px;padding:4px;gap:6px}.hash-bucket>small{flex-basis:20px;width:20px;height:20px;font-size:11px}.hash-value{padding:2px 3px;font-size:11px}}
+@media(max-width:420px){.hash-buckets{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){
+  #view-simulation #model-stage:has(.doubly-list-canvas){height:460px;min-height:460px;flex:0 0 460px}
+  .doubly-layout-desktop{display:none}
+  .doubly-layout-mobile{display:block;width:100%;height:100%;min-height:0}
+  .semantic-doubly-list-scene{box-sizing:border-box;padding:8px;gap:4px}
+  .doubly-list-canvas{box-sizing:border-box;flex:0 0 360px;height:360px;min-height:360px;width:100%;max-height:100%}
+  .list-pointer-link text{font-size:17px}
+  .doubly-list-node .pointer-label{font-size:17px}
+  .doubly-list-node .pointer-value{font-size:18px}
+  .doubly-list-node .node-value{font-size:26px}
+}
+@media(min-width:601px) and (max-width:800px){
+  .list-pointer-link text{font-size:16px}
+  .doubly-list-node .pointer-label{font-size:16px}
+  .doubly-list-node .pointer-value{font-size:18px}
+}
 @media(prefers-reduced-motion:reduce){.semantic-graph-edge line,.semantic-graph-node circle,.semantic-detail-chip{transition:none}}
 
+
+.semantic-tree-scene .semantic-graph-node .node-value{font-size:16px}
+.semantic-tree-scene .semantic-graph-node.is-active circle{filter:none}
+
+@media(min-width:601px){
+  #view-simulation .workbench:has(.bst-search-model){height:clamp(560px,calc(100dvh - 190px),760px)}
+  .bst-search-model .semantic-graph-canvas{height:370px;flex:0 0 370px}
+  .bst-search-model .bst-search-wide{display:block;width:min(100%,400px);height:370px;max-width:100%;max-height:100%;transform:none}
+  .bst-search-model .bst-search-phone{display:none}
+}
+@media(max-width:600px){
+  .bst-search-model .semantic-graph-canvas{height:310px;flex:0 0 310px}
+  .bst-search-model .bst-search-wide{display:none}
+  .bst-search-model .bst-search-phone{display:block}
+}
+@media(min-width:601px) and (max-width:1120px){
+  .bst-search-model .semantic-graph-canvas{height:320px;flex:0 0 320px}
+  .bst-search-model .bst-search-wide{width:min(100%,350px);height:320px}
+}
+
+.semantic-heap-scene .heap-tree-wide{display:block}
+.semantic-heap-scene .heap-tree-phone{display:none}
+.heap-array-cell small{font-size:10px}
+
+@media(min-width:601px){
+  .semantic-heap-scene .semantic-graph-canvas svg.heap-tree-wide{width:min(100%,540px);height:290px;max-height:100%}
+}
+
+@media(max-width:600px){
+  .semantic-heap-scene .semantic-graph-layout{grid-template-columns:minmax(0,1fr);align-content:start;gap:10px}
+  .semantic-heap-scene .semantic-graph-canvas{width:min(100%,420px);height:auto;min-height:0;aspect-ratio:7/6;justify-self:center;flex:none}
+  .semantic-heap-scene .heap-tree-wide{display:none}
+  .semantic-heap-scene .heap-tree-phone{display:block}
+  .semantic-heap-scene .semantic-graph-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));align-items:start;gap:8px}
+  .semantic-heap-scene .semantic-detail-lane{padding:9px 10px}
+  #view-simulation .model-panel:has(.semantic-heap-scene){height:auto;min-height:0}
+  #view-simulation #model-stage:has(.semantic-heap-scene){height:500px;min-height:500px;flex:0 0 500px}
+  #view-simulation:has(.semantic-heap-scene) .playback-bar{position:static;bottom:auto}
+}
+
+/* Keep the three vertex labels readable as their SVG scales down on narrow screens. */
+@media(max-width:1120px){
+  .semantic-graph-scene:has(.semantic-adjacency) .semantic-graph-canvas{container-type:inline-size}
+  .semantic-graph-scene:has(.semantic-adjacency) .semantic-graph-node .node-id{font-size:clamp(32px,5.8cqw,42px)}
+}
+/* Intro OOP: keep the class/object relationship legible without inheriting arrows from polymorphism diagrams. */
+#view-simulation #model-stage .oop-scene .student-object,
+#view-simulation #model-stage .oop-scene .object-placeholder { font-size: 10px; }
+#view-simulation #model-stage .oop-scene .student-object small { font-size: 10px; }
+#view-simulation .model-panel:has(.oop-scene) #variable-list .variable-item:last-child span {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+  line-height: 1.2;
+}
+@media (min-width: 1920px) {
+  #view-simulation #model-stage .oop-scene .scene-label { font-size: 11px; }
+  #view-simulation #model-stage .oop-scene .oop-blueprint { width: 245px; padding: 12px 15px; gap: 6px; font-size: 12px; }
+  #view-simulation #model-stage .oop-scene .oop-arrow { font-size: 12px; }
+  #view-simulation #model-stage .oop-scene .student-object,
+  #view-simulation #model-stage .oop-scene .object-placeholder { width: 215px; font-size: 12px; }
+  #view-simulation #model-stage .oop-scene .student-object small { font-size: 11px; }
+}

@@ -34,7 +34,6 @@ const configurableLessonInputs={
   'two-sum':{type:'sorted-target',label:'Dãy tăng dần; tổng cần tìm',min:-1000000,max:1000000,placeholder:'Ví dụ: 1, 2, 4, 7, 11; 9'},
   hanoi:{type:'scalar',label:'Số đĩa n',min:1,max:8,description:'Nhập số đĩa từ 1 đến 8; 8 đĩa cần 255 lần chuyển.',placeholder:'Ví dụ: 4'},
   knapsack:{type:'knapsack',label:'Sức chứa; khối lượng:giá trị từng món',placeholder:'Ví dụ: 5; 2:3, 3:4, 4:5'},
-  'knapsack-classic':{type:'knapsack',label:'Ba lô cổ điển · sức chứa; khối lượng:giá trị từng món',placeholder:'Ví dụ: 5; 2:3, 3:4, 4:5'},
   pointer:{type:'pair',label:'Giá trị x, y',min:-1000,max:1000,placeholder:'Ví dụ: 5, 9'},
   'find-number-max':{type:'array',label:'Dãy số cần tìm lớn nhất',minItems:1,min:-1000000,max:1000000,placeholder:'Ví dụ: 2, 9, 4, 7'},
   'merge-sort':{type:'array',label:'Dãy số cần sắp xếp bằng Merge Sort',minItems:2,min:-1000000,max:1000000,placeholder:'Ví dụ: 5, 2, 8, 1'},
@@ -52,7 +51,7 @@ const configurableLessonInputs={
   stack:{type:'array',label:'Dãy số lần lượt đưa vào ngăn xếp',min:-1000000,max:1000000,placeholder:'Ví dụ: 2, 5, 1, 4'},
   linkedlist:{type:'array',label:'Các node ban đầu; giá trị chèn cuối',description:'Nhập ít nhất 2 số: các số trước dấu phẩy cuối tạo danh sách, số cuối là node mới.',minItems:2,min:-1000000,max:1000000,placeholder:'Ví dụ: 3, 8, 12, 6'}
 };
-const configurableLessonDefaults={operators:[17,5],bubble:[5,2,8,1,6],selection:[5,2,8,1,6],insertion:[5,2,8,1,6],stack:[2,5,1,4],fibonacci:[4],'gcd-euclid':[48,18],'prime-check':[17],'multiplication-table':[3,4],'nested-loops':[4],'pattern-rectangle':[4],'pattern-inverted-triangle':[5],'pattern-pyramid':[4],'pattern-diamond':[4],'pattern-hollow-square':[5],'pattern-x':[5],'pattern-right-triangle':[5],'pattern-inverted-pyramid':[5],'pattern-hollow-pyramid':[5],'pattern-hollow-diamond':[4],'pattern-butterfly':[4],'pattern-checkerboard':[5],'pattern-floyd-triangle':[5],'pattern-number-triangle':[5],'sum-n':[5],condition:[82,60],matrix:[2,3],'linear-search':[3,8,4,7,2,7],'break-continue':[2,3,4,5,7,8],frequency:[2,5,2,1,2,4,2],binary:[1,3,5,7,9,11,13,9],'two-sum':[1,2,4,7,11,9],hanoi:[3],knapsack:[5,2,3,3,4,4,5],'knapsack-classic':[5,2,3,3,4,4,5],pointer:[5,9],'find-number-max':[2,9,4,7],'merge-sort':[5,2,8,1],'quick-sort':[5,2,8,1,6],'heap-priority':[4,9,6,2],'pointer-deref':[72],'reference-function':[5],'function-parameters':[4],'pointer-swap':[3,8],'coin-change':[6,1,3,4],lis:[3,1,2,5],queens:[4],queue:[4,7,2,5],linkedlist:[3,8,12,6]};
+const configurableLessonDefaults={operators:[17,5],bubble:[5,2,8,1,6],selection:[5,2,8,1,6],insertion:[5,2,8,1,6],stack:[2,5,1,4],fibonacci:[4],'gcd-euclid':[48,18],'prime-check':[17],'multiplication-table':[3,4],'nested-loops':[4],'pattern-rectangle':[4],'pattern-inverted-triangle':[5],'pattern-pyramid':[4],'pattern-diamond':[4],'pattern-hollow-square':[5],'pattern-x':[5],'pattern-right-triangle':[5],'pattern-inverted-pyramid':[5],'pattern-hollow-pyramid':[5],'pattern-hollow-diamond':[4],'pattern-butterfly':[4],'pattern-checkerboard':[5],'pattern-floyd-triangle':[5],'pattern-number-triangle':[5],'sum-n':[5],condition:[82,60],matrix:[2,3],'linear-search':[3,8,4,7,2,7],'break-continue':[2,3,4,5,7,8],frequency:[2,5,2,1,2,4,2],binary:[1,3,5,7,9,11,13,9],'two-sum':[1,2,4,7,11,9],hanoi:[3],knapsack:[5,2,3,3,4,4,5],pointer:[5,9],'find-number-max':[2,9,4,7],'merge-sort':[5,2,8,1],'quick-sort':[5,2,8,1,6],'heap-priority':[4,9,6,2],'pointer-deref':[72],'reference-function':[5],'function-parameters':[4],'pointer-swap':[3,8],'coin-change':[6,1,3,4],lis:[3,1,2,5],queens:[4],queue:[4,7,2,5],linkedlist:[3,8,12,6]};
 for(const [id,config] of Object.entries(configurableLessonInputs)){
   const lesson=lessonDetails[id];if(!lesson)continue;
   lesson.dataInput=config;if(configurableLessonDefaults[id])savedNumberData[id]=[...configurableLessonDefaults[id]];
@@ -286,15 +285,15 @@ completionTraceFactories['heap-priority']=values=>{
   });
   while(heap.length){
     const top=heap[0];removed.push(top);
-    if(heap.length===1){heap.pop();add(`pop() lấy ${top.value}`,`${top.value} là phần tử lớn nhất còn lại; heap trở thành rỗng.`,`top = ${top.value} · pop()`,2,[top.id]);break;}
-    const last=heap.pop();heap[0]=last;add(`pop() lấy ${top.value}`,`Trả ${top.value}; chuyển phần tử cuối ${last.value} lên gốc rồi vun heap xuống.`,`top = ${top.value} · pop()`,3,[top.id,last.id]);
+    if(heap.length===1){heap.pop();add(`pop() lấy ${top.value}`,`${top.value} là phần tử lớn nhất còn lại; heap trở thành rỗng.`,`top = ${top.value} · pop()`,4,[top.id]);break;}
+    const last=heap.pop();heap[0]=last;add(`pop() lấy ${top.value}`,`Trả ${top.value}; chuyển phần tử cuối ${last.value} lên gốc rồi vun heap xuống.`,`top = ${top.value} · pop()`,4,[top.id,last.id]);
     let parent=0;
     while(true){const left=parent*2+1,right=left+1;if(left>=heap.length)break;let child=left;if(right<heap.length&&heap[right].value>heap[left].value)child=right;
-      add('Tìm con lớn nhất',`So sánh cha ${heap[parent].value} với con lớn hơn ${heap[child].value}.`,`parent = ${heap[parent].value} · child = ${heap[child].value}`,3,[heap[parent].id,heap[child].id]);
-      if(heap[parent].value>=heap[child].value)break;[heap[parent],heap[child]]=[heap[child],heap[parent]];add('Vun heap xuống',`${heap[parent].value} lớn hơn nên được đổi lên cha; tiếp tục kiểm tra nhánh dưới.`,`swap · ${heap[parent].value} ↔ ${heap[child].value}`,3,[heap[parent].id,heap[child].id]);parent=child;
+      add('Tìm con lớn nhất',`So sánh cha ${heap[parent].value} với con lớn hơn ${heap[child].value}.`,`parent = ${heap[parent].value} · child = ${heap[child].value}`,4,[heap[parent].id,heap[child].id]);
+      if(heap[parent].value>=heap[child].value)break;[heap[parent],heap[child]]=[heap[child],heap[parent]];add('Vun heap xuống',`${heap[parent].value} lớn hơn nên được đổi lên cha; tiếp tục kiểm tra nhánh dưới.`,`swap · ${heap[parent].value} ↔ ${heap[child].value}`,4,[heap[parent].id,heap[child].id]);parent=child;
     }
   }
-  add('Đã lấy hết max-heap',`Các giá trị được pop theo thứ tự lớn đến nhỏ: ${removed.map(x=>x.value).join(', ')}.`,`top/pop · hoàn tất`,3,removed.map(item=>item.id));return frames;
+  add('Đã lấy hết max-heap',`Các giá trị được pop theo thứ tự lớn đến nhỏ: ${removed.map(x=>x.value).join(', ')}.`,`top/pop · hoàn tất`,4,removed.map(item=>item.id));return frames;
 };
 
 completionTraceFactories['coin-change']=values=>{
@@ -741,7 +740,6 @@ completionTraceFactories.knapsack=values=>{
   frames.push(configurableFrame('Kết thúc main',`return 0 kết thúc chương trình sau khi đã in ${dp[capacity]}.`,'return 0',16,[['kết quả',dp[capacity],'Đã in ra màn hình',true],['trạng thái','hoàn tất','main đã kết thúc',true]],scene(items.length,{phase:'exit',solved:true})));
   return frames;
 };
-completionTraceFactories['knapsack-classic']=values=>completionTraceFactories.knapsack(values);
 
 completionTraceFactories.hanoi=values=>{
   const n=Math.max(1,Math.min(8,Math.trunc(values[0]??3))),names=['A','B','C'];
@@ -1063,7 +1061,7 @@ function getConfigurableLessonCode(id,values){
     const initial=values.length>1?values.slice(0,-1):values,added=values.length>1?values.at(-1):(values[0]??0)+1;
     return [`int initial[] = {${initial.join(', ')}};`,'int n = sizeof(initial) / sizeof(initial[0]);','vector<unique_ptr<Node>> storage;','storage.reserve(n + 1);','storage.push_back(make_unique<Node>(initial[0]));','Node* head = storage.back().get();','Node* cursor = head;','for (int i = 1; i < n; ++i) {','    storage.push_back(make_unique<Node>(initial[i]));','    cursor->next = storage.back().get();','    cursor = cursor->next;','}','storage.push_back(make_unique<Node>('+added+'));','Node* added = storage.back().get();','added->next = head->next;','head->next = added;','Node* current = head;'];
   }
-  if(id==='knapsack'||id==='knapsack-classic'){const capacity=values[0],items=[];for(let i=1;i+1<values.length;i+=2)items.push(`{${values[i]}, ${values[i+1]}}`);return ['#include <algorithm>','#include <iostream>','#include <vector>','using namespace std;','struct Item { int weight, value; };',`Item items[] = {${items.join(', ')}};`,`int capacity = ${capacity};`,'vector<int> dp(capacity + 1, 0);','int main() {','    for (const Item& item : items) {','        for (int c = capacity; c >= item.weight; --c) {','            int candidate = dp[c - item.weight] + item.value;','            dp[c] = max(dp[c], candidate);','        }','    }','    cout << dp[capacity] << \'\\n\';','    return 0;','}'];}
+  if(id==='knapsack'){const capacity=values[0],items=[];for(let i=1;i+1<values.length;i+=2)items.push(`{${values[i]}, ${values[i+1]}}`);return ['#include <algorithm>','#include <iostream>','#include <vector>','using namespace std;','struct Item { int weight, value; };',`Item items[] = {${items.join(', ')}};`,`int capacity = ${capacity};`,'vector<int> dp(capacity + 1, 0);','int main() {','    for (const Item& item : items) {','        for (int c = capacity; c >= item.weight; --c) {','            int candidate = dp[c - item.weight] + item.value;','            dp[c] = max(dp[c], candidate);','        }','    }','    cout << dp[capacity] << \'\\n\';','    return 0;','}'];}
   if(id==='linear-search')return [`int a[] = {${values.slice(0,-1).join(', ')}};`,`int target = ${values.at(-1)};`,'int n = sizeof(a) / sizeof(a[0]); int index = -1;','for (int i = 0; i < n; ++i)','    if (a[i] == target) { index = i; break; }','cout << index;'];
   if(id==='frequency')return [`int a[] = {${values.slice(0,-1).join(', ')}};`,`int target = ${values.at(-1)};`,'int count = 0;','int n = sizeof(a) / sizeof(a[0]);','for (int i = 0; i < n; ++i) {','    if (a[i] == target) {','        ++count;','    }','}','cout << count;'];
   if(id==='binary')return [`int a[] = {${values.slice(0,-1).join(', ')}};`,'int n = sizeof(a) / sizeof(a[0]);',`int target = ${values.at(-1)};`,'int left = 0, right = n - 1, result = -1;','while (left <= right) {','    int mid = left + (right-left)/2;','    if (a[mid] == target) { result = mid; break; }','    if (a[mid] < target) left = mid + 1;','    else right = mid - 1;','}','cout << result;'];

@@ -367,7 +367,7 @@
 .mini-tree-traversal .mini-specific-row:nth-child(2){gap:42px}.mini-tree-traversal .mini-specific-row:nth-child(3){gap:22px}.mini-tree-traversal .mini-specific-row>i{min-width:25px;min-height:21px;padding:3px}
 .mini-loop-accumulate .mini-specific-row{gap:3px}.mini-loop-accumulate .mini-specific-row>i{min-width:42px;padding-inline:3px;font-size:7px}
 .mini-pointer-route .mini-specific-row{gap:4px}.mini-pointer-route .mini-specific-row>i{min-width:48px;padding-inline:4px;font-size:7px}
-.mini-knapsack-dp,.mini-knapsack-classic{gap:6px}.mini-knapsack-classic .mini-specific-row{gap:5px}.mini-knapsack-classic .mini-specific-row>i{min-width:60px;padding-inline:5px}
+.mini-knapsack-dp{gap:6px}
 .mini-dfs-exact .mini-specific-row{gap:4px}.mini-dfs-exact .mini-specific-row>i{min-width:25px;padding-inline:3px}.mini-dfs-exact .mini-specific-row>span{font-size:7px}
 .mini-doubly-exact .mini-specific-row{gap:4px}.mini-doubly-exact .mini-specific-row>i{min-width:28px}
 .mini-dijkstra{gap:12px}.mini-dijkstra .mini-specific-row>span{font-size:7px}.mini-dijkstra>small{max-width:100%}
@@ -508,8 +508,6 @@
 .lesson-card:is(:hover,:focus-within) .mini-sort-compare .mini-specific-row:first-child .focus{animation:mini-pair-cross .9s ease-in-out 1}
 .lesson-card:is(:hover,:focus-within) .mini-sort-compare .mini-specific-row:nth-child(2)>i{animation:mini-min-slide .9s cubic-bezier(.2,.75,.25,1) 1}
 .lesson-card:is(:hover,:focus-within) .mini-sort-compare .mini-specific-row:nth-child(3)>i{animation:mini-key-insert .9s cubic-bezier(.2,.75,.25,1) 1}
-.lesson-card:is(:hover,:focus-within) .mini-knapsack-classic .chosen{animation:mini-item-pack .8s cubic-bezier(.2,.75,.25,1) 1}
-.lesson-card:is(:hover,:focus-within) .mini-knapsack-classic .chosen:nth-child(2){animation-delay:.18s}
 .lesson-card:is(:hover,:focus-within) .mini-pointer-swap>div:first-child i:first-child{animation:mini-swap-left .82s ease-in-out 1}
 .lesson-card:is(:hover,:focus-within) .mini-pointer-swap>div:first-child i:nth-child(2){animation:mini-swap-right .82s ease-in-out 1}
 

@@ -2,7 +2,7 @@ function renderVariables(frame){
   const lesson=lessonDetails[currentLesson];let items=[];
   if(extraLessonDetails[currentLesson])items=frame.vars||[];
   else if(lesson.kind==='loop')items=[['i',frame.phase==='setup'?'—':frame.i,'Chỉ số ô hiện tại',frame.phase==='initialize'||frame.phase==='condition'||frame.phase==='increment'],['a[i]',frame.phase==='setup'||frame.i>=dataValues.length?'—':dataValues[frame.i],'Giá trị tại ô đang xét',frame.phase==='body'],['total',frame.sum,'Tổng đã cộng đến bước này',true]];
-  if(lesson.kind==='bubble')items=frame.vars||[['i',frame.i??'—','Lượt ngoài đang chạy',frame.i!==null&&frame.i!==undefined],['j',frame.j??'—','Vị trí trong lượt',frame.j!==null&&frame.j!==undefined],['a[j], a[j+1]',frame.pair?`${frame.arr[frame.pair[0]]}, ${frame.arr[frame.pair[1]]}`:'—','Cặp liền kề đang xét',!!frame.pair],['đổi chỗ',frame.swaps,'Tổng số lần hoán đổi',true]];
+  if(lesson.kind==='bubble')items=frame.vars||[['i',frame.i??'—','Lượt ngoài đang chạy',frame.i!==null&&frame.i!==undefined],['j',frame.j??'—','Vị trí trong lượt',frame.j!==null&&frame.j!==undefined],['cặp kề',frame.pair?`${frame.arr[frame.pair[0]]}, ${frame.arr[frame.pair[1]]}`:'—','a[j], a[j+1]',!!frame.pair],['số đổi',frame.swaps,'Tổng số lần hoán đổi',true]];
   if(lesson.kind==='selection'){const descending=sortDirectionFor(currentLesson)==='desc',extreme=descending?'max':'min';items=[['i',frame.i??'—',`Lượt đang cố định phần tử ${descending?'lớn nhất':'nhỏ nhất'}`,frame.i!==null&&frame.i!==undefined],['j',frame.j??'—','Ứng viên đang quét',frame.j!==null&&frame.j!==undefined],[`${extreme}Index`,frame.minIndex??'—',`Chỉ số ${descending?'lớn nhất':'nhỏ nhất'} hiện tại`,frame.minIndex!==null&&frame.minIndex!==undefined]];}
   if(lesson.kind==='insertion')items=[['i',frame.keyIndex??'—','Vị trí lấy key',frame.keyIndex!==null&&frame.keyIndex!==undefined],['key',frame.heldKey??'—','Giá trị đang được giữ',frame.heldKey!==null&&frame.heldKey!==undefined],['dịch',frame.shifts??0,'Số lần dịch sang phải',true]];
   if(lesson.kind==='factorial')items=[['n',frame.stack?.at(-1)??dataValues[0]??1,'Lời gọi đang ở đỉnh',true],['kết quả',frame.returns?.at(-1)??'đang chờ','Giá trị trả về',false],['độ sâu',frame.stack?.length??0,'Số lời gọi đang chờ',true]];
@@ -19,13 +19,13 @@ function makeArrayModel(values,activeIndex,extras={}){
   const consoleOutput=extras.consoleOutput===undefined?'':`<div class="loop-console-output" aria-label="Kết quả in ra màn hình"><small>STDOUT · cout</small><code>${escapeHtml(extras.consoleOutput)}</code></div>`;
   const transferX=((Math.max(0,Math.min(extras.transferIndex,n-1))+.5)/Math.max(1,n))*100;
   const transfer=extras.transfer!==undefined?`<svg class="transfer-arc" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="transfer-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="currentColor"/></marker></defs><path d="M ${transferX} 31 C ${transferX} 48, 52 58, 50 78" marker-end="url(#transfer-arrow)"/></svg><div class="falling-token" style="--token-x:${transferX}%">${escapeHtml(extras.transfer)}</div>`:'';
-  return `<div class="array-model" style="--array-size:${n}">${loopTrack}${pointer}${cells}${transfer}${consoleOutput}${bowl}</div>`;
+  return `<div class="array-model${loop?' loop-accumulation-model':''}" style="--array-size:${n}">${loopTrack}${pointer}${cells}${transfer}${consoleOutput}${bowl}</div>`;
 }
 
 function renderExtraStage(kind,frame){
   const s=frame.scene||{};
   if(kind==='pointer')return `<div class="memory-scene"><div class="scene-label">BẢN ĐỒ Ô NHỚ</div><div class="memory-cells"><div class="memory-cell ${s.target==='x'?'memory-active':''} ${s.write?'memory-written':''}"><small>0x100</small><b>${s.x}</b><span>biến x</span></div><div class="memory-cell ${s.target==='y'?'memory-active':''}"><small>0x200</small><b>${s.y}</b><span>biến y</span></div></div><div class="pointer-connector ${s.target?'connected':''}" style="--pointer-shift:${s.target==='x'?'-82px':s.target==='y'?'82px':'0px'}"><span>p = ${s.target?'0x'+(s.target==='x'?'100':'200'):'nullptr'}</span><b>↓</b><small>${s.target?`trỏ tới ${s.target}`:'chưa có địa chỉ'}</small></div><div class="pointer-memory-note"><code>*p</code><span>${s.target?`đọc/ghi giá trị ${s.target}`:'chưa thể dereference'}</span></div></div>`;
-  if(kind==='queue')return `<div class="queue-scene"><div class="scene-label">HÀNG ĐỢI FIFO</div><div class="queue-direction"><span>ĐẦU · FRONT</span><span>CUỐI · BACK</span></div><div class="queue-track"><span class="queue-cap">◀</span>${s.items.map((v,i)=>`<div class="queue-item ${i===0?'queue-front':''} ${i===s.items.length-1?'queue-back':''}"><b class="object-value-layer">${v}</b></div>`).join('')||'<div class="queue-empty">hàng đang rỗng</div>'}<span class="queue-cap">▶</span></div><div class="queue-motion"><span class="motion-arrow">${s.leave?'←':'→'}</span><b>${s.leave?`POP ${s.leave}`:s.enter?`PUSH ${s.enter}`:'đầu vào trước · lấy ra trước'}</b></div></div>`;
+  if(kind==='queue')return `<div class="queue-scene"><div class="scene-label">HÀNG ĐỢI FIFO</div><div class="queue-scrollport"><div class="queue-scroll-content"><div class="queue-direction"><span>ĐẦU · FRONT</span><span>CUỐI · BACK</span></div><div class="queue-track" data-scroll-edge="${s.enter?'back':'front'}"><span class="queue-cap">◀</span>${s.items.map((v,i)=>`<div class="queue-item ${i===0?'queue-front':''} ${i===s.items.length-1?'queue-back':''}"><b class="object-value-layer">${v}</b></div>`).join('')||'<div class="queue-empty">hàng đang rỗng</div>'}<span class="queue-cap">▶</span></div></div></div><div class="queue-scroll-hint" aria-hidden="true">Vuốt ngang để xem hết hàng</div><div class="queue-motion"><span class="motion-arrow">${s.leave?'←':'→'}</span><b>${s.leave?`POP ${s.leave}`:s.enter?`PUSH ${s.enter}`:'đầu vào trước · lấy ra trước'}</b></div></div>`;
   if(kind==='linkedlist'){
     const nodes=s.nodes||[],detached=Boolean(s.detached),addedIndex=Number.isInteger(s.addedIndex)?s.addedIndex:-1,inserted=addedIndex>=0;
     const visited=new Set(s.visited||[]),target=s.addedNext==='nullptr'||s.addedNext===undefined?'nullptr':`node 2 = ${s.addedNext}`;
@@ -150,7 +150,8 @@ function renderSortStage(frame,kind){
     const baseHeight=v===null?34:8+(v-min)/(max-min||1)*164;
     const heightPercent=v===null?18:(baseHeight/172)*100;
     const tokenId=frame.ids?.[i]??(v===null?(kind==='insertion'?'insertion-hole':`hole-${i}`):i);
-    return `<div class="sort-bar-wrap ${v===null?'has-hole':''}" data-slot="${i}"><div class="sort-bar ${classes}" data-sort-value="${v===null?'hole':v}" data-token-id="${tokenId}" style="--bar-height:${heightPercent.toFixed(3)}%"><b>${v===null?'':v}</b></div><small class="sort-index-label">a<span>[${i}]</span></small></div>`;
+    const indexLabel=kind==='bubble'||kind==='selection'||kind==='insertion'?`<small class="sort-index-label" aria-label="a[${i}]">a<span>${i}</span></small>`:`<small class="sort-index-label">a<span>[${i}]</span></small>`;
+    return `<div class="sort-bar-wrap ${v===null?'has-hole':''}" data-slot="${i}"><div class="sort-bar ${classes}" data-sort-value="${v===null?'hole':v}" data-token-id="${tokenId}" style="--bar-height:${heightPercent.toFixed(3)}%"><b>${v===null?'':v}</b></div>${indexLabel}</div>`;
   }).join('');
   const label=kind==='bubble'?'ĐƯỜNG SO SÁNH · CẶP LIỀN KỀ':kind==='selection'?`ĐƯỜNG QUÉT · TÌM ${extremeName.toUpperCase()}`:'';
   const annotation=frame.summary||frame.label;
@@ -159,6 +160,8 @@ function renderSortStage(frame,kind){
 }
 
 function renderStage(frame,{animate=true}={}){
+  const oldFibScroll=$('#model-stage .recursion-tree-scroll');
+  const oldFibScrollLeft=oldFibScroll&&oldFibScroll.scrollWidth>oldFibScroll.clientWidth?oldFibScroll.scrollLeft:null;
   const kind=lessonDetails[currentLesson].kind;let stage='';
   if(extraLessonDetails[currentLesson])stage=renderExpansionStage(kind,frame)||renderExtraStage(kind,frame);
   else if(kind==='loop'){
@@ -176,11 +179,15 @@ function renderStage(frame,{animate=true}={}){
     const returnFooter=returned?'Giá trị gửi về: '+returned.value:'n được giữ lại trong từng khung lời gọi';
     stage='<div class="recursion-model factorial-recursion-model"><div class="call-stack-model"><span class="stack-direction">STACK · LỜI GỌI CHỜ</span>'+stackContents+'</div><div class="return-path factorial-return-path"><span>'+(returned?'↗':'↘')+'</span><b>'+escapeHtml(returnTitle)+'</b><small>'+escapeHtml(returnDetail)+'</small><strong>'+escapeHtml(returnFooter)+'</strong></div></div>';
   }else{
-    const stack=frame.stack||[];stage=`<div class="stack-model"><div class="stack-column"><span class="stack-top-label">TOP ${stack.length?'▼':'·'}</span><div class="stack-blocks">${stack.slice().reverse().map((v,i)=>`<div class="stack-block ${i===0?'top-block':''}"><span class="object-value-layer">${v}</span></div>`).join('')||'<div class="empty-stack">đang rỗng</div>'}</div><div class="stack-base"></div></div><div class="stack-explanation"><span class="stack-action-icon">${frame.summary.startsWith('POP')?'↓':frame.summary.startsWith('PUSH')?'↑':'↕'}</span><b>${escapeHtml(frame.summary)}</b><small>Vào sau · lấy ra trước</small><div class="token-row">${dataValues.map(v=>`<i>${v}</i>`).join('')}</div></div></div>`;
+    const stack=frame.stack||[],stackAction=frame.phase==='push'?'↑':frame.phase==='pop'?'↓':frame.summary.startsWith('PUSH')?'↑':frame.summary.startsWith('POP')?'↓':'↕';stage=`<div class="stack-model"><div class="stack-column"><span class="stack-top-label">TOP ${stack.length?'▼':'·'}</span><div class="stack-blocks">${stack.slice().reverse().map((v,i)=>`<div class="stack-block ${i===0?'top-block':''}"><span class="object-value-layer">${v}</span></div>`).join('')||'<div class="empty-stack">đang rỗng</div>'}</div><div class="stack-base"></div></div><div class="stack-explanation"><span class="stack-action-icon">${stackAction}</span><b>${escapeHtml(frame.summary)}</b><small>Vào sau · lấy ra trước</small><div class="token-row">${dataValues.map(v=>`<i>${v}</i>`).join('')}</div></div></div>`;
   }
   updateStageWithMotion($('#model-stage'),stage,kind,frame,{animate});
   const stageRoot=$('#model-stage'),isComplete=stepIndex>=getLessonSteps().length-1;
   if(currentLesson==='fibonacci'){
+    const scrollport=stageRoot.querySelector('.recursion-tree-scroll'),denseTree=scrollport?.querySelector('.fib-recursion-tree[data-tree-density="dense"]');
+    if(denseTree&&window.matchMedia('(max-width:480px)').matches){
+      scrollport.scrollLeft=oldFibScrollLeft??Math.max(0,(scrollport.scrollWidth-scrollport.clientWidth)/2);
+    }
     const viewport=stageRoot.querySelector('.recursion-tree-viewport'),svg=viewport?.querySelector('.fib-recursion-tree'),box=svg?.viewBox?.baseVal,rect=viewport?.getBoundingClientRect();
     if(rect?.width>0&&rect?.height>0&&box&&(Math.abs(rect.width-box.width)>1||Math.abs(rect.height-box.height)>1)){
       const renderedStep=stepIndex;
@@ -269,6 +276,10 @@ function fitStageObjectGroups(root=$('#model-stage')){
     const slotWidth=Math.min(72,(available-(count-1)*gap)/count);
     group.style.setProperty('--sort-value-size',`${Math.max(11,Math.min(20,slotWidth*.38))}px`);
     group.style.setProperty('--sort-index-size',`${Math.max(8.5,Math.min(10.5,slotWidth*.28))}px`);
+    group.querySelectorAll('.sort-bar:not(.bar-hole)').forEach(bar=>{
+      const value=bar.querySelector('b');
+      bar.classList.toggle('bar-value-above',!!value&&bar.getBoundingClientRect().height<value.getBoundingClientRect().height+3);
+    });
   });
   root.querySelectorAll('.two-sum-array[data-count]').forEach(group=>{
     const count=Math.max(1,Number.parseInt(group.dataset.count,10)||1);
@@ -299,30 +310,49 @@ function fitStageObjectGroups(root=$('#model-stage')){
     holder.style.setProperty('--key-holder-left',`${boundedCenter}px`);
   });
   root.querySelectorAll('.queue-track').forEach(track=>{
-    const count=track.querySelectorAll('.queue-item').length;
-    if(!count)return;
+    const inputCapacity=Math.max(1,dataValues.length);
     const queueGap=Math.min(8,Math.max(2,available*.006));
     const trackEnds=46;
-    const width=Math.min(available,count*62+(count+1)*queueGap+trackEnds);
-    const itemWidth=Math.max(0,(width-trackEnds-(count+1)*queueGap)/count);
+    const width=Math.min(available,inputCapacity*62+(inputCapacity+1)*queueGap+trackEnds);
+    const longestValue=Math.max(1,...dataValues.map(value=>String(value).length));
+    const minimumItemWidth=Math.max(32,longestValue*7.5+10);
+    const itemWidth=Math.max(minimumItemWidth,(width-trackEnds-(inputCapacity+1)*queueGap)/inputCapacity);
+    const contentWidth=Math.max(width,inputCapacity*itemWidth+(inputCapacity+1)*queueGap+trackEnds);
+    const scene=track.closest('.queue-scene');
+    const scrollport=track.closest('.queue-scrollport');
+    scene?.classList.toggle('queue-overflowing',contentWidth>width+1);
+    scene?.style.setProperty('--queue-content-width',`${contentWidth}px`);
+    scrollport?.style.setProperty('--queue-track-width',`${width}px`);
     track.style.setProperty('--queue-track-width',`${width}px`);
     track.style.setProperty('--queue-gap',`${queueGap}px`);
     track.style.setProperty('--queue-item-size',`${itemWidth}px`);
-    track.style.setProperty('--queue-value-size',`${Math.max(10,Math.min(17,itemWidth*.28))}px`);
+    track.style.setProperty('--queue-item-height',`${Math.max(34,Math.min(58,itemWidth))}px`);
+    track.style.setProperty('--queue-value-size',`${Math.max(12,Math.min(17,itemWidth*.28))}px`);
     track.style.setProperty('--queue-track-height',`${Math.max(55,Math.min(84,itemWidth+22))}px`);
+    if(scrollport){
+      scrollport.scrollLeft=0;
+      const backItem=track.dataset.scrollEdge==='back'?track.querySelector('.queue-item.queue-back'):null;
+      if(backItem){
+        const itemCount=track.querySelectorAll('.queue-item').length;
+        if(contentWidth>width+1&&itemCount>=inputCapacity)scrollport.scrollLeft=scrollport.scrollWidth;
+        else{
+          const itemRect=backItem.getBoundingClientRect(),portRect=scrollport.getBoundingClientRect();
+          if(itemRect.right>portRect.right)scrollport.scrollLeft+=itemRect.right-portRect.right;
+        }
+      }
+    }
   });
   root.querySelectorAll('.stack-blocks').forEach(column=>{
-    const count=column.querySelectorAll('.stack-block').length;
-    if(!count)return;
-    const blockGap=count>9?2:6;
+    const inputCapacity=Math.max(1,dataValues.length);
+    const blockGap=inputCapacity>9?2:6;
     const maxHeight=Math.max(150,Math.min(250,contentHeight-65));
-    const desiredHeight=count*34+(count-1)*blockGap+16;
+    const desiredHeight=inputCapacity*34+(inputCapacity-1)*blockGap+16;
     const stackHeight=Math.min(maxHeight,Math.max(130,desiredHeight));
-    const blockHeight=Math.max(11,(stackHeight-16-(count-1)*blockGap)/count);
+    const blockHeight=Math.max(11,(stackHeight-16-(inputCapacity-1)*blockGap)/inputCapacity);
     column.style.setProperty('--stack-height',`${stackHeight}px`);
     column.style.setProperty('--stack-gap',`${blockGap}px`);
     column.style.setProperty('--stack-block-height',`${blockHeight}px`);
-    column.style.setProperty('--stack-value-size',`${Math.max(9.5,Math.min(13,blockHeight*.68))}px`);
+    column.style.setProperty('--stack-value-size',`${Math.max(10.5,Math.min(13,blockHeight*.72))}px`);
   });
   root.querySelectorAll('.linked-row').forEach(row=>{
     const chain=row.querySelector('.linked-chain');
@@ -331,16 +361,16 @@ function fitStageObjectGroups(root=$('#model-stage')){
     const nodes=items.filter(node=>node.classList.contains('linked-node'));
     if(!items.length||!nodes.length)return;
     const rowWidth=Math.min(available,row.clientWidth||available),dense=items.length+2>9;
-    const rowGap=dense?4:Math.min(12,Math.max(8,rowWidth*.012));
+    const rowGap=dense?4:Math.min(12,Math.max(4,rowWidth*.012));
     const chainWidth=Math.max(0,rowWidth-4);
-    const minNodeWidth=42;
+    const scene=row.closest('.linked-scene'),detachedNode=scene?.querySelector('.linked-detached .linked-node');
+    const maxValueChars=Math.max(1,...nodes.map(node=>node.querySelector('b')?.textContent?.length||1),detachedNode?.querySelector('b')?.textContent?.length||1);
+    const minNodeWidth=Math.max(64,maxValueChars*6.2+34);
     const columns=Math.max(1,Math.min(items.length+2,Math.floor((chainWidth+rowGap)/(minNodeWidth+rowGap))));
     const nodeWidth=Math.min(88,(chainWidth-(columns-1)*rowGap)/columns);
     const nodeHeight=dense?Math.max(30,Math.min(65,nodeWidth*.74)):Math.max(42,Math.min(65,nodeWidth*.74));
-    const nextWidth=Math.max(21,Math.min(30,nodeWidth*.46));
-    const scene=row.closest('.linked-scene'),detachedNode=scene?.querySelector('.linked-detached .linked-node');
-    const maxValueChars=Math.max(1,...nodes.map(node=>node.querySelector('b')?.textContent?.length||1),detachedNode?.querySelector('b')?.textContent?.length||1);
-    const valueFont=Math.max(dense?7.5:12,Math.min(17,nodeWidth*.25,(nodeWidth-nextWidth-4)/(maxValueChars*.62)));
+    const nextWidth=Math.max(26,Math.min(30,nodeWidth*.46));
+    const valueFont=Math.max(10,Math.min(17,nodeWidth*.25,(nodeWidth-nextWidth-4)/(maxValueChars*.62)));
     const fittedChainWidth=columns*nodeWidth+(columns-1)*rowGap;
     chain.style.setProperty('--linked-chain-width',`${fittedChainWidth}px`);
     row.style.setProperty('--linked-row-gap',`${rowGap}px`);
@@ -348,17 +378,17 @@ function fitStageObjectGroups(root=$('#model-stage')){
     chain.style.setProperty('--linked-node-width',`${nodeWidth}px`);
     chain.style.setProperty('--linked-node-height',`${nodeHeight}px`);
     chain.style.setProperty('--linked-next-width',`${nextWidth}px`);
-    chain.style.setProperty('--linked-label-height',`${dense?Math.max(11,Math.min(16,nodeHeight*.32)):Math.max(14,Math.min(20,nodeHeight*.3))}px`);
+    chain.style.setProperty('--linked-label-height',`${Math.max(14,Math.min(20,nodeHeight*.3))}px`);
     chain.style.setProperty('--linked-gap',`${rowGap}px`);
     chain.style.setProperty('--linked-value-size',`${valueFont}px`);
-    chain.style.setProperty('--linked-meta-size',`${dense?Math.max(7,Math.min(8.5,nodeWidth*.2)):Math.max(8.5,Math.min(9.5,nodeWidth*.12))}px`);
+    chain.style.setProperty('--linked-meta-size','10px');
 
     if(detachedNode){
       detachedNode.style.width=`${nodeWidth}px`;detachedNode.style.height=`${nodeHeight}px`;detachedNode.style.minWidth=`${nodeWidth}px`;
       detachedNode.style.flex=`0 0 ${nodeWidth}px`;detachedNode.style.gridTemplateColumns=`minmax(0, 1fr) ${nextWidth}px`;
-      detachedNode.style.gridTemplateRows=`minmax(0, 1fr) ${Math.max(11,Math.min(16,nodeHeight*.32))}px`;
+      detachedNode.style.gridTemplateRows=`minmax(0, 1fr) ${Math.max(14,Math.min(20,nodeHeight*.3))}px`;
       detachedNode.style.setProperty('--linked-value-size',`${valueFont}px`);
-      detachedNode.style.setProperty('--linked-meta-size',`${dense?Math.max(7,Math.min(8.5,nodeWidth*.2)):Math.max(8.5,Math.min(9.5,nodeWidth*.12))}px`);
+      detachedNode.style.setProperty('--linked-meta-size','10px');
     }
 
     if(currentLesson==='linkedlist'&&window.innerWidth<=800&&workbench){
@@ -436,7 +466,12 @@ function fitStageObjectGroups(root=$('#model-stage')){
     const cols=Math.max(1,Number.parseInt(grid.style.getPropertyValue('--pattern-cols'),10)||1);
     const cellGap=Math.min(8,Math.max(4,available*.008));
     const widthCell=(available-(cols-1)*cellGap)/cols;
-    const heightCell=(contentHeight-56-(rows-1)*cellGap)/rows;
+    const scene=grid.closest('.pattern-scene');
+    const nestedLabel=scene?.matches('.nested-loops-pattern-scene, .rectangle-pattern-scene, .inverted-triangle-pattern-scene, .pyramid-pattern-scene, .diamond-pattern-scene, .hollow-square-pattern-scene, .x-pattern-scene, .right-triangle-pattern-scene, .inverted-pyramid-pattern-scene, .hollow-diamond-pattern-scene, .butterfly-pattern-scene, .checkerboard-pattern-scene, .floyd-pattern-scene, .number-triangle-pattern-scene')?scene.querySelector('.scene-label'):null;
+    const nestedLabelReserve=nestedLabel&&getComputedStyle(nestedLabel).position!=='absolute'
+      ?nestedLabel.getBoundingClientRect().height+(parseFloat(getComputedStyle(scene).rowGap||getComputedStyle(scene).gap)||0)
+      :0;
+    const heightCell=(contentHeight-56-(rows-1)*cellGap-nestedLabelReserve)/rows;
     const cellSize=Math.max(8,Math.min(112,widthCell,heightCell));
     grid.style.setProperty('--pattern-cell-size',`${cellSize}px`);
     grid.style.setProperty('--pattern-cell-gap',`${cellGap}px`);
@@ -472,11 +507,19 @@ function fitStageObjectGroups(root=$('#model-stage')){
   });
 }
 
+let complexityGraphCompactViewport=typeof matchMedia==='function'&&matchMedia('(max-width: 560px)').matches;
 const stageObjectResizeObserver=new ResizeObserver(()=>{
   fitStageObjectGroups();
   if(currentLesson==='fibonacci'){
     const frame=getLessonSteps()[stepIndex];
     if(frame)renderStage(frame,{animate:false});
+  }else if(currentLesson==='complexity-basics'){
+    const compact=matchMedia('(max-width: 560px)').matches;
+    if(compact!==complexityGraphCompactViewport){
+      complexityGraphCompactViewport=compact;
+      const frame=getLessonSteps()[stepIndex];
+      if(frame)renderStage(frame,{animate:false});
+    }
   }
 });
 stageObjectResizeObserver.observe($('#model-stage'));
@@ -677,6 +720,7 @@ function getLegendMarkup(kind){
   const neutral='<span><i class="legend-dot lavender"></i>Chưa xét</span>';
   const legends={
     loop:[primary,'<span><i class="legend-dot secondary"></i>Giá trị đang chuyển</span>','<span><i class="legend-dot confirmed"></i>Đã cộng vào total</span>'],
+    ioPipeline:[primary,'<span><i class="legend-dot secondary"></i>Đường cin / cout đang dùng</span>','<span><i class="legend-dot confirmed"></i>Dữ liệu đã đọc / đã in</span>',neutral],
     bubble:[primary,secondary,confirmed],
     selection:['<span><i class="legend-dot primary"></i>Ứng viên / ô tham gia đổi chỗ</span>',minimum,'<span><i class="legend-dot confirmed"></i>Mỗi lượt tìm xong sẽ cố định một ô xanh lá</span>',neutral],
     factorial:[primary,secondary,confirmed],
@@ -693,7 +737,8 @@ function getLegendMarkup(kind){
     condition:[primary,secondary,'<span><i class="legend-dot confirmed"></i>Nhánh được chọn</span>'],
     binary:[primary,secondary,confirmed],
     tree:[primary,secondary,confirmed],
-    oop:[primary,secondary,confirmed]
+    oop:[primary,secondary,confirmed],
+    operatorBench:[primary,'<span><i class="legend-dot secondary"></i>Giá trị đang chuyển tới ô nhớ</span>','<span><i class="legend-dot confirmed"></i>Kết quả đã lưu</span>',neutral]
   };
   return (legends[kind]||[primary,secondary,confirmed,neutral]).join('');
 }
@@ -757,7 +802,21 @@ function assignMotionKeys(root,kind){
   mark('.sort-tree-node','sort-tree-node',el=>el.dataset.nodeId);
   mark('.sort-live-cell','sort-live-cell',el=>el.dataset.tokenId??el.dataset.index);
   mark('.pattern-cell','pattern-cell',el=>el.dataset.patternCell);
+  mark('.new-substring-pattern-cell','substring-pattern',el=>el.dataset.patternIndex);
   mark('.divisor-card','divisor',el=>el.dataset.divisor);
+  mark('.new-switch-motion-token','switch-motion',el=>el.dataset.motionId);
+  mark('.new-switch-output-token','switch-output',()=>0);
+  mark('.new-do-while-motion-token','do-while-motion',el=>el.dataset.motionId);
+  mark('.new-edit-distance-motion-token','edit-distance-motion',el=>el.dataset.motionId);
+  mark('.new-lesson-motion-token','new-lesson-motion',el=>el.dataset.motionId);
+  mark('.summary-motion-token','summary-value',el=>el.dataset.motionId);
+  mark('.cast-token,.cast-output-token','cast-motion',el=>el.dataset.motionId);
+  mark('.precedence-motion-token','precedence-motion',el=>el.dataset.motionId);
+  mark('.scope-motion-token','scope-motion',el=>el.dataset.motionId);
+  mark('.typed-memory-token','typed-memory',el=>el.dataset.memoryId);
+  mark('.typed-output-token','typed-output',el=>el.dataset.outputIndex);
+  mark('.operator-operand','operator-operand',el=>el.dataset.operatorOperand);
+  mark('.operator-register','operator-register',el=>el.dataset.operatorRegister);
 }
 
 function animateSortTokenMorph(sourceElement,targetElement,sourceRect,targetRect,direction,sourceSnapshot=null){
@@ -855,7 +914,63 @@ function animatePrimeDivisorTest(root,sourceSnapshot,divisor,remainder,duration)
   };
 }
 
+let complexityGraphMotionFrame=0;
+let complexityGraphMotionToken=0;
+
+function cancelComplexityGraphMotion(){
+  complexityGraphMotionToken++;
+  if(complexityGraphMotionFrame)cancelAnimationFrame(complexityGraphMotionFrame);
+  complexityGraphMotionFrame=0;
+}
+
+function settleComplexityGraphMarker(marker,progress){
+  if(!progress)return;
+  const end=progress.getPointAtLength(progress.getTotalLength());
+  marker.setAttribute('cx',end.x.toFixed(2));marker.setAttribute('cy',end.y.toFixed(2));
+  marker.classList.remove('is-traveling');marker.classList.add('is-complete');
+  progress.classList.remove('is-traveling');progress.classList.add('is-complete');
+  progress.style.removeProperty('stroke-dasharray');progress.style.removeProperty('stroke-dashoffset');
+}
+
+function animateComplexityGraphMarker(root,{animate=true}={}){
+  const marker=root.querySelector('.complexity-point.is-traveling');
+  if(!marker)return;
+  const id=marker.dataset.curveId;
+  const progress=root.querySelector(`[data-complexity-progress="${id}"]`);
+  if(!progress)return;
+  if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches){settleComplexityGraphMarker(marker,progress);return;}
+  const total=progress.getTotalLength();
+  if(!total){settleComplexityGraphMarker(marker,progress);return;}
+  const start=progress.getPointAtLength(0),end=progress.getPointAtLength(total),duration=Math.max(340,Math.min(900,(Number(playbackDelay)||1250)*.72));
+  let low=0,high=total;
+  marker.setAttribute('cx',start.x.toFixed(2));marker.setAttribute('cy',start.y.toFixed(2));
+  progress.style.strokeDasharray=`${total}`;progress.style.strokeDashoffset=`${total}`;
+  const token=complexityGraphMotionToken,started=performance.now();
+  const tick=now=>{
+    if(token!==complexityGraphMotionToken||!marker.isConnected||!progress.isConnected)return;
+    const ratio=Math.min(1,(now-started)/duration),targetX=start.x+(end.x-start.x)*ratio;
+    low=0;high=total;
+    for(let i=0;i<12;i++){
+      const middle=(low+high)/2;
+      if(progress.getPointAtLength(middle).x<targetX)low=middle;else high=middle;
+    }
+    const traveled=(low+high)/2,point=progress.getPointAtLength(traveled);
+    marker.setAttribute('cx',point.x.toFixed(2));marker.setAttribute('cy',point.y.toFixed(2));
+    progress.style.strokeDashoffset=`${Math.max(0,total-traveled)}`;
+    if(ratio<1)complexityGraphMotionFrame=requestAnimationFrame(tick);
+    else{
+      marker.setAttribute('cx',end.x.toFixed(2));marker.setAttribute('cy',end.y.toFixed(2));
+      marker.classList.remove('is-traveling');marker.classList.add('is-complete');
+      progress.classList.remove('is-traveling');progress.classList.add('is-complete');
+      progress.style.removeProperty('stroke-dasharray');progress.style.removeProperty('stroke-dashoffset');
+      complexityGraphMotionFrame=0;
+    }
+  };
+  complexityGraphMotionFrame=requestAnimationFrame(tick);
+}
+
 function updateStageWithMotion(root,markup,kind,frame={},options={}){
+  cancelComplexityGraphMotion();
   // Cancel only the previous frame's motion. The next frame must still animate
   // from the last visible token position when a key morph is interrupted.
   const inFlightSortToken=kind==='insertion'?document.querySelector('.sort-token-ghost'):null;
@@ -869,6 +984,7 @@ function updateStageWithMotion(root,markup,kind,frame={},options={}){
   const hasPrevious=previous.length>0,previousByKey=new Map(previous.map(item=>[item.key,item]));
   root.innerHTML=markup;assignMotionKeys(root,kind);fitStageObjectGroups(root);
   keepHanoiCurrentCallVisible(root);
+  if(currentLesson==='complexity-basics')animateComplexityGraphMarker(root,{animate:options.animate!==false});
   if(options.animate===false||!hasPrevious||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const duration=Math.max(520,Math.min(920,(Number(playbackDelay)||1250)*.62));
   const nextElements=[...root.querySelectorAll('[data-motion-key]')];
@@ -897,8 +1013,9 @@ function updateStageWithMotion(root,markup,kind,frame={},options={}){
     }
   }
   const focusedSelector='.array-cell.current,.array-cell.comparing,.array-cell.secondary,.sort-bar.is-examined,.held-sort-key.is-examined,.char-cell.char-primary,.char-cell.char-secondary,.graph-node.node-current,.tree-node.tree-current,.fib-call-node.is-active,.binary-cell.mid-cell,.memory-cell.memory-active,.linked-node.node-focus,.dp-item.item-active,.dp-cell-active,.concept-card.concept-active,.sort-tree-node.is-active,.sort-live-cell.is-current,.queen-square.queen-latest,.student-object.object-active,.pattern-cell.pattern-current,.matrix-cell.matrix-current';
-        previous.filter(item=>!nextKeys.has(item.key)&&item.element.matches('.queen-piece,.call-frame,.hanoi-call-frame,.hanoi-pending-call,.stack-block,.queue-item,.linked-node,.branch-token')).forEach(item=>{
+        previous.filter(item=>!nextKeys.has(item.key)&&item.element.matches('.queen-piece,.call-frame,.hanoi-call-frame,.hanoi-pending-call,.stack-block,.queue-item,.linked-node,.branch-token,.scope-visible-name')).forEach(item=>{
     const ghost=item.element.cloneNode(true),rect=item.rect;
+    if(ghost.matches('.scope-visible-name'))ghost.setAttribute('aria-hidden','true');
     Object.assign(ghost.style,{position:'fixed',left:`${rect.left}px`,top:`${rect.top}px`,width:`${rect.width}px`,height:`${rect.height}px`,margin:'0',zIndex:'9999',pointerEvents:'none',willChange:'translate,opacity'});
     document.body.append(ghost);
     const horizontal=ghost.matches('.queue-item,.linked-node')?-18:0;
@@ -912,9 +1029,54 @@ function updateStageWithMotion(root,markup,kind,frame={},options={}){
     // target chase the token and reads as two competing animations.
     if(kind==='insertion'&&element.matches('.key-holder'))return;
     if(!old){
-      if(element.matches('.queue-item'))element.animate([{opacity:0,translate:'24px 0px'},{opacity:1,translate:'0px 0px'}],{duration:Math.min(620,duration),easing:'ease-out'});
+      if(currentLesson==='precedence'&&element.matches('.precedence-motion-token')){
+        const sourceRegister=element.dataset.sourceRegister,source=sourceRegister?root.querySelector(`.precedence-register[data-register-id="${sourceRegister}"] .precedence-motion-token`):null;
+        if(source){
+          const from=source.getBoundingClientRect(),to=element.getBoundingClientRect(),x=from.left+from.width/2-to.left-to.width/2,y=from.top+from.height/2-to.top-to.height/2,lift=Math.max(4,Math.min(10,Math.hypot(x,y)*.035)),delay=Number(element.dataset.outputIndex||0)*90;
+          element.animate([{translate:`${x}px ${y}px`,opacity:0,offset:0},{translate:`${x*.5}px ${y*.5-lift}px`,opacity:.8,offset:.52},{translate:'0px 0px',opacity:1,offset:1}],{duration:Math.max(560,Math.min(760,duration*.72)),delay,easing:'cubic-bezier(.32,.04,.22,1)'});
+        }else element.animate([{opacity:0},{opacity:1}],{duration:Math.min(420,duration),easing:'ease-out'});
+      }
+      else if(currentLesson==='scope'&&element.matches('.scope-motion-token')){
+        if(element.matches('.scope-output-token')){
+          const slot=element.dataset.sourceSlot,source=slot?root.querySelector(`.scope-memory-slot[data-scope-memory="${slot}"] .scope-value-token:not(.is-expired)`):null;
+          if(source){
+            const from=source.getBoundingClientRect(),to=element.getBoundingClientRect(),x=from.left+from.width/2-to.left-to.width/2,y=from.top+from.height/2-to.top-to.height/2,lift=Math.max(5,Math.min(12,Math.hypot(x,y)*.045)),delay=Number(element.dataset.outputIndex||0)*80;
+            element.animate([{translate:`${x}px ${y}px`,opacity:0,offset:0},{translate:`${x*.5}px ${y*.5-lift}px`,opacity:.88,offset:.56},{translate:'0px 0px',opacity:1,offset:1}],{duration:Math.max(540,Math.min(720,duration*.72)),delay,easing:'cubic-bezier(.27,.05,.22,1)'});
+          }else element.animate([{opacity:0},{opacity:1}],{duration:Math.min(360,duration),easing:'ease-out'});
+        }else element.animate([{opacity:0},{opacity:1}],{duration:Math.min(360,duration),easing:'ease-out'});
+      }
+      else if(currentLesson==='base-summary'&&element.matches('.summary-motion-token'))element.animate([{opacity:0},{opacity:1}],{duration:Math.min(360,duration),easing:'ease-out'});
+      else if(currentLesson==='edit-distance'&&element.matches('.new-edit-distance-motion-token'))element.animate([{opacity:0},{opacity:1}],{duration:Math.min(240,duration),easing:'ease-out'});
+      else if(element.matches('.queue-item'))element.animate([{opacity:0,translate:'24px 0px'},{opacity:1,translate:'0px 0px'}],{duration:Math.min(620,duration),easing:'ease-out'});
+      else if(element.matches('.cast-output-token')){
+        const slot=element.dataset.sourceSlot,source=slot?root.querySelector(`[data-cast-slot="${slot}"] .cast-slot-value .cast-token`):null;
+        if(source){
+          const from=source.getBoundingClientRect(),to=element.getBoundingClientRect(),x=from.left+from.width/2-to.left-to.width/2,y=from.top+from.height/2-to.top-to.height/2;
+          const lift=Math.max(7,Math.min(15,Math.hypot(x,y)*.07));
+          element.animate([{translate:`${x}px ${y}px`,opacity:.25,offset:0},{translate:`${x*.5}px ${y*.5-lift}px`,opacity:.8,offset:.52},{translate:'0px 0px',opacity:1,offset:1}],{duration:Math.max(520,Math.min(760,duration*.72)),easing:'cubic-bezier(.32,.04,.22,1)'});
+        }else element.animate([{opacity:0},{opacity:1}],{duration:Math.min(420,duration),easing:'ease-out'});
+      }
+      else if(currentLesson==='casts'&&element.matches('.cast-token'))element.animate([{opacity:0},{opacity:1}],{duration:Math.min(420,duration),easing:'ease-out'});
+      else if(element.matches('.operator-transfer-token')){
+        const origin=root.querySelector('.operator-result-origin');
+        if(origin){
+          const originRect=origin.getBoundingClientRect(),targetRect=element.getBoundingClientRect();
+          const startX=originRect.left+originRect.width/2-(targetRect.left+targetRect.width/2);
+          const startY=originRect.top+originRect.height/2-(targetRect.top+targetRect.height/2);
+          const lift=Math.max(7,Math.min(16,Math.hypot(startX,startY)*.08));
+          element.animate([{translate:`${startX}px ${startY}px`,offset:0},{translate:`${startX*.5}px ${startY*.5-lift}px`,offset:.5},{translate:'0px 0px',offset:1}],{duration:Math.max(580,Math.min(800,duration)),easing:'cubic-bezier(.32,.04,.22,1)'});
+        }
+      }
       else if(element.matches('.queen-piece,.call-frame,.hanoi-call-frame,.hanoi-pending-call,.stack-block'))element.animate([{opacity:0,translate:'0px -18px'},{opacity:1,translate:'0px 0px'}],{duration:Math.min(560,duration),easing:'cubic-bezier(.2,.72,.25,1)'});
       else if(element.matches('.linked-node,.student-object,.dp-item'))element.animate([{opacity:0,translate:'0px 12px'},{opacity:1,translate:'0px 0px'}],{duration:Math.min(560,duration),easing:'cubic-bezier(.2,.72,.25,1)'});
+      else if(element.matches('.operator-output-token')){
+        const outputDelay=Number(element.dataset.outputIndex||0)*72;
+        element.animate([{opacity:0},{opacity:1}],{duration:Math.min(480,duration),delay:outputDelay,easing:'cubic-bezier(.2,.72,.25,1)'});
+      }
+      else if(element.matches('.new-switch-motion-token,.new-switch-output-token,.new-do-while-motion-token,.new-lesson-motion-token')){
+        const outputDelay=currentLesson==='variables'&&element.matches('.typed-output-token')?Number(element.dataset.outputIndex||0)*72:0;
+        element.animate([{opacity:0,scale:.76},{opacity:1,scale:1}],{duration:Math.min(480,duration),delay:outputDelay,easing:'cubic-bezier(.2,.72,.25,1)'});
+      }
       return;
     }
     const dx=old.rect.left-rect.left,dy=old.rect.top-rect.top;
@@ -934,6 +1096,9 @@ function updateStageWithMotion(root,markup,kind,frame={},options={}){
     const translateChanged=Math.abs(oldTranslate.x-targetTranslate.x)>1||Math.abs(oldTranslate.y-targetTranslate.y)>1;
     const focusOnlyShift=!isMazeCell&&sameLayout&&((stateChanged&&wasFocused!==focusedNow)||translateChanged);
     const startX=targetTranslate.x+dx,startY=targetTranslate.y+dy,endX=targetTranslate.x,endY=targetTranslate.y;
+    if(currentLesson==='scope'&&element.matches('.scope-value-token.is-expired')&&!old.element.matches('.scope-value-token.is-expired')){
+      element.animate([{opacity:1,translate:'0px 0px'},{opacity:.38,translate:'0px -3px'}],{duration:380,easing:'ease-out'});
+    }
     if(focusOnlyShift){
       const focusDuration=focusedNow?Math.min(660,Math.max(500,duration*.82)):460;
       element.animate([
@@ -945,6 +1110,46 @@ function updateStageWithMotion(root,markup,kind,frame={},options={}){
       if(kind==='condition'&&element.matches('.branch-token')){
         const moveDuration=frame.scene?.phase==='route-mid'?760:640;
         element.animate([{translate:`${startX}px ${startY}px`},{translate:`${endX}px ${endY}px`}],{duration:moveDuration,easing:'cubic-bezier(.34,.05,.2,1)'});
+      }else if(currentLesson==='precedence'&&element.matches('.precedence-motion-token')){
+        const lift=Math.max(4,Math.min(10,Math.hypot(layoutDx,layoutDy)*.035));
+        element.animate([{translate:`${startX}px ${startY}px`,offset:0},{translate:`${(startX+endX)*.5}px ${(startY+endY)*.5-lift}px`,offset:.52},{translate:`${endX}px ${endY}px`,offset:1}],{duration:Math.max(580,Math.min(800,duration*.76)),easing:'cubic-bezier(.32,.04,.22,1)'});
+      }else if(currentLesson==='scope'&&element.matches('.scope-visible-name')){
+        element.animate([{translate:`${startX}px ${startY}px`},{translate:`${endX}px ${endY}px`}],{duration:Math.max(420,Math.min(540,duration*.54)),easing:'cubic-bezier(.4,0,.2,1)'});
+      }else if(currentLesson==='scope'&&element.matches('.scope-motion-token')){
+        const lift=Math.max(5,Math.min(12,Math.hypot(layoutDx,layoutDy)*.045));
+        element.animate([{translate:`${startX}px ${startY}px`,offset:0},{translate:`${(startX+endX)*.5}px ${(startY+endY)*.5-lift}px`,offset:.55},{translate:`${endX}px ${endY}px`,offset:1}],{duration:Math.max(540,Math.min(740,duration*.72)),easing:'cubic-bezier(.27,.05,.22,1)'});
+      }else if(currentLesson==='base-summary'&&element.matches('.summary-motion-token')){
+        const lift=Math.max(8,Math.min(15,Math.hypot(layoutDx,layoutDy)*.075));
+        element.animate([{translate:`${startX}px ${startY}px`,offset:0},{translate:`${(startX+endX)*.5}px ${(startY+endY)*.5-lift}px`,offset:.52},{translate:`${endX}px ${endY}px`,offset:1}],{duration:Math.max(560,Math.min(740,duration*.72)),easing:'cubic-bezier(.3,.04,.2,1)'});
+      }else if((currentLesson==='switch-case'&&element.matches('.new-switch-motion-token'))||(currentLesson==='do-while'&&element.matches('.new-do-while-motion-token'))){
+        const lift=Math.max(12,Math.min(28,Math.hypot(dx,dy)*.14));
+        element.animate([
+          {translate:`${startX}px ${startY}px`,offset:0},
+          {translate:`${(startX+endX)*.5}px ${(startY+endY)*.5-lift}px`,offset:.52},
+          {translate:`${endX}px ${endY}px`,offset:1}
+        ],{duration:Math.max(580,Math.min(820,duration)),easing:'cubic-bezier(.34,.05,.2,1)'});
+      }else if(currentLesson==='variables'&&element.matches('.typed-memory-token')){
+        const lift=Math.min(6,Math.max(2,Math.abs(dy)*.035));
+        element.animate([
+          {translate:`${startX}px ${startY}px`,offset:0},
+          {translate:`${(startX+endX)*.5}px ${(startY+endY)*.5-lift}px`,offset:.52},
+          {translate:`${endX}px ${endY}px`,offset:1}
+        ],{duration:Math.max(560,Math.min(780,duration)),easing:'cubic-bezier(.28,.04,.22,1)'});
+      }else if(currentLesson==='casts'&&element.matches('.cast-token')){
+        const lift=Math.max(6,Math.min(13,Math.hypot(dx,dy)*.07));
+        element.animate([{translate:`${startX}px ${startY}px`,offset:0},{translate:`${(startX+endX)*.5}px ${(startY+endY)*.5-lift}px`,offset:.52},{translate:`${endX}px ${endY}px`,offset:1}],{duration:Math.max(560,Math.min(780,duration*.74)),easing:'cubic-bezier(.31,.04,.22,1)'});
+      }else if(currentLesson==='edit-distance'&&element.matches('.new-edit-distance-motion-token')){
+        element.animate([
+          {translate:`${startX}px ${startY}px`,offset:0},
+          {translate:`${endX}px ${endY}px`,offset:1}
+        ],{duration:Math.max(400,Math.min(640,duration*.7)),easing:'cubic-bezier(.22,.68,.28,1)'});
+      }else if(element.matches('.new-lesson-motion-token')){
+        const lift=Math.max(8,Math.min(20,Math.hypot(dx,dy)*.11));
+        element.animate([
+          {translate:`${startX}px ${startY}px`,offset:0},
+          {translate:`${(startX+endX)*.5}px ${(startY+endY)*.5-lift}px`,offset:.52},
+          {translate:`${endX}px ${endY}px`,offset:1}
+        ],{duration:Math.max(520,Math.min(760,duration)),easing:'cubic-bezier(.34,.05,.2,1)'});
       }else if(kind==='insertion'&&element.matches('.held-sort-key')&&old.element.matches('.sort-bar')){
         animateSortTokenMorph(old.element,element,old.rect,rect,'take',old);
       }else if(kind==='insertion'&&element.matches('.sort-bar')&&old.element.matches('.held-sort-key')){

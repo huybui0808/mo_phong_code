@@ -20,7 +20,6 @@ const lessonPreviewOverrides={
   'dfs':{caption:'DFS · ĐI SÂU RỒI QUAY LUI',art:'<div class="mini-specific mini-dfs-exact"><div class="mini-specific-row"><i>A</i><span>→</span><i>B</i><span>→</span><i class="focus">D</i><span>↩</span><i>C</i></div><b>thứ tự thăm: A → B → D → C</b><small>stack lưu các đỉnh còn chờ</small></div>'},
   'pointer':{caption:'p = nullptr → &x · *p SỬA x · RỒI TRỎ SANG y',art:'<div class="mini-specific mini-pointer-route"><div class="mini-specific-row"><i>x = 5</i><i>y = 9</i><span>·</span><i>p = nullptr</i></div><div class="mini-specific-row"><i>p = &amp;x</i><span>→</span><i class="focus">*p = 8 · x = 8</i></div><div class="mini-specific-row"><i>p = &amp;y</i><span>→</span><i>*p đọc 9</i></div></div>'},
   'knapsack':{caption:'DP BA LÔ · capacity = 5 · KẾT QUẢ 7',art:'<div class="mini-specific mini-knapsack-dp"><small>dp[c] · c = 0…5</small><div class="mini-specific-grid"><i>0</i><i>0</i><i>3</i><i>4</i><i>5</i><i class="focus">7</i></div><b>dp[5] = 7 · chọn món 2kg + 3kg</b></div>'},
-  'knapsack-classic':{caption:'BA LÔ 5kg · CHỌN MÓN 2kg VÀ 3kg',art:'<div class="mini-specific mini-knapsack-classic"><div class="mini-specific-row"><i class="chosen">2kg · 3đ</i><i class="chosen">3kg · 4đ</i></div><div class="mini-specific-row"><i class="soft">4kg · 5đ</i><small>không vừa khi ghép</small></div><b>tổng 5kg · giá trị tối đa 7</b></div>'},
   'doubly-linked-list':{caption:'CHÈN 6 · SỬA prev VÀ next Ở HAI PHÍA',art:'<div class="mini-specific mini-doubly-exact"><div class="mini-specific-row"><i>3</i><span>⇄</span><i class="focus">6</i><span>⇄</span><i>8</i></div><small>3 ⇄ 8 · nút 6 được nối vào giữa</small></div>'},
   'graph':{caption:'BFS · LAN THEO TỪNG LỚP',art:'<div class="mini-specific mini-bfs"><div class="mini-specific-row"><i class="focus">A</i><span>→</span><i>B</i><i>C</i></div><div class="mini-specific-row"><i>D</i><i>E</i><i>F</i><small>lớp kế tiếp</small></div><b>queue: B, C → D, E, F</b></div>'},
   'precedence':{caption:'NHÂN TRƯỚC · CỘNG SAU',art:'<div class="mini-specific mini-precedence"><div class="mini-specific-row"><i>2</i><b>+</b><i class="focus">3 × 4</i><b>=</b><i>14</i></div><div class="mini-specific-row"><i>(2 + 3) × 4</i><b>=</b><i>20</i><small>ngoặc đổi thứ tự</small></div></div>'},
@@ -81,9 +80,9 @@ function renderLessonPreview(item){
   else if(id==='quick-sort'){family='quick-sort';caption='PIVOT → PHÂN HOẠCH';}
   else if(id==='sorting-comparison'){family='sort';caption='SO SÁNH CÁCH SẮP XẾP';}
   else if(id==='hanoi'){family='hanoi';caption='NHẤC → CHUYỂN → HẠ';}
-  else if(id==='palindrome'){family='string';caption='CHỮ / SỐ → HAI ĐẦU → GIỮA';}
+  else if(['palindrome','char-frequency','anagram','substring-search'].includes(id)){family='string';caption='KÝ TỰ → SO SÁNH / ĐẾM';}
   else if(id==='queens'){family='board';caption='THỬ NƯỚC → QUAY LUI';}
-  else if(['graph','grid','dfs','connected-components','dijkstra','mst-prim','graph-representation'].includes(id)){family='graph';caption='NÚT → CẠNH → DUYỆT';}
+  else if(['graph','grid','dfs','connected-components','dijkstra','mst-prim','graph-representation','kruskal-dsu','topological-sort'].includes(id)){family='graph';caption='NÚT → CẠNH → DUYỆT';}
   else if(id==='binary'){family='binary';caption='left · mid · right → THU NỬA DÃY';}
   else if(id==='two-sum'){family='two-sum';caption='HAI CON TRỎ → SO TỔNG';}
   else if(id==='linear-search'){family='linear-search';caption='SO TỪNG Ô → DỪNG KHI KHỚP';}
@@ -93,7 +92,7 @@ function renderLessonPreview(item){
   else if(['tree','bst-search','heap-priority'].includes(id)){family='tree';caption='GỐC → NHÁNH → NÚT';}
   else if(['pointer','pointer-deref','reference-function','pointer-swap','dynamic-array','memory-lifetime'].includes(id)){family='memory';caption='ĐỊA CHỈ → Ô NHỚ';}
   else if(['stack','queue','linkedlist','doubly-linked-list'].includes(id)){family='linear';caption=id.includes('queue')?'FIFO · VÀO SAU / RA TRƯỚC':'THÊM → LẤY / NỐI';}
-  else if(['knapsack','knapsack-classic','coin-change','lis','lcs'].includes(id)||chapter==='graphs'&&kind==='conceptLab'){family='dp';caption='BÀI TOÁN → BẢNG GIÁ TRỊ';}
+  else if(['knapsack','coin-change','lis','lcs','edit-distance'].includes(id)||chapter==='graphs'&&kind==='conceptLab'&&!['kruskal-dsu','topological-sort'].includes(id)){family='dp';caption='BÀI TOÁN → BẢNG GIÁ TRỊ';}
   else if(['condition','break-continue'].includes(id)){family='branch';caption='ĐIỀU KIỆN → NHÁNH';}
   else if(['oop','oop-summary','polymorphism','encapsulation-inheritance'].includes(id)){family='oop';caption='KHUÔN LỚP → ĐỐI TƯỢNG';}
   else if(id==='multiplication-table'||id==='matrix'||id==='nested-loops'||kind==='pattern'||kind==='matrixLab'){family='matrix';caption='HÀNG × CỘT → Ô';}

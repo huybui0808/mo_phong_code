@@ -81,34 +81,49 @@
 @media (max-width: 800px) {
   .concept-lab-scene.sort-compare-scene { gap: 6px; padding: 4px 2px; }
   .sort-compare-intro { gap: 3px; }
-  .sort-compare-kicker { font-size: 8px; }
+  .sort-compare-kicker { font-size: 9px; }
   .sort-compare-intro .concept-heading { font-size: 15px; }
-  .sort-compare-intro p { font-size: 9px; line-height: 1.2; }
+  .sort-compare-intro p { font-size: 10px; line-height: 1.2; }
   .sort-compare-card { padding: 6px; gap: 4px; }
-  .sort-compare-card-head h4 { font-size: 10px; }
-  .sort-compare-big-o { padding: 3px 5px; font-size: 8px; }
-  .sort-compare-pointer-row { min-height: 20px; padding: 3px 5px; font-size: 8px; }
-  .sort-compare-memory { font-size: 7px; }
+  .sort-compare-card-head h4 { font-size: 11px; }
+  .sort-compare-big-o { padding: 3px 5px; font-size: 10px; }
+  .sort-compare-pointer-row { min-height: 20px; padding: 3px 5px; font-size: 10px; }
+  .sort-compare-memory { font-size: 10px; }
   .sort-compare-cell { grid-template-rows: 18px 36px 12px; gap: 2px; }
-  .compare-marker { min-width: 12px; padding: 2px; font-size: 7px; }
+  .compare-marker { min-width: 12px; padding: 2px; font-size: 9.5px; }
   .compare-cell-body { border-radius: 6px; }
   .compare-cell-body b { font-size: 14px; }
-  .sort-compare-cell > small { font-size: 7px; }
+  .sort-compare-cell > small { font-size: 10px; }
+  .sort-compare-held-key span,
+  .compare-hole-label { font-size: 10px; }
   .sort-compare-action { min-height: 49px; padding: 5px 6px; gap: 3px; }
-  .sort-compare-action > b { font-size: 9px; }
-  .sort-compare-action > span { font-size: 8px; line-height: 1.25; }
-  .sort-compare-action code { font-size: 7px; }
-  .sort-compare-metrics { font-size: 7px; }
-  .sort-compare-metrics b { font-size: 9px; }
+  .sort-compare-action > b { font-size: 10px; }
+  .sort-compare-action > span { font-size: 10px; line-height: 1.25; }
+  .sort-compare-action code { font-size: 10px; }
+  .sort-compare-metrics { font-size: 10px; }
+  .sort-compare-metrics b { font-size: 10px; }
   .sort-compare-progress { height: 3px; }
   .sort-compare-footer { display: none; }
 }
 
 @media (max-width: 560px) {
-  .sort-compare-cards { grid-template-columns: repeat(3, minmax(0, 86%)); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding-bottom: 4px; }
-  .sort-compare-card { scroll-snap-align: center; }
+  .sort-compare-cards { display: flex; align-items: stretch; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 0 4px 6px; }
+  .sort-compare-card { flex: 0 0 86%; scroll-snap-align: center; }
   .sort-compare-card { padding: 9px; gap: 7px; }
   .sort-compare-cell { grid-template-rows: 23px 42px 14px; }
   .sort-compare-intro p { font-size: 10px; }
   .sort-compare-footer { align-items: flex-start; flex-direction: column; }
+  #view-simulation:has(.sort-compare-scene) .model-caption { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
+}
+
+@media (min-width: 801px) and (max-width: 1050px) {
+  #view-simulation .model-stage#model-stage:has(.sort-compare-scene) { min-height: 550px; height: auto; }
+}
+
+@media (min-width: 561px) and (max-width: 800px) {
+  #view-simulation .model-stage#model-stage:has(.sort-compare-scene) { min-height: 410px; height: auto; }
+}
+
+@media (min-width: 1051px) and (max-width: 1800px) and (max-height: 800px) {
+  #view-simulation .model-stage#model-stage:has(.sort-compare-scene) { min-height: 460px; height: auto; }
 }

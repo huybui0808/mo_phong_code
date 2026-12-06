@@ -2,14 +2,21 @@ const MAX_SEQUENCE_ITEMS=15;
 
 function buildLessonTabs(){
   const select=$('#lesson-picker'),tabs=$('#lesson-tabs');
-  const selected=select.value||'loop';select.innerHTML=Object.entries(lessonDetails).map(([id,lesson])=>`<option value="${escapeHtml(id)}">${escapeHtml(lesson.title)}</option>`).join('');select.value=lessonDetails[selected]?selected:'loop';
-  const count=Object.keys(lessonDetails).length,approximateCount='80+';
+  const selected=select.value||'loop',assigned=new Set();
+  const groups=chapterData.map(chapter=>({title:chapter.title,lessons:chapter.lessons.flatMap(id=>{
+    if(!lessonDetails[id]||assigned.has(id))return[];
+    assigned.add(id);return[{id,lesson:lessonDetails[id]}];
+  })})).filter(group=>group.lessons.length);
+  const unassigned=Object.keys(lessonDetails).filter(id=>!assigned.has(id));
+  if(unassigned.length)groups.push({title:'Chưa xếp chủ đề',lessons:unassigned.map(id=>({id,lesson:lessonDetails[id]}))});
+  select.innerHTML=groups.map(group=>`<optgroup label="${escapeHtml(group.title)}">${group.lessons.map(({id,lesson})=>`<option value="${escapeHtml(id)}">${escapeHtml(lesson.title)}</option>`).join('')}</optgroup>`).join('');select.value=lessonDetails[selected]?selected:'loop';
+  const count=Object.keys(lessonDetails).length,approximateCount=count>=90?'90+':'80+';
   $('#lesson-picker-count').textContent=`${approximateCount} mô phỏng`;
   $('#lesson-menu-count').textContent=`${approximateCount} bài tương tác`;
   $('#simulation-library-note').textContent=`${approximateCount} bài có mô phỏng từng bước; thư viện hiển thị số lượng chính xác.`;
   const homeCount=$('#home-simulation-count');if(homeCount)homeCount.textContent=approximateCount;
   const libraryCount=$('#library-ready-count');if(libraryCount)libraryCount.textContent=count;
-  tabs.innerHTML=[...select.options].map(option=>`<button type="button" class="lesson-tab" data-lesson-tab="${escapeHtml(option.value)}" aria-pressed="false">${escapeHtml(option.textContent)}</button>`).join('');
+  tabs.innerHTML=groups.map(group=>`<div class="lesson-chapter-heading" role="heading" aria-level="3"><span>${escapeHtml(group.title)}</span><small>${group.lessons.length} bài</small></div>${group.lessons.map(({id,lesson})=>`<button type="button" class="lesson-tab" data-lesson-tab="${escapeHtml(id)}" aria-pressed="false">${escapeHtml(lesson.title)}</button>`).join('')}`).join('');
   tabs.addEventListener('click',event=>{const button=event.target.closest('[data-lesson-tab]');if(button)setLesson(button.dataset.lessonTab);});
 }
 
@@ -35,6 +42,13 @@ function getDatasetConfig(lesson=lessonDetails[currentLesson]){
   if(lesson.kind==='condition')return{type:'scalar',label:'Điểm score đang dùng',min:0,max:100,placeholder:'Ví dụ: 82'};
   return{type:'none'};
 }
+function validateStringTarget(raw){
+  const parts=String(raw??'').split(';').map(part=>part.trim());
+  if(parts.length!==2)return{ok:false,message:'Nhập chuỗi cần đếm; rồi đúng một ký tự mục tiêu. Ví dụ: ABAA; A'};
+  if(!/^[A-Za-z0-9]{1,12}$/.test(parts[0]))return{ok:false,message:'Chuỗi cần đếm phải có 1–12 ký tự chữ hoặc số ASCII.'};
+  if(!/^[A-Za-z0-9]$/.test(parts[1]))return{ok:false,message:'Ký tự mục tiêu cần đúng một ký tự chữ hoặc số ASCII.'};
+  return{ok:true,values:parts,message:`Hợp lệ · ${parts[0].length} ký tự và mục tiêu ${parts[1]}.`};
+}
 function validateConfiguredNumbers(raw,config=getDatasetConfig()){
   if(config.type==='string'){
     const value=String(raw??'').trim();
@@ -42,6 +56,7 @@ function validateConfiguredNumbers(raw,config=getDatasetConfig()){
     return{ok:true,values:[value],message:`Hợp lệ · chuỗi có ${value.length} ký tự chữ/số.`};
   }
   if(config.type==='string-pair')return validateStringPair(raw);
+  if(config.type==='string-target')return validateStringTarget(raw);
   if(config.type==='coin-change'){
     const parts=raw.split(';');if(parts.length!==2)return{ok:false,message:'Nhập số tiền; rồi các mệnh giá. Ví dụ: 6; 1, 3, 4'};
     if(!/^\d+$/.test(parts[0].trim()))return{ok:false,message:'Số tiền cần là số nguyên từ 0 đến 12.'};
@@ -82,6 +97,46 @@ function validateConfiguredNumbers(raw,config=getDatasetConfig()){
 }
 function setDatasetMessage(message,isError=false){$('#dataset-feedback').textContent=message;$('#dataset-feedback').classList.toggle('error',isError);}
 function getDatasetScenarioPresets(id=currentLesson){
+  if(id==='variables')return[
+    {label:'Tuổi phổ biến · 18',input:'18'},
+    {label:'Biên nhỏ · 0',input:'0'}
+  ];
+  if(id==='io')return[
+    {label:'Đọc tuổi · 18',input:'18'},
+    {label:'Biên nhỏ · 0',input:'0'}
+  ];
+  if(id==='casts')return[
+    {label:'Chia hết · 8 và 2',input:'8, 2'},
+    {label:'Có phần lẻ · 11 và 4',input:'11, 4'}
+  ];
+  if(id==='scope')return[
+    {label:'Hai giá trị khác nhau',input:'42, 77'},
+    {label:'Mẫu cơ bản · 60 và 90',input:'60, 90'}
+  ];
+  if(id==='base-summary')return[
+    {label:'Đơn giá 20 · 4 món',input:'20, 4'},
+    {label:'Số lượng bằng 0',input:'12, 0'}
+  ];
+  if(id==='switch-case')return[
+    {label:'Khớp case 2',input:'2'},
+    {label:'Đi vào default',input:'9'}
+  ];
+  if(id==='do-while')return[
+    {label:'Dừng sau thân đầu tiên',input:'1'},
+    {label:'Chạy nhiều lượt',input:'5'}
+  ];
+  if(id==='char-frequency')return[
+    {label:'Đếm chữ A trong ABAA',input:'ABAA; A'},
+    {label:'Đếm chữ N trong BANANA',input:'BANANA; N'}
+  ];
+  if(id==='anagram')return[
+    {label:'Cùng tần suất · LISTEN / SILENT',input:'LISTEN; SILENT'},
+    {label:'Khác tần suất · APPLE / PLEAT',input:'APPLE; PLEAT'}
+  ];
+  if(id==='substring-search')return[
+    {label:'Tìm thấy · BANANA / ANA',input:'BANANA; ANA'},
+    {label:'Không có mẫu · BANANA / Z',input:'BANANA; Z'}
+  ];
   if(id==='complexity-basics')return[
     {label:'n nhỏ · 4 phần tử',input:'4'},
     {label:'Mẫu đang dùng · n = 8',input:'8'},
@@ -182,7 +237,7 @@ function getDatasetScenarioPresets(id=currentLesson){
       {label:'Kích thước lớn nhất · n = 10',input:'10'}
     ].filter(item=>{const value=Number(item.input);return value>=minimum&&value<=maximum;});
   }
-  if(id==='knapsack'||id==='knapsack-classic')return[
+  if(id==='knapsack')return[
     {label:'Vừa khít · hai món tổng khối lượng đúng 5',input:'5; 2:3, 3:4, 4:5'},
     {label:'Một món nặng hơn sức chứa',input:'4; 5:9, 2:3, 3:4'},
     {label:'Nhiều món · chọn giá trị tối ưu',input:'8; 2:3, 3:4, 4:6, 5:8'}
@@ -274,4 +329,4 @@ function syncDatasetScenarioPicker(){
   if(directionWrap)directionWrap.hidden=!isSorting;
   if(direction&&isSorting)direction.value=sortDirectionFor(currentLesson);
 }
-function syncDatasetInput(){const config=getDatasetConfig();if(config.type==='string')$('#dataset-input').value=stringInput;else if(config.type==='string-pair')$('#dataset-input').value=(stringPairInput[currentLesson]||['ABCD','ACD']).join('; ');else if(config.type==='array-target'||config.type==='sorted-target')$('#dataset-input').value=`${dataValues.slice(0,-1).join(', ')}; ${dataValues.at(-1)}`;else if(config.type==='knapsack')$('#dataset-input').value=`${dataValues[0]}; ${Array.from({length:Math.floor((dataValues.length-1)/2)},(_,i)=>`${dataValues[1+i*2]}:${dataValues[2+i*2]}`).join(', ')}`;else if(config.type==='coin-change')$('#dataset-input').value=`${dataValues[0]}; ${dataValues.slice(1).join(', ')}`;else $('#dataset-input').value=dataValues.join(', ');}
+function syncDatasetInput(){const config=getDatasetConfig();if(config.type==='string')$('#dataset-input').value=stringInput;else if(config.type==='string-pair'||config.type==='string-target')$('#dataset-input').value=(stringPairInput[currentLesson]||['ABCD','ACD']).join('; ');else if(config.type==='array-target'||config.type==='sorted-target')$('#dataset-input').value=`${dataValues.slice(0,-1).join(', ')}; ${dataValues.at(-1)}`;else if(config.type==='knapsack')$('#dataset-input').value=`${dataValues[0]}; ${Array.from({length:Math.floor((dataValues.length-1)/2)},(_,i)=>`${dataValues[1+i*2]}:${dataValues[2+i*2]}`).join(', ')}`;else if(config.type==='coin-change')$('#dataset-input').value=`${dataValues[0]}; ${dataValues.slice(1).join(', ')}`;else $('#dataset-input').value=dataValues.join(', ');}

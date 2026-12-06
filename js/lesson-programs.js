@@ -68,12 +68,30 @@ function completeLessonProgram(id, snippet, values = [], inputText = '') {
       return { lines: [...prefix, ...snippet, ...suffix], offset: prefix.length };
     }
     case 'oop': return simple(['#include <iostream>', '#include <string>']);
-    case 'variables': return simple(headers, [], ['    cout << age << \' \' << height << \' \' << grade << \' \' << boolalpha << passed << \'\\n\';']);
-    case 'io': return simple(headers);
-    case 'casts': return simple(headers, [], ['    cout << whole << \' \' << exact << \' \' << pi << \'\\n\';']);
-    case 'precedence': return simple(headers, [], ['    cout << x << \' \' << y << \'\\n\';']);
-    case 'scope': return simple(headers);
-    case 'base-summary': return simple(headers);
+    case 'variables': {
+      const prefix = [...headers, 'using namespace std;', 'int main() {'];
+      return { lines: [...prefix, ...snippet, '}'], offset: prefix.length };
+    }
+    case 'io': {
+      const prefix = [...headers, 'using namespace std;', 'int main() {'];
+      return { lines: [...prefix, ...snippet, '}'], offset: prefix.length };
+    }
+    case 'casts': {
+      const prefix = [...headers, 'using namespace std;', 'int main() {'];
+      return { lines: [...prefix, ...snippet, '}'], offset: prefix.length };
+    }
+    case 'precedence': {
+      const prefix = [...headers, 'using namespace std;', 'int main() {'];
+      return { lines: [...prefix, ...snippet, '}'], offset: prefix.length };
+    }
+    case 'scope': {
+      const prefix=[...headers,'using namespace std;','int main() {'];
+      return {lines:[...prefix,...snippet,'}'],offset:prefix.length};
+    }
+    case 'base-summary': {
+      const prefix = [...headers, 'using namespace std;', 'int main() {'];
+      return { lines: [...prefix, ...snippet, '}'], offset: prefix.length };
+    }
     case 'backtracking-basics': {
       const prefix = ['#include <iostream>', '#include <vector>', 'using namespace std;',
         'vector<int> path;', 'const vector<int> choices{1,2,3};',

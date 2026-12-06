@@ -6,6 +6,10 @@
 .variable-list{gap:4px}
 /* Keep every active variable visible on one line, including four-variable traces. */
 #view-simulation #variable-list{grid-template-columns:repeat(var(--variable-count,3),minmax(0,1fr))}
+@media(max-width:560px){#view-simulation .model-panel:has(.branch-scene) #variable-list{grid-template-columns:minmax(0,.85fr) minmax(0,.85fr) repeat(2,minmax(0,1.15fr))}}
+#view-simulation .model-panel:has(.new-do-while-scene) #variable-list{grid-template-columns:minmax(0,.85fr) minmax(0,.85fr) minmax(0,1.4fr) minmax(0,.9fr)}
+#view-simulation .model-panel:has(.new-do-while-scene) .variable-item strong,
+#view-simulation .model-panel:has(.new-do-while-scene) .variable-item small{font-size:10px}
 .variable-item{min-width:0;padding:4px 6px;border:1px solid var(--ink);border-radius:5px;overflow:hidden}
 .variable-item strong,.variable-item span,.variable-item small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .variable-item strong{font-size:clamp(9px,.8vw,11px)}

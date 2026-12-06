@@ -85,7 +85,7 @@
   align-items: baseline;
   gap: 8px;
   color: #57657d;
-  font: 700 10px/1.25 var(--mono, monospace);
+  font: 700 11px/1.25 var(--mono, monospace);
   letter-spacing: .06em;
 }
 .hanoi-stack-heading b {
@@ -96,15 +96,14 @@
 .hanoi-phase-label {
   min-height: 18px;
   color: #9b6913;
-  font: 750 10px/1.35 var(--mono, monospace);
+  font: 750 11px/1.25 var(--mono, monospace);
 }
 .hanoi-call-stack-list {
   min-height: 0;
-  max-height: 220px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  overflow: auto;
+  gap: 2px;
+  overflow: visible;
   overscroll-behavior: contain;
 }
 .hanoi-call-frame,
@@ -113,13 +112,13 @@
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr);
   align-items: center;
-  gap: 7px;
-  padding: 6px 8px;
+  gap: 5px;
+  padding: 2px 8px;
   border: 1px solid #d7d0c3;
   border-radius: 8px;
   background: #fffaf1;
   color: #35425d;
-  font: 600 10px/1.35 var(--mono, monospace);
+  font: 600 11px/1.15 var(--mono, monospace);
   overflow-wrap: anywhere;
 }
 .hanoi-call-frame > span {
@@ -132,7 +131,7 @@
 .hanoi-call-frame.is-main { border-color: #8bc8b7; background: #e1f2eb; }
 .hanoi-call-frame.is-active { border-color: #d89b1a; background: #f7e8bd; color: #4b3915; }
 .hanoi-pending-call { border-style: dashed; background: #f1ecf8; }
-.hanoi-pending-call > span { color: #66748b; font-size: 9px; }
+.hanoi-pending-call > span { color: #66748b; font-size: 10px; }
 .hanoi-condition {
   display: flex;
   justify-content: space-between;
@@ -143,9 +142,9 @@
   border-radius: 0 7px 7px 0;
   background: #fffaf1;
   color: #44516a;
-  font: 600 10px/1.35 var(--mono, monospace);
+  font: 600 11px/1.2 var(--mono, monospace);
 }
-.hanoi-condition b { color: #5e6571; font: 800 10px var(--sans, system-ui); }
+.hanoi-condition b { color: #5e6571; font: 800 11px var(--sans, system-ui); }
 .hanoi-condition.is-true { border-left-color: #4c9865; background: #e0f1df; }
 .hanoi-condition.is-true b { color: #24653a; }
 .hanoi-condition.is-false { border-left-color: #d3981e; background: #f8edce; }
@@ -155,7 +154,7 @@
   padding-top: 7px;
   border-top: 1px solid #e1d9c9;
   color: #596780;
-  font: 600 10px/1.3 var(--mono, monospace);
+  font: 600 11px/1.2 var(--mono, monospace);
 }
 @media (max-width: 800px) {
   #model-stage .hanoi-visual-layout { grid-template-columns: minmax(0, 1fr) minmax(205px, 240px); gap: 10px; }
@@ -164,7 +163,7 @@
   #model-stage .hanoi-disk { height: min(var(--disk-height-tablet, 24px), 25px); font-size: 11px; }
   #model-stage .hanoi-disk[style*="--disk-width"] { width: min(var(--disk-width-tablet), calc(100cqw - 12px)); }
   #model-stage .hanoi-call-stack { padding: 9px; gap: 6px; }
-  .hanoi-call-stack-list { max-height: 190px; }
+  .hanoi-call-stack-list { max-height: none; }
 }
 @media (max-width: 560px) {
   #view-simulation .model-panel:has(.hanoi-scene) .model-stage { min-height: 345px; }
@@ -174,7 +173,7 @@
   #model-stage .hanoi-pegs { height: clamp(164px, 44vw, 182px); margin-top: 5px; padding-inline: 1px; gap: 4px; }
   #model-stage .hanoi-peg-wrap { width: 31%; max-width: 100px; flex: 0 1 100px; }
   #model-stage .hanoi-peg { height: min(175px, calc(100% - 8px)); bottom: 8px; gap: 2px; }
-  #model-stage .hanoi-disk { height: min(var(--disk-height-compact, 19px), 20px); font-size: 10px; }
+  #model-stage .hanoi-disk { height: min(var(--disk-height-compact, 19px), 20px); font-size: 11px; }
   #model-stage .hanoi-disk[style*="--disk-width"] { width: min(var(--disk-width-compact), calc(100cqw - 12px)); }
   #model-stage .hanoi-footer { top: 2px; gap: 2px; }
   #model-stage .hanoi-call-stack {
@@ -188,9 +187,9 @@
     padding: 6px 8px;
   }
   .hanoi-stack-heading { grid-area: head; }
-  .hanoi-phase-label { grid-area: phase; min-height: 0; font-size: 9px; }
-  .hanoi-condition { grid-area: condition; padding: 3px 6px; font-size: 9px; }
-  .hanoi-condition b { font-size: 9px; }
+  .hanoi-phase-label { grid-area: phase; min-height: 0; font-size: 10px; }
+  .hanoi-condition { grid-area: condition; padding: 3px 6px; font-size: 10px; }
+  .hanoi-condition b { font-size: 10px; }
   .hanoi-call-stack-list {
     grid-area: calls;
     max-height: 29px;
@@ -203,11 +202,23 @@
     flex: 0 0 auto;
     display: flex;
     gap: 5px;
-    padding: 4px 6px;
-    font-size: 9px;
+    padding: 3px 6px;
+    font-size: 10px;
   }
   .hanoi-pending-call { display: none; }
-  .hanoi-move-count { grid-area: count; margin: 0; padding: 3px 0 0; font-size: 9px; }
+  .hanoi-move-count { grid-area: count; margin: 0; padding: 3px 0 0; font-size: 10px; }
+}
+
+/* Give the board caption room on short laptop and desktop windows. */
+@media (min-width: 801px) and (max-width: 1120px) {
+  #view-simulation .workbench:has(.hanoi-scene) {
+    height: max(420px, calc(100dvh - 213px));
+  }
+}
+@media (min-width: 1121px) and (max-width: 1900px) {
+  #view-simulation .workbench:has(.hanoi-scene) {
+    height: max(443px, calc(100dvh - 170px));
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .hanoi-call-frame,

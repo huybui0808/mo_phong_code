@@ -6,13 +6,13 @@
 
 ## Giới thiệu
 
-**Bàn học Code** là website học tập tương tác với 83 bài mô phỏng mẫu. Mỗi bước nối trạng thái của mô hình, giá trị biến, giải thích và dòng mã nguồn đang được minh họa để người học có thể theo dõi luồng thuật toán.
+**Bàn học Code** là website học tập tương tác với 90 bài mô phỏng mẫu. Mỗi bước nối trạng thái của mô hình, giá trị biến, giải thích và dòng mã nguồn đang được minh họa để người học có thể theo dõi luồng thuật toán.
 
 Ứng dụng tập trung vào việc học qua ví dụ và trace dựng sẵn. Đây không phải trình biên dịch C++ tổng quát và không chạy tùy ý mã do người dùng nhập.
 
 ## Tính năng
 
-- Thư viện 83 bài về vòng lặp, sắp xếp, tìm kiếm, mảng, đệ quy, cấu trúc dữ liệu, đồ thị và quy hoạch động.
+- Thư viện 90 bài về vòng lặp, sắp xếp, tìm kiếm, mảng, đệ quy, cấu trúc dữ liệu, đồ thị và quy hoạch động.
 - Điều khiển mô phỏng bằng phát, tạm dừng, lùi, tiến, đặt lại, chọn bước và chỉnh tốc độ.
 - Theo dõi mô hình, biến và dòng lệnh tương ứng với từng bước.
 - Chuyển giữa phần mã C++ và Python trong các bài có hỗ trợ.
