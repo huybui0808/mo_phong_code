@@ -16,6 +16,10 @@
     <link rel="stylesheet" href="css/state-strip.css" />
     <link rel="stylesheet" href="css/navigation-input.css" />
     <link rel="stylesheet" href="css/practice.css" />
+    <link rel="stylesheet" href="css/practice-model.css" />
+    <link rel="stylesheet" href="css/practice-answers.css" />
+    <link rel="stylesheet" href="css/practice-result.css" />
+    <link rel="stylesheet" href="css/practice-responsive.css" />
     <link rel="stylesheet" href="css/loop-sort.css" />
     <link rel="stylesheet" href="css/workbench-layout.css" />
     <link rel="stylesheet" href="css/motion-polish.css?v=20261203-precedence-review1" />
@@ -64,7 +68,7 @@
         <button class="nav-link" data-view="simulation">Mô phỏng</button>
 
         <button class="nav-link" data-view="library">Thư viện bài</button>
-        <button class="nav-link" data-view="practice">Thử viết</button>
+        <button class="nav-link" data-view="practice">Thực hành</button>
         <button class="nav-link" data-view="compare">So sánh</button>
       </nav>
       <div class="settings-control">
@@ -576,7 +580,7 @@
             </div>
             <div class="code-foot">
               <span
-                ><i class="status-dot"></i> Thử tự viết lời giải</span
+                ><i class="status-dot"></i> Thực hành cùng mô phỏng</span
               ><button class="text-button" data-go="practice">
                 Mở phần thử viết →
               </button>
@@ -728,78 +732,125 @@
         aria-labelledby="practice-title"
         hidden
       >
-        <div class="page-heading">
+        <div class="page-heading practice-heading">
           <div>
-            <span class="section-kicker">BÀI TẬP CÓ HƯỚNG DẪN</span>
-            <h1 id="practice-title">Thử viết lời giải</h1>
-            <p>
-              Tự viết lời giải rồi kiểm tra từng yêu cầu. Bảng kiểm nhận diện
-              cấu trúc C++ cơ bản; không biên dịch hay chạy chương trình.
-            </p>
+            <span class="section-kicker">THỰC HÀNH CÙNG MÔ PHỎNG</span>
+            <h1 id="practice-title">Thực hành</h1>
           </div>
-          <span class="mode-pill">THỬ VIẾT C++</span>
+          <p>Đọc trạng thái, dự đoán, nối với code và thử lại bằng dữ liệu khác.</p>
+          <span class="practice-count-pill" id="practice-lesson-count">90 bài</span>
         </div>
-        <div class="practice-layout">
-          <section class="exercise-brief">
-            <span class="exercise-number">BÀI 01 · CƠ BẢN</span>
-            <h2>Tính tổng n số nguyên</h2>
-            <p>
-              Nhập số lượng n, sau đó nhập n số nguyên. Dùng vòng lặp để cộng
-              các số và in tổng.
-            </p>
-            <div class="example-box">
-              <b>Ví dụ</b><code>Input: n=4; các số: 2 5 1 4</code><code>Output: 12</code>
+
+        <div class="practice-shell">
+          <section class="practice-setup" id="practice-setup" aria-labelledby="practice-setup-title">
+            <div class="practice-section-heading">
+              <div>
+                <span class="section-kicker">5 BƯỚC · MỘT MẠCH THỰC HÀNH</span>
+                <h2 id="practice-setup-title">Chọn bài mô phỏng</h2>
+              </div>
             </div>
-            <div class="requirement-list">
-              <h3>Yêu cầu cần có</h3>
-              <p><span>✓</span> Đọc số lượng n và các số cần cộng</p>
-              <p><span>✓</span> Khởi tạo total bằng 0</p>
-              <p><span>✓</span> Lặp n lần và cộng từng số vào total</p>
-              <p><span>✓</span> In total ra kết quả</p>
-            </div>
-            <button class="hint-toggle" id="hint-toggle">
-              Gợi ý từng bước <span>⌄</span>
-            </button>
-            <p class="hint-text" id="hint-text" hidden>
-              Đọc <code>n</code> trước. Sau đó dùng <code>for</code> chạy từ
-              <code>0</code> đến <code>n - 1</code>; trong mỗi lượt đọc một
-              <code>value</code> và cộng vào <code>total</code>.
-            </p>
-          </section>
-          <section class="editor-card">
-            <div class="editor-toolbar">
-              <span><i class="file-dot"></i> solution.cpp</span
-              ><span class="language-tag">C++</span>
-            </div>
-            <label class="sr-only" for="solution-code">Mã lời giải C++</label
-            ><textarea
-              id="solution-code"
-              spellcheck="false"
-              placeholder="Viết lời giải C++ của bạn ở đây..."
-              aria-label="Trình soạn lời giải C++"
-            ></textarea>
-            <div class="editor-actions">
-              <span id="solution-draft-status" aria-live="polite">
-                Bản nháp được lưu tự động trên thiết bị này.
-              </span>
-              <div class="editor-action-buttons">
-                <button class="text-button" id="load-solution-template">
-                  Chèn khung C++
+            <div class="practice-config-grid">
+              <label class="practice-field" for="practice-lesson-select">
+                <span>Bài học</span>
+                <select id="practice-lesson-select" aria-label="Chọn bài thực hành"></select>
+                <small id="practice-lesson-summary">Dữ liệu và câu hỏi bám theo trace thật của bài.</small>
+              </label>
+              <div class="practice-start-cell">
+                <button class="primary-button practice-start-button" id="practice-start" type="button">
+                  <span aria-hidden="true">▶</span> Bắt đầu thực hành
                 </button>
-                <button class="primary-button" id="check-solution">
-                  Kiểm tra lời giải
+                <button class="text-button practice-review-link" id="practice-review-saved" type="button" hidden>
+                  Làm lại các bước sai
                 </button>
               </div>
             </div>
-            <div
-              class="exercise-result"
-              id="exercise-result"
-              role="status"
-              aria-live="polite"
-            >
-              Chưa kiểm tra. Hãy tự viết lời giải rồi chọn “Kiểm tra lời giải”.
+            <p class="practice-setup-note" id="practice-setup-note" role="status" aria-live="polite">
+              Mỗi lượt đi qua 5 bước: đọc trạng thái, dự đoán, tìm dòng code, áp dụng và kiểm thử.
+            </p>
+          </section>
+
+          <section class="practice-session" id="practice-session" hidden aria-labelledby="practice-session-title">
+            <div class="practice-session-top">
+              <div class="practice-session-title">
+                <span class="section-kicker" id="practice-session-kicker">THỰC HÀNH CÙNG MÔ PHỎNG</span>
+                <h2 id="practice-session-title">Đang thực hành</h2>
+              </div>
+              <div class="practice-progress-block" aria-label="Tiến độ năm bước">
+                <div class="practice-progress-copy"><span id="practice-progress-label">Bước 1/5 · Đọc trạng thái</span><span id="practice-progress-percent">0%</span></div>
+                <div class="practice-progress-track"><span id="practice-progress-fill"></span></div>
+                <ol class="practice-step-track" id="practice-step-track" aria-label="Các bước thực hành"></ol>
+              </div>
+              <div class="practice-session-metrics" aria-label="Điểm và chuỗi đúng">
+                <span><small>ĐIỂM</small><b id="practice-points">0</b></span>
+                <span><small>CHUỖI</small><b id="practice-streak">0</b></span>
+              </div>
+              <div class="practice-session-actions">
+                <button class="small-button" id="practice-change" type="button">Đổi bài</button>
+                <button class="small-button quiet" id="practice-exit" type="button">Thoát</button>
+              </div>
             </div>
-            <div class="checklist" id="solution-checklist"></div>
+
+            <div class="practice-task-prompt">
+              <div class="practice-question-kicker-row">
+                <span class="practice-question-type" id="practice-question-type">BƯỚC 1 · ĐỌC TRẠNG THÁI</span>
+                <button class="text-button practice-hint-button" id="practice-hint" type="button">Gợi ý</button>
+              </div>
+              <h3 id="practice-question-title">Đang chuẩn bị bước thực hành…</h3>
+              <p class="practice-question-context" id="practice-question-context"></p>
+            </div>
+
+            <div class="practice-workbench">
+              <section class="model-panel practice-model-panel" aria-label="Trạng thái mô phỏng trong bài thực hành">
+                <div class="panel-topline">
+                  <div><span class="section-kicker">MÔ PHỎNG</span><span class="model-caption" id="practice-model-caption"></span></div>
+                  <span class="step-count" id="practice-model-step"></span>
+                </div>
+                <div class="model-stage practice-model-stage" id="practice-model-stage" aria-live="polite" aria-label="Mô hình mô phỏng theo trace"></div>
+                <div class="practice-frame-explanation" id="practice-frame-explanation"></div>
+              </section>
+
+              <aside class="practice-side-panel">
+                <section class="practice-code-panel" aria-label="Code C++ gắn với mô phỏng">
+                  <div class="practice-side-heading"><span class="section-kicker">CODE LIÊN QUAN</span><span class="practice-code-language">C++17</span></div>
+                  <div class="practice-code-active" id="practice-code-active" aria-label="Dòng C++ của câu hỏi"></div>
+                  <details class="practice-code-details" id="practice-code-details">
+                    <summary>Xem toàn bộ code</summary>
+                    <div class="practice-code-window" id="practice-code-window"></div>
+                  </details>
+                </section>
+
+                <section class="practice-question-card" aria-label="Câu trả lời">
+                  <div class="practice-answer-area" id="practice-answer-area"></div>
+                  <div class="practice-hint-box" id="practice-hint-box" hidden></div>
+                  <div class="practice-feedback" id="practice-feedback" role="status" aria-live="polite"></div>
+                  <div class="practice-question-actions">
+                    <button class="primary-button" id="practice-submit" type="button">Kiểm tra</button>
+                    <button class="primary-button" id="practice-continue" type="button" hidden>Tiếp tục →</button>
+                    <button class="small-button quiet" id="practice-stop-session" type="button">Dừng</button>
+                  </div>
+                  <p class="practice-access-note">Enter để trả lời · Tab để chuyển giữa các lựa chọn</p>
+                </section>
+              </aside>
+            </div>
+          </section>
+
+          <section class="practice-result" id="practice-result" hidden aria-labelledby="practice-result-title">
+            <div class="practice-result-heading">
+              <span class="practice-result-icon" aria-hidden="true">✓</span>
+              <div><span class="section-kicker">KẾT QUẢ THỰC HÀNH</span><h2 id="practice-result-title">Bạn đã hoàn thành bài thực hành</h2><p id="practice-result-summary"></p></div>
+            </div>
+            <div class="practice-result-grid">
+              <div class="practice-result-main"><span>Đúng ngay lần đầu</span><strong id="practice-result-right">0/0</strong><small id="practice-result-accuracy">Độ chính xác 0%</small></div>
+              <div class="practice-result-stat"><span>Điểm</span><b id="practice-result-points">0</b></div>
+              <div class="practice-result-stat"><span>Chuỗi đúng dài nhất</span><b id="practice-result-best">0</b></div>
+              <div class="practice-result-stat"><span>Gợi ý đã dùng</span><b id="practice-result-hints">0</b></div>
+            </div>
+            <div class="practice-stars" id="practice-result-stars" aria-label="Số sao đạt được"></div>
+            <div class="practice-result-actions">
+              <button class="primary-button" id="practice-replay" type="button">Thực hành lại</button>
+              <button class="step-button" id="practice-review-wrong" type="button">Làm lại các bước sai</button>
+              <button class="small-button quiet" id="practice-back-simulation" type="button">Về bài mô phỏng này</button>
+            </div>
           </section>
         </div>
       </section>
@@ -931,6 +982,13 @@
     <script src="js/dataset-controls.js"></script>
     <script src="js/editable-concept-inputs.js?v=20261206-inputs1"></script>
     <script src="js/library.js"></script>
+    <script src="js/practice-engine.js"></script>
+    <script src="js/practice-questions.js"></script>
+    <script src="js/practice-scoring.js"></script>
+    <script src="js/practice-ui.js"></script>
+    <script src="js/practice-render.js"></script>
+    <script src="js/practice-answer.js"></script>
+    <script src="js/practice-session.js"></script>
     <script src="js/practice.js"></script>
     <script src="js/comparison.js"></script>
     <script src="js/main.js"></script>

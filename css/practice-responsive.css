@@ -1,0 +1,184 @@
+@media (max-width: 1050px) {
+  .practice-session-top {
+    grid-template-columns: auto minmax(180px, 1fr) auto;
+    gap: 9px;
+  }
+
+  .practice-session-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+
+  .practice-session-actions button {
+    min-width: 70px;
+  }
+
+  .practice-model-stage {
+    height: 370px;
+  }
+}
+
+@media (max-width: 800px) {
+  .practice-session-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .practice-progress-block {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .practice-session-metrics {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .practice-session-actions {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-content: flex-start;
+  }
+
+  .practice-workbench {
+    grid-template-columns: minmax(0, 1.7fr) minmax(245px, 1fr);
+  }
+
+  .practice-model-stage {
+    height: 345px;
+    min-height: 260px;
+  }
+
+  .practice-step-track li small {
+    font-size: 7px;
+  }
+}
+
+@media (max-width: 680px) {
+  #view-practice .practice-heading {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 8px;
+  }
+
+  #view-practice .practice-heading p {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  #view-practice .practice-heading .practice-count-pill {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .practice-workbench {
+    grid-template-columns: 1fr;
+  }
+
+  .practice-model-stage {
+    height: 330px;
+    min-height: 255px;
+  }
+
+  .practice-side-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-rows: auto;
+    align-items: start;
+  }
+
+  .practice-question-card {
+    min-height: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  #view-practice .practice-heading h1 {
+    font-size: 20px;
+  }
+
+  .practice-setup,
+  .practice-session,
+  .practice-result {
+    padding: 9px;
+  }
+
+  .practice-config-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .practice-start-cell {
+    justify-content: flex-start;
+  }
+
+  .practice-review-link {
+    white-space: normal;
+  }
+
+  .practice-session-top {
+    gap: 7px;
+  }
+
+  .practice-session-title h2 {
+    max-width: 210px;
+    font-size: 14px;
+  }
+
+  .practice-session-metrics {
+    gap: 6px;
+  }
+
+  .practice-session-actions {
+    gap: 5px;
+  }
+
+  .practice-session-actions button {
+    flex: 1 1 auto;
+  }
+
+  .practice-task-prompt {
+    padding: 7px 8px;
+  }
+
+  .practice-task-prompt h3 {
+    font-size: 13px;
+  }
+
+  .practice-model-stage {
+    height: 300px;
+    min-height: 250px;
+  }
+
+  .practice-side-panel {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .practice-step-track {
+    gap: 2px;
+  }
+
+  .practice-step-track li {
+    flex-direction: column;
+    gap: 2px;
+    text-align: center;
+  }
+
+  .practice-step-track li small {
+    max-width: 58px;
+    font-size: 7px;
+  }
+
+  .practice-result-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .practice-result-actions {
+    display: grid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .practice-progress-track span,
+  .practice-answer-option {
+    transition: none;
+  }
+}

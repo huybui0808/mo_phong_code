@@ -1,32 +1,338 @@
-#view-practice .editor-actions {
+#view-practice .practice-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 11px;
 }
 
-#view-practice .editor-action-buttons {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
+#view-practice .practice-heading h1 {
+  margin: 2px 0 0;
+  font-size: 23px;
+}
+
+#view-practice .practice-heading p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.practice-shell {
+  display: grid;
+  gap: 10px;
+}
+
+.practice-setup,
+.practice-session,
+.practice-result {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #d3cec3;
+  border-radius: 11px;
+  background: #fffdf8;
+}
+
+.practice-setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
-#view-practice #solution-draft-status {
-  line-height: 1.45;
+.practice-section-heading,
+.practice-session-top,
+.practice-result-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-@media (max-width: 560px) {
-  #view-practice .editor-actions {
-    align-items: stretch;
-    flex-direction: column;
-  }
+.practice-section-heading h2,
+.practice-session-title h2,
+.practice-result-heading h2 {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-size: 16px;
+}
 
-  #view-practice .editor-action-buttons {
-    justify-content: flex-start;
-  }
+.practice-count-pill,
+.practice-question-type {
+  flex: none;
+  padding: 4px 8px;
+  border: 1px solid #dfd4b8;
+  border-radius: 999px;
+  background: #f5efdf;
+  color: #725f36;
+  font: 600 9px var(--mono);
+}
 
-  #view-practice .editor-action-buttons > button {
-    flex: 1 1 auto;
-    min-height: 38px;
+.practice-config-grid {
+  display: grid;
+  grid-template-columns: minmax(250px, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+
+.practice-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.practice-field select {
+  width: 100%;
+  min-width: 0;
+  height: 37px;
+  padding: 0 10px;
+  border: 1px solid #b9bdc2;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+  font: 500 12px var(--sans);
+}
+
+.practice-field small {
+  min-height: 13px;
+  color: #748097;
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.practice-start-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.practice-start-button {
+  min-height: 37px;
+  padding-inline: 15px;
+  white-space: nowrap;
+}
+
+.practice-review-link {
+  min-height: 30px;
+  white-space: nowrap;
+}
+
+.practice-setup-note {
+  margin: 0;
+  color: #718097;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.practice-session[hidden],
+.practice-result[hidden],
+.practice-setup[hidden] {
+  display: none !important;
+}
+
+.practice-session {
+  display: grid;
+  gap: 9px;
+  padding: 11px;
+}
+
+.practice-session-top {
+  display: grid;
+  grid-template-columns: auto minmax(230px, 1fr) auto auto;
+  align-items: center;
+  gap: 13px;
+}
+
+.practice-session-title h2 {
+  font-size: 15px;
+}
+
+.practice-progress-block {
+  min-width: 0;
+}
+
+.practice-progress-copy {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: #56647a;
+  font: 600 9px var(--mono);
+}
+
+.practice-progress-track {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e4dfd4;
+}
+
+.practice-progress-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--teal);
+  transition: width 180ms ease;
+}
+
+.practice-step-track {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 5px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.practice-step-track li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: #838b99;
+  font-size: 8px;
+}
+
+.practice-step-track li > span {
+  display: grid;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  place-items: center;
+  border: 1px solid #c8c5bd;
+  border-radius: 50%;
+  background: #fffdf8;
+  font: 600 8px var(--mono);
+}
+
+.practice-step-track li small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.practice-step-track li.is-active {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.practice-step-track li.is-active > span {
+  border-color: var(--ink);
+  background: var(--amber-pale);
+}
+
+.practice-step-track li.is-complete {
+  color: #397659;
+}
+
+.practice-step-track li.is-complete > span {
+  border-color: #78a68a;
+  background: #e2f2e7;
+}
+
+.practice-session-metrics {
+  display: flex;
+  gap: 9px;
+}
+
+.practice-session-metrics span,
+.practice-session-metrics small,
+.practice-session-metrics b {
+  display: block;
+}
+
+.practice-session-metrics span {
+  min-width: 38px;
+  padding-left: 8px;
+  border-left: 1px solid #ddd6c8;
+}
+
+.practice-session-metrics small {
+  color: #7b8495;
+  font: 600 8px var(--mono);
+}
+
+.practice-session-metrics b {
+  margin-top: 1px;
+  color: var(--ink);
+  font: 600 13px var(--mono);
+}
+
+.practice-session-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.practice-session-actions button {
+  min-height: 29px;
+  padding: 0 8px;
+  font-size: 10px;
+}
+
+.practice-task-prompt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 2px;
+  padding: 8px 10px;
+  border-top: 1px solid #e4dfd4;
+  border-bottom: 1px solid #e4dfd4;
+  background: #faf7ef;
+}
+
+.practice-question-kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.practice-question-type {
+  padding: 3px 7px;
+  border-color: #d7e1dc;
+  background: #edf5f1;
+  color: #346b5f;
+  font-size: 8px;
+}
+
+.practice-task-prompt h3 {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 1px 0 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.practice-question-context {
+  grid-column: 1;
+  grid-row: 3;
+  margin: 0;
+  color: #67748a;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.practice-hint-button {
+  min-height: 26px;
+  padding: 0 7px;
+  font-size: 10px;
+}
+
+.practice-task-prompt > .practice-hint-button,
+.practice-question-kicker-row .practice-hint-button {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .practice-progress-track span {
+    transition: none;
   }
 }

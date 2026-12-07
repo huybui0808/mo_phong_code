@@ -141,7 +141,6 @@ $('#remove-value-button').addEventListener('click',()=>{
 });
 
 $('#search-lessons').addEventListener('input',renderCatalog);$('#category-filter').addEventListener('change',renderCatalog);$('#status-filter').addEventListener('change',renderCatalog);
-$('#hint-toggle').addEventListener('click',()=>{const hint=$('#hint-text');hint.hidden=!hint.hidden;$('#hint-toggle').innerHTML=hint.hidden?'Gợi ý từng bước <span>⌄</span>':'Ẩn gợi ý <span>⌃</span>';});
 $('#answer-options').addEventListener('click',event=>{
   const option=event.target.closest('[data-answer]');
   if(!option)return;
@@ -149,7 +148,6 @@ $('#answer-options').addEventListener('click',event=>{
   $$('#answer-options [data-answer]').forEach(button=>button.setAttribute('aria-pressed',String(button===option)));
   $('#answer-feedback').textContent='Đã chọn đáp án. Bấm “Kiểm tra” để xem kết quả.';
 });
-initializePractice();
 $('#compare-method-options').addEventListener('change',event=>{
   if(!event.target.matches('input[type="checkbox"]'))return;
   const selected=$$('#compare-method-options input:checked').map(input=>input.value);
