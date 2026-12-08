@@ -5,6 +5,10 @@ function handleBidirectionalPracticeClick(event) {
   const action = target.dataset.bidirAction;
   const interaction = session.interaction;
   if (action === 'fill-piece') {
+    if (interaction.suppressPieceClick) {
+      interaction.suppressPieceClick = false;
+      return;
+    }
     interaction.selectedPiece = target.dataset.piece;
     if (interaction.selectedSlot) captureFillSlot(session, interaction.selectedSlot, interaction.selectedPiece);
     renderBidirectionalPractice();
@@ -76,55 +80,63 @@ function handleBidirectionalPracticeClick(event) {
   }
 }
 
-function handleBidirectionalPracticeDragStart(event) {
+function handleBidirectionalPracticePointerDown(event) {
   const piece = event.target.closest('[data-bidir-action="fill-piece"]');
   const session = bidirectionalPracticeSession;
-  if (!piece || !session) return;
-  session.interaction.dragPiece = piece.dataset.piece;
-  if (event.dataTransfer) {
-    event.dataTransfer.effectAllowed = 'copy';
-    event.dataTransfer.setData('text/plain', piece.dataset.piece);
-  }
-  $('#practice-bidirectional-session').classList.add('is-dragging');
+  if (!piece || !session || !event.isPrimary || event.button !== 0) return;
+  session.interaction.pointerDrag = {
+    pieceId: piece.dataset.piece,
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    moved: false,
+  };
 }
 
-function handleBidirectionalPracticeDragOver(event) {
-  const slot = event.target.closest('[data-bidir-action="fill-slot"]');
-  if (!slot) return;
-  event.preventDefault();
-  if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
-  $('#practice-bidirectional-session').querySelectorAll('.is-drop-target').forEach(item => item.classList.remove('is-drop-target'));
-  slot.classList.add('is-drop-target');
-}
-
-function handleBidirectionalPracticeDragLeave(event) {
-  const slot = event.target.closest('[data-bidir-action="fill-slot"]');
-  if (!slot || (event.relatedTarget instanceof Node && slot.contains(event.relatedTarget))) return;
-  slot.classList.remove('is-drop-target');
-}
-
-function handleBidirectionalPracticeDrop(event) {
-  const slot = event.target.closest('[data-bidir-action="fill-slot"]');
+function handleBidirectionalPracticePointerMove(event) {
   const session = bidirectionalPracticeSession;
-  if (!slot || !session) return;
+  const drag = session?.interaction.pointerDrag;
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 7) return;
+  drag.moved = true;
   event.preventDefault();
-  const pieceId = event.dataTransfer?.getData('text/plain') || session.interaction.dragPiece;
-  session.interaction.dragPiece = null;
+  const root = $('#practice-bidirectional-session');
+  root.classList.add('is-dragging');
+  const slot = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-bidir-action="fill-slot"]');
+  root.querySelectorAll('.is-drop-target').forEach(item => item.classList.remove('is-drop-target'));
+  if (slot && root.contains(slot)) slot.classList.add('is-drop-target');
+}
+
+function handleBidirectionalPracticePointerUp(event) {
+  const session = bidirectionalPracticeSession;
+  const drag = session?.interaction.pointerDrag;
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  session.interaction.pointerDrag = null;
+  if (!drag.moved) return;
+  event.preventDefault();
+  session.interaction.suppressPieceClick = true;
+  setTimeout(() => {
+    if (bidirectionalPracticeSession === session) session.interaction.suppressPieceClick = false;
+  }, 0);
+  const root = $('#practice-bidirectional-session');
+  const slot = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-bidir-action="fill-slot"]');
   clearBidirectionalPracticeDrag();
-  if (!BIDIR_FILL_BANK.some(piece => piece.id === pieceId)) return;
-  captureFillSlot(session, slot.dataset.slot, pieceId);
+  if (!slot || !root.contains(slot)) return;
+  captureFillSlot(session, slot.dataset.slot, drag.pieceId);
   renderBidirectionalPractice();
+}
+
+function handleBidirectionalPracticePointerCancel(event) {
+  const session = bidirectionalPracticeSession;
+  if (!session?.interaction.pointerDrag || session.interaction.pointerDrag.pointerId !== event.pointerId) return;
+  session.interaction.pointerDrag = null;
+  clearBidirectionalPracticeDrag();
 }
 
 function clearBidirectionalPracticeDrag() {
   const root = $('#practice-bidirectional-session');
   root.classList.remove('is-dragging');
   root.querySelectorAll('.is-drop-target').forEach(item => item.classList.remove('is-drop-target'));
-}
-
-function handleBidirectionalPracticeDragEnd() {
-  if (bidirectionalPracticeSession) bidirectionalPracticeSession.interaction.dragPiece = null;
-  clearBidirectionalPracticeDrag();
 }
 
 function handleBidirectionalPracticeChange(event) {
@@ -166,11 +178,10 @@ function handleBidirectionalPracticeInput(event) {
 function initializeBidirectionalPractice() {
   const root = $('#practice-bidirectional-session');
   root.addEventListener('click', handleBidirectionalPracticeClick);
-  root.addEventListener('dragstart', handleBidirectionalPracticeDragStart);
-  root.addEventListener('dragover', handleBidirectionalPracticeDragOver);
-  root.addEventListener('dragleave', handleBidirectionalPracticeDragLeave);
-  root.addEventListener('drop', handleBidirectionalPracticeDrop);
-  root.addEventListener('dragend', handleBidirectionalPracticeDragEnd);
+  root.addEventListener('pointerdown', handleBidirectionalPracticePointerDown);
+  root.addEventListener('pointermove', handleBidirectionalPracticePointerMove, { passive: false });
+  root.addEventListener('pointerup', handleBidirectionalPracticePointerUp);
+  root.addEventListener('pointercancel', handleBidirectionalPracticePointerCancel);
   root.addEventListener('change', handleBidirectionalPracticeChange);
   root.addEventListener('input', handleBidirectionalPracticeInput);
   $('#practice-bidir-start').addEventListener('click', startBidirectionalPractice);

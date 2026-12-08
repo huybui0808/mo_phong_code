@@ -162,7 +162,7 @@
 .bidir-fill-bank-card > p { padding: 10px 12px; border-left: 3px solid #d7a63d; border-radius: 0 8px 8px 0; background: #fff7e3; color: #4f5c4e; }
 .bidir-fill-bank-card > p code { padding: 2px 5px; border-radius: 4px; background: #f0ead6; color: #26584a; font: 11px var(--bidir-mono); }
 .bidir-fragment-bank { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 470px; overflow: auto; padding: 2px; }
-.bidir-fragment { position: relative; display: grid; grid-template-columns: 12px minmax(0, 1fr); align-content: center; gap: 3px 6px; min-width: 0; min-height: 49px; padding: 8px 9px; border: 1px solid #ccd8ce; border-radius: 8px; background: #fffefa; color: #233d38; cursor: grab; text-align: left; transition: border-color .15s ease, background .15s ease, transform .15s ease, box-shadow .15s ease; }
+.bidir-fragment { position: relative; display: grid; grid-template-columns: 12px minmax(0, 1fr); align-content: center; gap: 3px 6px; min-width: 0; min-height: 49px; padding: 8px 9px; border: 1px solid #ccd8ce; border-radius: 8px; background: #fffefa; color: #233d38; cursor: grab; text-align: left; touch-action: none; user-select: none; transition: border-color .15s ease, background .15s ease, transform .15s ease, box-shadow .15s ease; }
 .bidir-fragment:hover { transform: translateY(-1px); border-color: #67a992; background: #f8fcf5; box-shadow: 0 3px 9px #155e5014; }
 .bidir-fragment:active { cursor: grabbing; }
 .bidir-fragment.is-selected { border-color: #1e8069; background: #e4f2e9; box-shadow: inset 0 0 0 1px #268574; }
@@ -172,6 +172,7 @@
 .bidir-fragment code { overflow-wrap: anywhere; color: inherit; font: 12px/1.4 var(--bidir-mono); }
 .bidir-fragment small { color: #367456; font-size: 10px; }
 .practice-bidirectional-session.is-dragging .bidir-code-slot.is-empty { border-style: solid; }
+.practice-bidirectional-session.is-dragging .bidir-fragment { cursor: grabbing; }
 .bidir-action-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
 .bidir-inline-status { color: var(--bidir-muted); font-size: 12px; line-height: 1.45; }
 .bidir-action-row .primary-button,

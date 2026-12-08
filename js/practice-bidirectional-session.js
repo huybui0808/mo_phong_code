@@ -37,7 +37,8 @@ function startBidirectionalPractice() {
     interaction: {
       selectedPiece: null,
       selectedSlot: null,
-      dragPiece: null,
+      pointerDrag: null,
+      suppressPieceClick: false,
       fillChecked: false,
       fillFeedback: null,
       checkpointIndex: null,
