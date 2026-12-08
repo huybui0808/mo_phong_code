@@ -55,7 +55,7 @@ function renderBidirFillLine(line, slotStates) {
     const piece = BIDIR_FILL_BANK.find(item => item.id === pieceId);
     const state = slotStates[slotId];
     const resultClass = state ? state.correct ? 'is-correct' : 'is-wrong' : '';
-    const slotButton = `<button type="button" class="bidir-code-slot ${piece ? 'is-filled' : 'is-empty'} ${resultClass} ${bidirectionalPracticeSession.interaction.selectedSlot === slotId ? 'is-selected' : ''}" data-bidir-action="fill-slot" data-slot="${slotId}" aria-label="${bidirEscape(slot.label)}${piece ? `: ${bidirEscape(piece.text)}` : ', ô trống'}">${piece ? bidirEscape(piece.text) : 'chọn mảnh'}</button>`;
+    const slotButton = `<button type="button" class="bidir-code-slot ${piece ? 'is-filled' : 'is-empty'} ${resultClass} ${bidirectionalPracticeSession.interaction.selectedSlot === slotId ? 'is-selected' : ''}" data-bidir-action="fill-slot" data-slot="${slotId}" aria-label="${bidirEscape(slot.label)}${piece ? `: ${bidirEscape(piece.text)}` : ', ô thả mảnh code'}" title="Thả mảnh code vào đây hoặc chọn bằng bàn phím">${piece ? bidirEscape(piece.text) : '＋ thả mảnh'}</button>`;
     const clearButton = piece ? `<button type="button" class="bidir-slot-clear" data-bidir-action="clear-slot" data-slot="${slotId}" aria-label="Xóa mảnh tại ${bidirEscape(slot.label)}">×</button>` : '';
     return `<span class="bidir-slot-wrap">${slotButton}${clearButton}</span>`;
   });
@@ -76,16 +76,16 @@ function renderBidirStageOne() {
     <div class="bidir-code-card bidir-code-card-primary">
       <div class="bidir-card-heading"><span><i>01</i><b>Chương trình C++17</b></span><small>${filled}/${BIDIR_FILL_SLOTS.length} vị trí đã điền</small></div>
       <div class="bidir-fill-code" role="group" aria-label="Code liên tục với 9 vị trí cần hoàn thiện">${source.map((line, index) => `<div class="bidir-code-line"><span>${String(index + 1).padStart(2, '0')}</span><code>${renderBidirFillLine(bidirEscape(line), slotStates)}</code></div>`).join('')}</div>
-      <p class="bidir-code-caption">Các ô trống nằm trong dòng code. Chọn mảnh bên phải, sau đó chọn ô cần điền; bấm × để xóa.</p>
+      <p class="bidir-code-caption"><b>Kéo mảnh vào ô trống.</b> Trên điện thoại hoặc bằng bàn phím: chọn mảnh rồi chọn ô. Bấm × để bỏ mảnh.</p>
     </div>
     <aside class="bidir-fill-bank-card">
-      <div class="bidir-card-heading"><span><i>02</i><b>Ngân hàng mảnh code</b></span><small>${BIDIR_FILL_BANK.length} mảnh</small></div>
-      <p>Chọn mảnh đúng với vai trò của vị trí. Có thể dùng lại mảnh <code>left</code> cho hai chỉ số khởi tạo.</p>
+      <div class="bidir-card-heading"><span><i>02</i><b>Khay mảnh code</b></span><small>${BIDIR_FILL_BANK.length} mảnh · kéo vào code</small></div>
+      <p>Thả mảnh vào ô tương ứng. Mảnh <code>left</code> có thể dùng lại ở hai vị trí.</p>
       <div class="bidir-fragment-bank" role="group" aria-label="Ngân hàng mảnh code">${BIDIR_FILL_BANK.map(piece => {
         const used = Object.values(fill).filter(id => id === piece.id).length;
-        return `<button type="button" class="bidir-fragment ${session.interaction.selectedPiece === piece.id ? 'is-selected' : ''} ${used ? 'is-used' : ''}" data-bidir-action="fill-piece" data-piece="${piece.id}" aria-pressed="${session.interaction.selectedPiece === piece.id}"><code>${bidirEscape(piece.text)}</code>${used ? `<small>Đã dùng ${used}</small>` : ''}</button>`;
+        return `<button type="button" class="bidir-fragment ${session.interaction.selectedPiece === piece.id ? 'is-selected' : ''} ${used ? 'is-used' : ''}" data-bidir-action="fill-piece" data-piece="${piece.id}" draggable="true" aria-pressed="${session.interaction.selectedPiece === piece.id}" title="Kéo mảnh này vào một ô trong code"><span class="bidir-drag-grip" aria-hidden="true">⠿</span><code>${bidirEscape(piece.text)}</code>${used ? `<small>Đã dùng ${used}</small>` : ''}</button>`;
       }).join('')}</div>
-      <div class="bidir-action-row"><span class="bidir-inline-status" role="status">${session.interaction.selectedSlot ? `Đang chọn: ${bidirEscape(BIDIR_FILL_SLOTS.find(slot => slot.id === session.interaction.selectedSlot)?.label)}` : 'Chọn mảnh code rồi chọn vị trí trong chương trình.'}</span>
+      <div class="bidir-action-row"><span class="bidir-inline-status" role="status">${session.interaction.selectedPiece ? `Đã chọn “${bidirEscape(BIDIR_FILL_BANK.find(piece => piece.id === session.interaction.selectedPiece)?.text)}” · chọn ô trong code.` : session.interaction.selectedSlot ? `Đang chọn: ${bidirEscape(BIDIR_FILL_SLOTS.find(slot => slot.id === session.interaction.selectedSlot)?.label)}` : 'Kéo mảnh vào code hoặc bấm mảnh rồi bấm ô.'}</span>
         <button class="primary-button" type="button" data-bidir-action="check-fill">Kiểm tra chương trình</button></div>
       ${feedback}
       ${allCorrect ? `<div class="bidir-fill-success"><b>Chương trình đã hoàn thiện.</b><span>${BIDIR_FILL_SLOTS.length} vị trí hợp lệ; code này sẽ được dùng để tạo trace kế tiếp.</span><button class="primary-button" type="button" data-bidir-action="next-stage">Chạy chương trình →</button></div>` : ''}

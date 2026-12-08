@@ -1,7 +1,7 @@
 let bidirectionalPracticeSession = null;
 const BIDIR_STAGE_NAMES = ['Ghép code', 'Đọc trace', 'Thao tác', 'Sửa & test', 'Giải thích'];
 const BIDIR_STAGE_INTROS = [
-  ['Giai đoạn 1 · Hoàn thiện chương trình', 'Điền 9 vị trí ngay trong code. Có thể thay hoặc xóa mảnh; mỗi vị trí được giải thích riêng.'],
+  ['Giai đoạn 1 · Hoàn thiện chương trình', 'Kéo 9 mảnh code vào đúng vị trí để hoàn thiện thuật toán.'],
   ['Giai đoạn 2 · Chạy và phân tích', 'Code vừa ghép tạo trace này. Theo dõi biến, nhật ký và số liệu; chọn một thao tác để quay lại đúng trạng thái.'],
   ['Giai đoạn 3 · Tự thao tác trên mảng', 'Chạm để tìm min/max, dự đoán hai đầu rồi thực hiện từng swap trên chính checkpoint của trace.'],
   ['Giai đoạn 4 · Sửa lỗi và kiểm thử', 'Sửa dòng code trong editor rồi chạy các ca đã chọn bằng bộ diễn giải C++ giới hạn của bài mẫu.'],

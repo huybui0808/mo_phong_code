@@ -26,24 +26,24 @@
 .practice-lab-feature-action .primary-button span { font-size: 20px; }
 
 .practice-bidirectional-session {
-  --bidir-ink: #1e302e;
-  --bidir-muted: #64736e;
-  --bidir-line: #d9e1d8;
+  --bidir-ink: #1d3030;
+  --bidir-muted: #566966;
+  --bidir-line: #d0dbd2;
   --bidir-paper: #fffefa;
-  --bidir-deep: #145b50;
-  --bidir-green: #24745c;
-  --bidir-amber: #c18b21;
-  --bidir-coral: #bb5c4d;
+  --bidir-deep: #155e50;
+  --bidir-green: #28724f;
+  --bidir-amber: #c48b20;
+  --bidir-coral: #b55043;
   --bidir-sans: var(--sans, "Segoe UI", sans-serif);
   --bidir-mono: var(--mono, "Cascadia Code", Consolas, monospace);
   display: grid;
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
   padding: clamp(14px, 1.8vw, 22px);
-  border: 1px solid #d6dfd5;
-  border-radius: 16px;
-  background: #fffefa;
-  box-shadow: 0 12px 34px #273d320c;
+  border: 1px solid #cfd9cf;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fffefa 0%, #faf9f0 100%);
+  box-shadow: 0 14px 34px #213b300f;
   color: var(--bidir-ink);
   font-family: var(--bidir-sans);
 }
@@ -91,7 +91,7 @@
 .bidir-step-three,
 .bidir-step-four,
 .bidir-step-five { display: grid; align-items: start; gap: 14px; min-width: 0; }
-.bidir-step-one { grid-template-columns: minmax(0, 1.65fr) minmax(310px, .8fr); }
+.bidir-step-one { grid-template-columns: minmax(0, 1.85fr) minmax(290px, .82fr); }
 .bidir-trace-workspace { grid-template-columns: minmax(0, 1.7fr) minmax(285px, .76fr); }
 .bidir-step-three { grid-template-columns: minmax(0, 1.6fr) minmax(285px, .78fr); }
 .bidir-step-four { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
@@ -116,7 +116,7 @@
   border-radius: 12px;
   background: var(--bidir-paper);
 }
-.bidir-code-card { overflow: hidden; border-top: 4px solid #235d51; }
+.bidir-code-card { overflow: hidden; border-top: 4px solid #155e50; box-shadow: 0 10px 25px #173d2f12; }
 .bidir-fill-bank-card,
 .bidir-array-card,
 .bidir-log-card,
@@ -134,31 +134,44 @@
 .bidir-card-heading > small { color: var(--bidir-muted); font-size: 11px; text-align: right; }
 .bidir-code-card > .bidir-card-heading { margin: 0; padding: 13px 16px; }
 .bidir-code-card > .bidir-card-heading > span > i { width: 30px; height: 30px; }
+.bidir-code-card-primary > .bidir-card-heading { background: #203b3a; }
+.bidir-code-card-primary > .bidir-card-heading b { color: #f3f6eb; }
+.bidir-code-card-primary > .bidir-card-heading small { color: #bbcec4; }
 
-.bidir-fill-code { max-height: 680px; overflow: auto; padding: 12px 0; border-block: 1px solid #e8e9e0; background: #f7f8f2; color: #293d39; font: 12px/1.9 var(--bidir-mono); }
+.bidir-fill-code { max-height: 680px; overflow: auto; padding: 14px 0; border-block: 1px solid #314846; background: #182c2d; color: #eef4e8; font: 13px/2 var(--bidir-mono); }
 .bidir-code-line { display: grid; grid-template-columns: 40px max-content; min-width: max-content; padding-right: 20px; }
 .bidir-code-line > span,
 .bidir-code-rail-line > span { padding-right: 10px; color: #919d95; text-align: right; user-select: none; }
+.bidir-fill-code .bidir-code-line > span { color: #8ca59d; }
 .bidir-code-line code { white-space: pre; }
-.bidir-code-caption { margin: 0; padding: 12px 16px 14px; color: var(--bidir-muted); font-size: 12px; line-height: 1.5; }
-.bidir-code-slot { min-width: 122px; min-height: 28px; padding: 3px 8px; border: 1px dashed #bc8b2a; border-radius: 6px; background: #fff5d9; color: #765817; cursor: pointer; font: 650 11px var(--bidir-mono) !important; vertical-align: baseline; }
+.bidir-code-caption { margin: 0; padding: 12px 16px 14px; background: #203b3a; color: #d1dfd3; font-size: 12px; line-height: 1.5; }
+.bidir-code-caption b { color: #ffe2a1; }
+.bidir-code-slot { min-width: 126px; min-height: 32px; padding: 4px 9px; border: 1px dashed #efbc4c; border-radius: 6px; background: #4a4026; color: #ffe1a0; cursor: pointer; font: 650 12px var(--bidir-mono) !important; vertical-align: baseline; transition: background .15s ease, border-color .15s ease, box-shadow .15s ease; }
 .bidir-code-slot:hover,
-.bidir-code-slot.is-selected { border-style: solid; background: #ffedbd; }
-.bidir-code-slot.is-filled { border-style: solid; background: #eaf2e9; color: #245d48; }
-.bidir-code-slot.is-correct { border-color: #6caa7e; background: #e4f3e7; color: #245d48; }
-.bidir-code-slot.is-wrong { border-color: #c56e5e; background: #fff0ec; color: #974437; }
+.bidir-code-slot.is-selected,
+.bidir-code-slot.is-drop-target { border-style: solid; border-color: #ffe0a1; background: #705b2f; box-shadow: 0 0 0 3px #f2ca7240; }
+.bidir-code-slot.is-filled { border-style: solid; border-color: #7fbd8b; background: #294f43; color: #d9f3d7; }
+.bidir-code-slot.is-correct { border-color: #8bd298; background: #244e3a; color: #d7f4d8; }
+.bidir-code-slot.is-wrong { border-color: #e18a76; background: #613b35; color: #ffe0d6; }
 .bidir-slot-wrap { display: inline-flex; align-items: baseline; gap: 3px; }
-.bidir-slot-clear { width: 21px; height: 21px; border: 0; border-radius: 50%; background: #f5e7e1; color: #8b4a3c; cursor: pointer; font-size: 15px !important; line-height: 1; }
+.bidir-slot-clear { width: 21px; height: 21px; border: 1px solid #8d6752; border-radius: 50%; background: #513b34; color: #ffe1d1; cursor: pointer; font-size: 15px !important; line-height: 1; }
+.bidir-fill-bank-card { border-left: 4px solid #26836d; background: #f2f5eb; }
 .bidir-fill-bank-card > p,
 .bidir-tests-card > p,
 .bidir-repair-card > p { margin: 0 0 12px; color: #53645d; font-size: 13px; line-height: 1.55; }
-.bidir-fill-bank-card > p code { padding: 2px 5px; border-radius: 4px; background: #f0f2ea; color: #26584a; font: 11px var(--bidir-mono); }
+.bidir-fill-bank-card > p { padding: 10px 12px; border-left: 3px solid #d7a63d; border-radius: 0 8px 8px 0; background: #fff7e3; color: #4f5c4e; }
+.bidir-fill-bank-card > p code { padding: 2px 5px; border-radius: 4px; background: #f0ead6; color: #26584a; font: 11px var(--bidir-mono); }
 .bidir-fragment-bank { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 470px; overflow: auto; padding: 2px; }
-.bidir-fragment { display: grid; align-content: center; gap: 4px; min-width: 0; min-height: 47px; padding: 8px 10px; border: 1px solid #dbe3da; border-radius: 8px; background: #fff; color: #263d37; cursor: pointer; text-align: left; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
-.bidir-fragment:hover { transform: translateY(-1px); border-color: #83b5a5; background: #f4faf5; }
-.bidir-fragment.is-selected { border-color: #268574; background: #e7f4ee; box-shadow: inset 0 0 0 1px #268574; }
-.bidir-fragment code { overflow-wrap: anywhere; color: inherit; font: 11px/1.4 var(--bidir-mono); }
-.bidir-fragment small { color: #3e7862; font-size: 10px; }
+.bidir-fragment { position: relative; display: grid; grid-template-columns: 12px minmax(0, 1fr); align-content: center; gap: 3px 6px; min-width: 0; min-height: 49px; padding: 8px 9px; border: 1px solid #ccd8ce; border-radius: 8px; background: #fffefa; color: #233d38; cursor: grab; text-align: left; transition: border-color .15s ease, background .15s ease, transform .15s ease, box-shadow .15s ease; }
+.bidir-fragment:hover { transform: translateY(-1px); border-color: #67a992; background: #f8fcf5; box-shadow: 0 3px 9px #155e5014; }
+.bidir-fragment:active { cursor: grabbing; }
+.bidir-fragment.is-selected { border-color: #1e8069; background: #e4f2e9; box-shadow: inset 0 0 0 1px #268574; }
+.bidir-drag-grip { grid-row: 1 / span 2; align-self: center; color: #78a092; font-size: 14px; line-height: 1; }
+.bidir-fragment code,
+.bidir-fragment small { grid-column: 2; }
+.bidir-fragment code { overflow-wrap: anywhere; color: inherit; font: 12px/1.4 var(--bidir-mono); }
+.bidir-fragment small { color: #367456; font-size: 10px; }
+.practice-bidirectional-session.is-dragging .bidir-code-slot.is-empty { border-style: solid; }
 .bidir-action-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
 .bidir-inline-status { color: var(--bidir-muted); font-size: 12px; line-height: 1.45; }
 .bidir-action-row .primary-button,
@@ -375,7 +388,6 @@ button.bidir-cell:hover:not(:disabled) { transform: translateY(-2px); border-col
 @media (max-width: 1120px) {
   .bidir-session-top { grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr); gap: 14px; }
   .bidir-session-actions { grid-column: 1 / -1; justify-content: flex-end; }
-  .bidir-step-one,
   .bidir-trace-workspace,
   .bidir-step-three { grid-template-columns: minmax(0, 1fr); }
   .bidir-trace-side { grid-template-columns: minmax(0, 1.4fr) minmax(240px, .8fr); align-items: start; }
@@ -387,6 +399,7 @@ button.bidir-cell:hover:not(:disabled) { transform: translateY(-2px); border-col
 @media (max-width: 780px) {
   .practice-lab-feature { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .practice-lab-feature-action { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .bidir-step-one { grid-template-columns: minmax(0, 1fr); }
   .bidir-session-top { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .bidir-session-actions { grid-column: auto; justify-content: flex-start; }
   .bidir-session-actions button { flex: 1; }
@@ -420,13 +433,13 @@ button.bidir-cell:hover:not(:disabled) { transform: translateY(-2px); border-col
   .bidir-card-heading { align-items: flex-start; }
   .bidir-card-heading b { font-size: 13px; }
   .bidir-code-card .bidir-card-heading { padding: 11px 12px; }
-  .bidir-fill-code { max-height: 540px; font-size: 11px; }
+  .bidir-fill-code { max-height: 540px; font-size: 12px; }
   .bidir-code-line { grid-template-columns: 33px max-content; }
-  .bidir-code-slot { min-width: 105px; min-height: 26px; font-size: 10px !important; }
+  .bidir-code-slot { min-width: 112px; min-height: 29px; font-size: 11px !important; }
   .bidir-code-caption { padding: 10px 12px 12px; font-size: 11px; }
   .bidir-fragment-bank { gap: 6px; }
   .bidir-fragment { min-height: 43px; padding: 7px; }
-  .bidir-fragment code { font-size: 10px; }
+  .bidir-fragment code { font-size: 11px; }
   .bidir-array { gap: 5px; padding: 15px 1px 9px; }
   .bidir-cell { min-height: 62px; padding: 6px 2px; border-radius: 8px; }
   .bidir-cell b { font-size: clamp(17px, 5vw, 24px); }
