@@ -78,17 +78,21 @@ function handleBidirectionalPracticeClick(event) {
 
 function handleBidirectionalPracticeDragStart(event) {
   const piece = event.target.closest('[data-bidir-action="fill-piece"]');
-  if (!piece || !event.dataTransfer) return;
-  event.dataTransfer.effectAllowed = 'copy';
-  event.dataTransfer.setData('text/plain', piece.dataset.piece);
+  const session = bidirectionalPracticeSession;
+  if (!piece || !session) return;
+  session.interaction.dragPiece = piece.dataset.piece;
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'copy';
+    event.dataTransfer.setData('text/plain', piece.dataset.piece);
+  }
   $('#practice-bidirectional-session').classList.add('is-dragging');
 }
 
 function handleBidirectionalPracticeDragOver(event) {
   const slot = event.target.closest('[data-bidir-action="fill-slot"]');
-  if (!slot || !event.dataTransfer) return;
+  if (!slot) return;
   event.preventDefault();
-  event.dataTransfer.dropEffect = 'copy';
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
   $('#practice-bidirectional-session').querySelectorAll('.is-drop-target').forEach(item => item.classList.remove('is-drop-target'));
   slot.classList.add('is-drop-target');
 }
@@ -104,16 +108,23 @@ function handleBidirectionalPracticeDrop(event) {
   const session = bidirectionalPracticeSession;
   if (!slot || !session) return;
   event.preventDefault();
-  const pieceId = event.dataTransfer?.getData('text/plain');
+  const pieceId = event.dataTransfer?.getData('text/plain') || session.interaction.dragPiece;
+  session.interaction.dragPiece = null;
+  clearBidirectionalPracticeDrag();
   if (!BIDIR_FILL_BANK.some(piece => piece.id === pieceId)) return;
   captureFillSlot(session, slot.dataset.slot, pieceId);
   renderBidirectionalPractice();
 }
 
-function handleBidirectionalPracticeDragEnd() {
+function clearBidirectionalPracticeDrag() {
   const root = $('#practice-bidirectional-session');
   root.classList.remove('is-dragging');
   root.querySelectorAll('.is-drop-target').forEach(item => item.classList.remove('is-drop-target'));
+}
+
+function handleBidirectionalPracticeDragEnd() {
+  if (bidirectionalPracticeSession) bidirectionalPracticeSession.interaction.dragPiece = null;
+  clearBidirectionalPracticeDrag();
 }
 
 function handleBidirectionalPracticeChange(event) {
