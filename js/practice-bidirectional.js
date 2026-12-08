@@ -1,65 +1,55 @@
-function finishBidirPractice() {
-  const session = bidirectionalPracticeSession;
-  if (!session?.rubricResults) return;
-  session.completed = true;
-  const key = 'selection:bidirectional-practice-v1';
-  const store = practiceStorageRead();
-  const old = store[key] || {};
-  store[key] = {
-    attempts: (Number(old.attempts) || 0) + 1,
-    bestRubric: Math.max(Number(old.bestRubric) || 0, session.rubricResults.score),
-    lastComparisons: session.run.comparisons,
-    lastExchanges: session.run.exchanges,
-  };
-  practiceStorageWrite(store);
-  stopBidirPlayback();
-  renderBidirectionalPractice();
-}
-
 function handleBidirectionalPracticeClick(event) {
   const target = event.target.closest('[data-bidir-action]');
   const session = bidirectionalPracticeSession;
   if (!target || !session) return;
   const action = target.dataset.bidirAction;
+  const interaction = session.interaction;
   if (action === 'fill-piece') {
-    const pieceId = target.dataset.piece;
-    const usedElsewhere = Object.entries(session.fill).some(([slot, id]) => id === pieceId && slot !== session.selectedSlot);
-    if (usedElsewhere) return;
-    session.selectedPiece = pieceId;
-    if (session.selectedSlot) assignBidirCodePiece(session.selectedSlot, pieceId);
+    interaction.selectedPiece = target.dataset.piece;
+    if (interaction.selectedSlot) captureFillSlot(session, interaction.selectedSlot, interaction.selectedPiece);
     renderBidirectionalPractice();
   } else if (action === 'fill-slot') {
-    session.selectedSlot = target.dataset.slot;
-    if (session.selectedPiece) assignBidirCodePiece(session.selectedSlot, session.selectedPiece);
+    interaction.selectedSlot = target.dataset.slot;
+    if (interaction.selectedPiece) captureFillSlot(session, interaction.selectedSlot, interaction.selectedPiece);
+    renderBidirectionalPractice();
+  } else if (action === 'clear-slot') {
+    delete session.program.fill[target.dataset.slot];
+    session.program.filledSource = null;
+    interaction.fillChecked = false;
+    interaction.fillFeedback = null;
+    interaction.selectedSlot = target.dataset.slot;
+    interaction.selectedPiece = null;
+    session.progress.completedStages[0] = false;
     renderBidirectionalPractice();
   } else if (action === 'check-fill') {
     checkBidirFill();
   } else if (action === 'trace-prev') {
-    stopBidirPlayback(); setBidirTraceIndex(session.traceIndex - 1);
+    stopBidirPlayback(); setBidirTraceIndex(session.execution.traceIndex - 1);
   } else if (action === 'trace-next') {
-    stopBidirPlayback(); setBidirTraceIndex(session.traceIndex + 1);
+    stopBidirPlayback(); setBidirTraceIndex(session.execution.traceIndex + 1);
   } else if (action === 'trace-play') {
-    session.traceTimer ? (stopBidirPlayback(), renderBidirectionalPractice()) : startBidirPlayback();
+    session.execution.playbackTimer ? (stopBidirPlayback(), renderBidirectionalPractice()) : startBidirPlayback();
   } else if (action === 'trace-reset') {
     stopBidirPlayback(); setBidirTraceIndex(0);
   } else if (action === 'trace-jump') {
     stopBidirPlayback(); setBidirTraceIndex(Number(target.dataset.index));
   } else if (action === 'trace-speed') {
-    session.speed = Number(target.value) || 650;
+    session.execution.playbackSpeed = Number(target.value) || 650;
+    if (session.execution.playbackTimer) startBidirPlayback();
   } else if (action === 'next-stage') {
-    if (session.stage === 1 && !['start', 'compare', 'swap', 'finish'].every(key => session.visitedMilestones.has(key))) return;
-    if (session.stage === 2 && session.stage3.substage !== 'done') return;
-    if (session.stage === 3 && !(session.testResults.length === BIDIR_TEST_CASES.length && session.testResults.every(item => item.pass))) return;
+    if (session.progress.stage === 1 && !['start', 'compare', 'swap', 'finish'].every(key => session.progress.traceMilestones.has(key))) return;
+    if (session.progress.stage === 2 && session.interaction.substage !== 'done') return;
+    if (session.progress.stage === 3 && !BIDIR_TEST_CASES.every(test => session.assessment.testResults.get(test.id)?.pass)) return;
     advanceBidirStage();
   } else if (action === 'cell') {
     const index = Number(target.dataset.index);
-    const state = session.stage3;
-    if (state.substage === 'pick-min' || state.substage === 'pick-max') state.pickedIndex = index;
-    else if (state.substage === 'select-min' || state.substage === 'select-max') {
-      if (state.pickedSwap.includes(index)) state.pickedSwap = state.pickedSwap.filter(item => item !== index);
-      else if (state.pickedSwap.length < 2) state.pickedSwap.push(index);
+    if (['pick-min', 'pick-max'].includes(interaction.substage)) interaction.pickedIndex = index;
+    else if (['select-min', 'select-max'].includes(interaction.substage)) {
+      if (interaction.pickedSwap.includes(index)) interaction.pickedSwap = interaction.pickedSwap.filter(item => item !== index);
+      else if (interaction.pickedSwap.length < 2) interaction.pickedSwap.push(index);
     }
-    state.feedback = '';
+    interaction.feedback = null;
+    interaction.hintIndex = null;
     renderBidirectionalPractice();
   } else if (action === 'confirm-extreme') {
     checkBidirExtreme();
@@ -67,10 +57,14 @@ function handleBidirectionalPracticeClick(event) {
     checkBidirPrediction();
   } else if (action === 'perform-swap') {
     performBidirSwap();
-  } else if (action === 'apply-repair') {
-    applyBidirRepair();
+  } else if (action === 'check-repair') {
+    checkBidirRepair();
   } else if (action === 'run-tests') {
     runBidirTests();
+  } else if (action === 'rubric-rating') {
+    session.assessment.rubricRatings[Number(target.dataset.index)] = Number(target.dataset.rating);
+    session.assessment.rubricResult = null;
+    renderBidirectionalPractice();
   } else if (action === 'check-reflection') {
     checkBidirReflection();
   } else if (action === 'finish') {
@@ -85,22 +79,37 @@ function handleBidirectionalPracticeClick(event) {
 function handleBidirectionalPracticeChange(event) {
   const session = bidirectionalPracticeSession;
   if (!session) return;
-  if (event.target.matches('[data-bidir-action="trace-speed"]')) {
-    session.speed = Number(event.target.value) || 650;
-    if (session.traceTimer) startBidirPlayback();
+  const target = event.target;
+  if (target.matches('[data-bidir-action="trace-speed"]')) {
+    session.execution.playbackSpeed = Number(target.value) || 650;
+    if (session.execution.playbackTimer) startBidirPlayback();
+  } else if (target.matches('[data-bidir-test]')) {
+    if (target.checked) session.assessment.selectedTestIds.add(target.dataset.bidirTest);
+    else session.assessment.selectedTestIds.delete(target.dataset.bidirTest);
+    renderBidirectionalPractice();
   }
-  if (event.target.matches('[data-bidir-action="repair-choice"]')) {
-    session.repairChoice = event.target.value;
-    session.bugFixed = false;
-    session.testResults = [];
-  }
-  if (event.target.matches('[data-bidir-action="repair-choice"]')) renderBidirectionalPractice();
 }
 
 function handleBidirectionalPracticeInput(event) {
   const session = bidirectionalPracticeSession;
-  if (!session || !event.target.matches('[data-bidir-answer]')) return;
-  session.answers[Number(event.target.dataset.bidirAnswer)] = event.target.value;
+  if (!session) return;
+  const target = event.target;
+  if (target.matches('[data-bidir-prediction]')) {
+    session.interaction.prediction[target.dataset.bidirPrediction] = target.value;
+  } else if (target.matches('[data-bidir-repair-line]')) {
+    const assessment = session.assessment;
+    assessment.repairLineValue = target.value;
+    assessment.repairValid = false;
+    assessment.repairFeedback = null;
+    assessment.repairError = null;
+    assessment.testResults.clear();
+    assessment.testMessage = '';
+    assessment.testError = false;
+    session.progress.completedStages[3] = false;
+  } else if (target.matches('[data-bidir-answer]')) {
+    session.assessment.answers[Number(target.dataset.bidirAnswer)] = target.value;
+    session.assessment.rubricResult = null;
+  }
 }
 
 function initializeBidirectionalPractice() {
@@ -108,12 +117,7 @@ function initializeBidirectionalPractice() {
   root.addEventListener('click', handleBidirectionalPracticeClick);
   root.addEventListener('change', handleBidirectionalPracticeChange);
   root.addEventListener('input', handleBidirectionalPracticeInput);
-  $('#practice-start').addEventListener('click', event => {
-    if ($('#practice-lesson-select').value !== 'selection') return;
-    event.stopImmediatePropagation();
-    startBidirectionalPractice();
-  }, true);
-  $('#practice-lesson-select').addEventListener('change', () => stopBidirectionalPractice());
+  $('#practice-bidir-start').addEventListener('click', startBidirectionalPractice);
   $('#practice-bidir-change').addEventListener('click', showPracticeSetup);
   $('#practice-bidir-exit').addEventListener('click', showPracticeSetup);
   document.addEventListener('click', event => {

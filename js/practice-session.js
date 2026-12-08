@@ -2,6 +2,7 @@ function showPracticeSetup() {
   cancelPracticeTimer();
   if (typeof stopBidirectionalPractice === 'function') stopBidirectionalPractice();
   practiceSession = null;
+  $('#practice-lab-feature').hidden = false;
   $('#practice-setup').hidden = false;
   $('#practice-session').hidden = true;
   $('#practice-result').hidden = true;
@@ -49,6 +50,7 @@ function startPracticeSession(lessonId, dataset = null, selectedQuestionKeys = n
     lastTraceIndex: 0,
     busy: false,
   };
+  $('#practice-lab-feature').hidden = true;
   $('#practice-setup').hidden = true;
   $('#practice-result').hidden = true;
   $('#practice-session').hidden = false;
@@ -120,6 +122,7 @@ function initializePractice() {
   $('#practice-lesson-select').addEventListener('change', () => {
     cancelPracticeTimer();
     practiceSession = null;
+    $('#practice-lab-feature').hidden = false;
     $('#practice-setup').hidden = false;
     $('#practice-session').hidden = true;
     $('#practice-result').hidden = true;

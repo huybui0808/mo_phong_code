@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="css/practice-answers.css" />
     <link rel="stylesheet" href="css/practice-result.css" />
     <link rel="stylesheet" href="css/practice-responsive.css" />
-    <link rel="stylesheet" href="css/practice-bidirectional.css?v=20261208-bidir1" />
+    <link rel="stylesheet" href="css/practice-bidirectional.css?v=20261208-bidir6" />
     <link rel="stylesheet" href="css/loop-sort.css" />
     <link rel="stylesheet" href="css/workbench-layout.css" />
     <link rel="stylesheet" href="css/motion-polish.css?v=20261203-precedence-review1" />
@@ -738,16 +738,31 @@
             <span class="section-kicker">THỰC HÀNH CÙNG MÔ PHỎNG</span>
             <h1 id="practice-title">Thực hành</h1>
           </div>
-          <p>Đọc trạng thái, dự đoán, nối với code và thử lại bằng dữ liệu khác.</p>
+          <p>Tự hoàn thiện code, theo dõi trace và kiểm chứng tác động lên dữ liệu.</p>
           <span class="practice-count-pill" id="practice-lesson-count">90 bài</span>
         </div>
 
         <div class="practice-shell">
+          <section class="practice-lab-feature" id="practice-lab-feature" aria-labelledby="practice-lab-feature-title">
+            <div class="practice-lab-feature-copy">
+              <span class="section-kicker">PHÒNG THỰC HÀNH MẪU · 5 GIAI ĐOẠN LIÊN KẾT</span>
+              <h2 id="practice-lab-feature-title">Bidirectional Selection Sort</h2>
+              <p>Tự ghép chương trình, đọc từng thao tác, chạm trực tiếp vào mảng, sửa lỗi và kiểm tra bằng nhiều dữ liệu.</p>
+              <div class="practice-lab-feature-points" aria-label="Nội dung bài thực hành">
+                <span>9 vị trí code</span><span>Trace và nhật ký</span><span>Thao tác mảng</span><span>Test và tự đánh giá</span>
+              </div>
+            </div>
+            <div class="practice-lab-feature-action">
+              <span>Selection Sort hai chiều · dữ liệu mẫu 7 phần tử</span>
+              <button class="primary-button" id="practice-bidir-start" type="button">Vào phòng thực hành <span aria-hidden="true">→</span></button>
+            </div>
+          </section>
+
           <section class="practice-setup" id="practice-setup" aria-labelledby="practice-setup-title">
             <div class="practice-section-heading">
               <div>
-                <span class="section-kicker">5 BƯỚC · MỘT MẠCH THỰC HÀNH</span>
-                <h2 id="practice-setup-title">Chọn bài mô phỏng</h2>
+                <span class="section-kicker">TRACE CỦA 90 BÀI MÔ PHỎNG</span>
+                <h2 id="practice-setup-title">Thực hành theo bài học</h2>
               </div>
             </div>
             <div class="practice-config-grid">
@@ -766,7 +781,7 @@
               </div>
             </div>
             <p class="practice-setup-note" id="practice-setup-note" role="status" aria-live="polite">
-              Mỗi lượt đi qua 5 bước: đọc trạng thái, dự đoán, tìm dòng code, áp dụng và kiểm thử.
+              Chọn một bài để đọc trace, dự đoán trạng thái và ôn lại các dòng code tương ứng.
             </p>
           </section>
 
@@ -839,8 +854,8 @@
             <header class="bidir-session-top">
               <div class="bidir-session-title">
                 <span class="section-kicker">BÀI THỰC HÀNH MẪU · BIẾN THỂ HAI CHIỀU</span>
-                <h2 id="bidir-session-title">Selection Sort · hai đầu</h2>
-                <p>Mở rộng để luyện riêng; mô phỏng Selection Sort gốc vẫn giữ mục tiêu một chiều.</p>
+                <h2 id="bidir-session-title">Bidirectional Selection Sort</h2>
+                <p>Một bài thực hành mẫu gồm ghép code, đọc trace, thao tác mảng, sửa lỗi và tự giải thích.</p>
               </div>
               <div class="bidir-progress-block" aria-label="Tiến độ năm giai đoạn">
                 <div class="practice-progress-copy"><span id="bidir-progress-label">Bước 1/5 · Dựng code</span><span id="bidir-progress-percent">0%</span></div>
@@ -1013,12 +1028,13 @@
     <script src="js/practice-ui.js?v=20261208-practice"></script>
     <script src="js/practice-render.js"></script>
     <script src="js/practice-answer.js"></script>
-    <script src="js/practice-session.js?v=20261208-practice"></script>
-    <script src="js/practice-bidirectional-engine.js?v=20261208-bidir1"></script>
-    <script src="js/practice-bidirectional-session.js?v=20261208-bidir1"></script>
-    <script src="js/practice-bidirectional-render.js?v=20261208-bidir1"></script>
-    <script src="js/practice-bidirectional-flow.js?v=20261208-bidir1"></script>
-    <script src="js/practice-bidirectional.js?v=20261208-bidir1"></script>
+    <script src="js/practice-session.js?v=20261208-practice2"></script>
+    <script src="js/practice-bidirectional-program.js?v=20261208-bidir6"></script>
+    <script src="js/practice-bidirectional-engine.js?v=20261208-bidir6"></script>
+    <script src="js/practice-bidirectional-session.js?v=20261208-bidir6"></script>
+    <script src="js/practice-bidirectional-render.js?v=20261208-bidir6"></script>
+    <script src="js/practice-bidirectional-flow.js?v=20261208-bidir6"></script>
+    <script src="js/practice-bidirectional.js?v=20261208-bidir6"></script>
     <script src="js/practice.js"></script>
     <script src="js/comparison.js"></script>
     <script src="js/main.js"></script>

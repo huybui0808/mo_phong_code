@@ -1,12 +1,11 @@
 let bidirectionalPracticeSession = null;
-
-const BIDIR_STAGE_NAMES = ['Dựng code', 'Theo dõi trace', 'Chọn và đổi', 'Sửa lỗi', 'Giải thích'];
+const BIDIR_STAGE_NAMES = ['Ghép code', 'Đọc trace', 'Thao tác', 'Sửa & test', 'Giải thích'];
 const BIDIR_STAGE_INTROS = [
-  ['Bước 1 · Hoàn thiện code', 'Ghép các mảnh điều kiện và cập nhật vào đúng chỗ trong chương trình. Bộ mảnh có phần gây nhiễu; không cần tự gõ cả bài.'],
-  ['Bước 2 · Chạy và đọc trace', 'Theo dõi mảng, hai biên, min/max, dòng code và số phép toán. Bấm một dòng nhật ký để tới đúng trạng thái.'],
-  ['Bước 3 · Tự chọn và đổi chỗ', 'Làm việc trực tiếp trên mảng ở đầu lượt thứ hai: chọn min/max, dự đoán hai đầu rồi tự thực hiện từng lần đổi.'],
-  ['Bước 4 · Sửa bug và kiểm thử', 'Sửa nhầm lẫn giữa minIndex và maxIndex, sau đó chạy bộ ca gồm dữ liệu đã sắp xếp, đảo ngược, trùng, âm và các biên nhỏ.'],
-  ['Bước 5 · Tự giải thích', 'Viết câu trả lời ngắn theo bốn tiêu chí. Rubric cho bạn tự đối chiếu; trang không dùng AI để chấm ý nghĩa câu trả lời.'],
+  ['Giai đoạn 1 · Hoàn thiện chương trình', 'Điền 9 vị trí ngay trong code. Có thể thay hoặc xóa mảnh; mỗi vị trí được giải thích riêng.'],
+  ['Giai đoạn 2 · Chạy và phân tích', 'Code vừa ghép tạo trace này. Theo dõi biến, nhật ký và số liệu; chọn một thao tác để quay lại đúng trạng thái.'],
+  ['Giai đoạn 3 · Tự thao tác trên mảng', 'Chạm để tìm min/max, dự đoán hai đầu rồi thực hiện từng swap trên chính checkpoint của trace.'],
+  ['Giai đoạn 4 · Sửa lỗi và kiểm thử', 'Sửa dòng code trong editor rồi chạy các ca đã chọn bằng bộ diễn giải C++ giới hạn của bài mẫu.'],
+  ['Giai đoạn 5 · Giải thích bằng lời', 'Dùng lượt chạy, các thao tác và ca kiểm thử vừa làm làm bằng chứng để tự đối chiếu rubric.'],
 ];
 
 function bidirEscape(value) {
@@ -17,41 +16,56 @@ function startBidirectionalPractice() {
   stopBidirectionalPractice();
   cancelPracticeTimer();
   practiceSession = null;
-  const values = [7, 3, 9, 2, 6, 1, 8];
-  const run = runBidirectionalSort(values, true);
-  const checkpoint = run.trace.find(frame => frame.phase === 'outer-check' && frame.left === 1);
-  const checkpointArray = checkpoint ? [...checkpoint.arr] : [1, 3, 8, 2, 6, 7, 9];
+  const input = [...BIDIR_DEFAULT_VALUES];
   bidirectionalPracticeSession = {
-    stage: 0,
-    values,
-    run,
-    trace: run.trace,
-    traceIndex: 0,
-    traceTimer: null,
-    speed: 650,
-    visitedMilestones: new Set(),
-    selectedPiece: null,
-    selectedSlot: null,
-    fill: {},
-    fillChecked: false,
-    stage3: {
-      arr: checkpointArray,
-      left: 1,
-      right: 5,
-      minIndex: null,
-      maxIndex: null,
+    program: {
+      input,
+      sourceLines: buildBidirectionalTemplate(input),
+      filledSource: null,
+      fill: {},
+    },
+    execution: {
+      trace: [],
+      traceIndex: 0,
+      current: null,
+      result: null,
+      summary: null,
+      playbackTimer: null,
+      playbackSpeed: 650,
+      interactiveEvents: [],
+    },
+    interaction: {
+      selectedPiece: null,
+      selectedSlot: null,
+      fillChecked: false,
+      fillFeedback: null,
+      checkpointIndex: null,
       pickedIndex: null,
       pickedSwap: [],
       substage: 'pick-min',
+      prediction: { left: '', right: '' },
+      feedback: null,
+      actionHistory: [],
     },
-    repairChoice: null,
-    bugFixed: false,
-    testResults: [],
-    answers: ['', '', '', ''],
-    rubricChecks: [false, false, false, false],
-    rubricResults: null,
-    completed: false,
+    assessment: {
+      repairSource: null,
+      repairLineValue: '',
+      repairFeedback: null,
+      repairError: null,
+      selectedTestIds: new Set(BIDIR_TEST_CASES.map(test => test.id)),
+      testResults: new Map(),
+      answers: Array(5).fill(''),
+      rubricRatings: Array(5).fill(null),
+      rubricResult: null,
+    },
+    progress: {
+      stage: 0,
+      completedStages: Array(5).fill(false),
+      traceMilestones: new Set(),
+      completed: false,
+    },
   };
+  $('#practice-lab-feature').hidden = true;
   $('#practice-setup').hidden = true;
   $('#practice-session').hidden = true;
   $('#practice-result').hidden = true;
@@ -60,7 +74,9 @@ function startBidirectionalPractice() {
 }
 
 function stopBidirectionalPractice() {
-  if (bidirectionalPracticeSession?.traceTimer) clearInterval(bidirectionalPracticeSession.traceTimer);
+  const session = bidirectionalPracticeSession;
+  if (session?.execution.playbackTimer) clearInterval(session.execution.playbackTimer);
+  if (session?.execution) session.execution.playbackTimer = null;
   bidirectionalPracticeSession = null;
   const panel = document.querySelector('#practice-bidirectional-session');
   if (panel) panel.hidden = true;
@@ -69,8 +85,14 @@ function stopBidirectionalPractice() {
 function markBidirMilestone(frame) {
   const session = bidirectionalPracticeSession;
   if (!session || !frame) return;
-  if (['start', 'bounds'].includes(frame.phase)) session.visitedMilestones.add('start');
-  if (['compare-min', 'compare-max'].includes(frame.phase)) session.visitedMilestones.add('compare');
-  if (['swap-min', 'swap-max'].includes(frame.phase)) session.visitedMilestones.add('swap');
-  if (frame.phase === 'done-output') session.visitedMilestones.add('finish');
+  if (['start', 'bounds'].includes(frame.phase)) session.progress.traceMilestones.add('start');
+  if (['compare-min', 'compare-max'].includes(frame.phase)) session.progress.traceMilestones.add('compare');
+  if (['swap-min', 'swap-max'].includes(frame.phase)) session.progress.traceMilestones.add('swap');
+  if (frame.phase === 'done-output') session.progress.traceMilestones.add('finish');
+}
+
+function completeBidirStage(stage) {
+  const session = bidirectionalPracticeSession;
+  if (!session) return;
+  session.progress.completedStages[stage] = true;
 }
