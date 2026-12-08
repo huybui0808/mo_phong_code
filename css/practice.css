@@ -126,6 +126,17 @@
   line-height: 1.4;
 }
 
+.practice-eligibility-note {
+  margin: 0;
+  padding: 7px 10px;
+  border-left: 3px solid var(--teal);
+  border-radius: 0 7px 7px 0;
+  background: var(--teal-pale);
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
 .practice-session[hidden],
 .practice-result[hidden],
 .practice-setup[hidden] {

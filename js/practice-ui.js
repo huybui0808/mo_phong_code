@@ -1,6 +1,14 @@
 let practiceSession = null;
 let practiceTimer = null;
 const practiceStorageKey = 'cpp-simulation-practice-v1';
+const PRACTICE_READY_LESSON_IDS = Object.freeze([
+  'loop', 'break-continue', 'sum-n', 'multiplication-table', 'prime-check',
+  'pattern-rectangle', 'pattern-butterfly',
+  'array-sum', 'find-max', 'reverse-array', 'frequency', 'matrix', 'substring-search',
+  'factorial', 'gcd-euclid',
+  'queue',
+  'bubble', 'insertion', 'merge-sort', 'quick-sort', 'two-sum',
+]);
 
 function practiceStorageRead() {
   try {
@@ -43,21 +51,22 @@ function schedulePractice(callback, delay) {
 }
 
 function practiceLessonEntries() {
+  const eligible = new Set(PRACTICE_READY_LESSON_IDS);
   const entries = [];
   const seen = new Set();
   for (const chapter of chapterData) {
     const lessons = chapter.lessons
-      .filter(id => lessonDetails[id] && !seen.has(id))
+      .filter(id => eligible.has(id) && lessonDetails[id] && !seen.has(id))
       .map(id => {
         seen.add(id);
         return { id, lesson: lessonDetails[id] };
       });
     if (lessons.length) entries.push({ title: chapter.title, lessons });
   }
-  const unassigned = Object.keys(lessonDetails)
-    .filter(id => !seen.has(id))
+  const unassigned = PRACTICE_READY_LESSON_IDS
+    .filter(id => lessonDetails[id] && !seen.has(id))
     .map(id => ({ id, lesson: lessonDetails[id] }));
-  if (unassigned.length) entries.push({ title: 'Chưa xếp chủ đề', lessons: unassigned });
+  if (unassigned.length) entries.push({ title: 'Bài thực hành khác', lessons: unassigned });
   return entries;
 }
 
@@ -76,8 +85,9 @@ function fillPracticeLessonOptions() {
     }
     select.append(optionGroup);
   }
-  select.value = lessonDetails[currentLesson] ? currentLesson : 'loop';
-  $('#practice-lesson-count').textContent = `${Object.keys(lessonDetails).length} bài mô phỏng`;
+  const eligibleIds = new Set(PRACTICE_READY_LESSON_IDS.filter(id => lessonDetails[id]));
+  select.value = eligibleIds.has(currentLesson) ? currentLesson : (PRACTICE_READY_LESSON_IDS.find(id => lessonDetails[id]) || 'loop');
+  $('#practice-lesson-count').textContent = `${eligibleIds.size} bài thực hành`;
 }
 
 function updatePracticeSettings() {

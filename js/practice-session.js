@@ -1,6 +1,8 @@
 function showPracticeSetup() {
   cancelPracticeTimer();
   if (typeof stopBidirectionalPractice === 'function') stopBidirectionalPractice();
+  document.body.classList.remove('is-bidir-practice');
+  $('#view-practice').classList.remove('is-bidir-session');
   practiceSession = null;
   $('#practice-lab-feature').hidden = false;
   $('#practice-setup').hidden = false;
@@ -11,6 +13,8 @@ function showPracticeSetup() {
 
 function startPracticeSession(lessonId, dataset = null, selectedQuestionKeys = null, reviewMode = false, challengeDataset = null) {
   cancelPracticeTimer();
+  document.body.classList.remove('is-bidir-practice');
+  $('#view-practice').classList.remove('is-bidir-session');
   const activeDataset = dataset || generatePracticeDataset(lessonId);
   if (!activeDataset) {
     $('#practice-setup-note').textContent = 'Không tạo được dữ liệu cho bài này. Hãy chọn bài khác rồi thử lại.';
@@ -147,8 +151,8 @@ function initializePractice() {
   });
   document.addEventListener('click', event => {
     const navigation = event.target.closest('[data-view], [data-go]');
-    if (!navigation || !practiceSession) return;
+    if (!navigation) return;
     const destination = navigation.dataset.view || navigation.dataset.go;
-    if (destination && destination !== 'practice') showPracticeSetup();
+    if (destination && destination !== 'practice' && (practiceSession || bidirectionalPracticeSession)) showPracticeSetup();
   });
 }
