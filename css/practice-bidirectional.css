@@ -486,8 +486,14 @@ body.is-bidir-practice .footer { display: none; }
 @media (min-width: 1121px) {
   #view-practice.is-bidir-session .bidir-session-top { grid-template-columns: minmax(210px, .75fr) minmax(340px, 1.2fr) auto; }
   #view-practice.is-bidir-session .bidir-session-actions { grid-column: auto; }
-  #view-practice.is-bidir-session .bidir-fill-bank-card { padding: 12px; }
-  #view-practice.is-bidir-session .bidir-fragment-bank { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: none; }
+  #view-practice.is-bidir-session .bidir-fill-bank-card { padding: 10px; }
+  #view-practice.is-bidir-session .bidir-fill-bank-card .bidir-card-heading { margin-bottom: 3px; }
+  #view-practice.is-bidir-session .bidir-bank-tip { gap: 4px; margin-bottom: 4px; padding: 4px 6px; font-size: 11px; }
+  #view-practice.is-bidir-session .bidir-fragment-bank { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; max-height: none; }
+  #view-practice.is-bidir-session .bidir-fragment { min-height: 38px; padding: 5px 6px; }
+  #view-practice.is-bidir-session .bidir-fragment code { font-size: 11px; line-height: 1.25; }
+  #view-practice.is-bidir-session .bidir-fill-bank-card .bidir-action-row { gap: 6px; margin-top: 6px; }
+  #view-practice.is-bidir-session .bidir-fill-bank-card .bidir-action-row .primary-button { min-height: 34px; padding: 6px 10px; font-size: 12px; }
 }
 @media (min-width: 781px) and (max-width: 1120px) {
   #view-practice.is-bidir-session .bidir-session-top { grid-template-columns: minmax(190px, .85fr) minmax(300px, 1.2fr) auto; }
