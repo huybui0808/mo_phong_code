@@ -85,14 +85,24 @@ function updatePracticeSettings() {
   const lesson = lessonDetails[lessonId];
   if (!lesson) return;
   const dataset = generatePracticeDataset(lessonId);
-  $('#practice-lesson-summary').textContent = lesson.summary || 'Các câu hỏi dùng trạng thái trong trace của bài.';
+  $('#practice-lesson-summary').textContent = lessonId === 'selection'
+    ? 'Bài thực hành mẫu mở rộng Selection Sort thành biến thể hai chiều; mô phỏng gốc không đổi.'
+    : lesson.summary || 'Các câu hỏi dùng trạng thái trong trace của bài.';
   const config = getDatasetConfig(lesson);
-  $('#practice-setup-note').textContent = config.type === 'none'
-    ? 'Bài này dùng dữ liệu mẫu cố định; các bước vẫn đi theo trace thật của mô phỏng.'
-    : `Dữ liệu mỗi lượt được tạo và kiểm tra theo quy tắc nhập liệu của bài${dataset.randomized ? ' · dữ liệu mẫu đã sẵn sàng' : ''}.`;
+  $('#practice-setup-note').textContent = lessonId === 'selection'
+    ? 'Lượt mẫu đi qua 5 giai đoạn tương tác: ghép code, xem trace, thao tác mảng, sửa bug và tự giải thích.'
+    : config.type === 'none'
+      ? 'Bài này dùng dữ liệu mẫu cố định; các bước vẫn đi theo trace thật của mô phỏng.'
+      : `Dữ liệu mỗi lượt được tạo và kiểm tra theo quy tắc nhập liệu của bài${dataset.randomized ? ' · dữ liệu mẫu đã sẵn sàng' : ''}.`;
   const record = practiceSavedRecord(lessonId);
   const reviewButton = $('#practice-review-saved');
-  reviewButton.hidden = !record?.wrong?.questionKeys?.length;
+  reviewButton.hidden = lessonId === 'selection' || !record?.wrong?.questionKeys?.length;
+  if (lessonId === 'selection') {
+    const special = practiceStorageRead()['selection:bidirectional-practice-v1'];
+    if (special?.attempts) {
+      $('#practice-setup-note').textContent += ` Đã hoàn thành ${special.attempts} lượt · rubric tốt nhất ${special.bestRubric || 0}/8.`;
+    }
+  }
   if (record && Number.isFinite(record.bestPoints)) {
     $('#practice-setup-note').textContent += ` Kỷ lục: ${record.bestPoints} điểm · ${record.stars || 1} sao.`;
   }

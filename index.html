@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="css/practice-answers.css" />
     <link rel="stylesheet" href="css/practice-result.css" />
     <link rel="stylesheet" href="css/practice-responsive.css" />
+    <link rel="stylesheet" href="css/practice-bidirectional.css?v=20261208-bidir1" />
     <link rel="stylesheet" href="css/loop-sort.css" />
     <link rel="stylesheet" href="css/workbench-layout.css" />
     <link rel="stylesheet" href="css/motion-polish.css?v=20261203-precedence-review1" />
@@ -582,7 +583,7 @@
               <span
                 ><i class="status-dot"></i> Thực hành cùng mô phỏng</span
               ><button class="text-button" data-go="practice">
-                Mở phần thử viết →
+                Mở phần thực hành →
               </button>
             </div>
           </section>
@@ -834,6 +835,30 @@
             </div>
           </section>
 
+          <section class="practice-bidirectional-session" id="practice-bidirectional-session" hidden aria-labelledby="bidir-session-title">
+            <header class="bidir-session-top">
+              <div class="bidir-session-title">
+                <span class="section-kicker">BÀI THỰC HÀNH MẪU · BIẾN THỂ HAI CHIỀU</span>
+                <h2 id="bidir-session-title">Selection Sort · hai đầu</h2>
+                <p>Mở rộng để luyện riêng; mô phỏng Selection Sort gốc vẫn giữ mục tiêu một chiều.</p>
+              </div>
+              <div class="bidir-progress-block" aria-label="Tiến độ năm giai đoạn">
+                <div class="practice-progress-copy"><span id="bidir-progress-label">Bước 1/5 · Dựng code</span><span id="bidir-progress-percent">0%</span></div>
+                <div class="practice-progress-track"><span id="bidir-progress-fill"></span></div>
+                <ol class="practice-step-track" id="bidir-stage-track" aria-label="Năm giai đoạn thực hành"></ol>
+              </div>
+              <div class="bidir-session-actions">
+                <button class="small-button" id="practice-bidir-change" type="button">Đổi bài</button>
+                <button class="small-button quiet" id="practice-bidir-exit" type="button">Thoát</button>
+              </div>
+            </header>
+            <div class="bidir-stage-heading">
+              <div><span class="section-kicker" id="bidir-stage-kicker"></span><h3 id="bidir-stage-description"></h3></div>
+              <span class="bidir-data-pill">DỮ LIỆU · 7, 3, 9, 2, 6, 1, 8</span>
+            </div>
+            <div id="bidir-stage-content" aria-live="polite"></div>
+          </section>
+
           <section class="practice-result" id="practice-result" hidden aria-labelledby="practice-result-title">
             <div class="practice-result-heading">
               <span class="practice-result-icon" aria-hidden="true">✓</span>
@@ -985,10 +1010,15 @@
     <script src="js/practice-engine.js"></script>
     <script src="js/practice-questions.js"></script>
     <script src="js/practice-scoring.js"></script>
-    <script src="js/practice-ui.js"></script>
+    <script src="js/practice-ui.js?v=20261208-practice"></script>
     <script src="js/practice-render.js"></script>
     <script src="js/practice-answer.js"></script>
-    <script src="js/practice-session.js"></script>
+    <script src="js/practice-session.js?v=20261208-practice"></script>
+    <script src="js/practice-bidirectional-engine.js?v=20261208-bidir1"></script>
+    <script src="js/practice-bidirectional-session.js?v=20261208-bidir1"></script>
+    <script src="js/practice-bidirectional-render.js?v=20261208-bidir1"></script>
+    <script src="js/practice-bidirectional-flow.js?v=20261208-bidir1"></script>
+    <script src="js/practice-bidirectional.js?v=20261208-bidir1"></script>
     <script src="js/practice.js"></script>
     <script src="js/comparison.js"></script>
     <script src="js/main.js"></script>

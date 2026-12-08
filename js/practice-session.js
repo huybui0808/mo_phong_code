@@ -1,5 +1,6 @@
 function showPracticeSetup() {
   cancelPracticeTimer();
+  if (typeof stopBidirectionalPractice === 'function') stopBidirectionalPractice();
   practiceSession = null;
   $('#practice-setup').hidden = false;
   $('#practice-session').hidden = true;
