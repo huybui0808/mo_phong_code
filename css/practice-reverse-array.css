@@ -1,0 +1,59 @@
+.practice-reverse-array-session .practice-reverse-array-values { margin: 10px 0 12px; gap: clamp(5px, .8vw, 10px); }
+.practice-reverse-array-session .practice-reverse-array-values .bidir-cell { min-height: 66px; }
+.practice-reverse-array-session .practice-reverse-array-values .bidir-cell.is-left { border-color: #c49a44; background: #f5edda; color: #655127; }
+.practice-reverse-array-session .practice-reverse-array-values .bidir-cell.is-right { border-color: #d28c74; background: #f7e9df; color: #744a3e; }
+.practice-reverse-array-session .practice-reverse-array-values .bidir-cell.is-picked { border-color: #438b78; background: #e1f0e8; color: #28594c; }
+.practice-reverse-array-session .practice-reverse-array-values .bidir-cell small { display: flex; justify-content: center; align-items: center; gap: 5px; }
+.practice-reverse-array-session .practice-reverse-array-values .bidir-cell small i { min-width: 17px; padding: 1px 4px; border-radius: 5px; background: #fffdf7; color: currentColor; font: 700 10px/1.3 var(--bidir-mono); }
+.practice-reverse-array-session .practice-reverse-array-step-two .bidir-trace-main { grid-template-columns: minmax(0, 1fr); }
+.practice-reverse-array-session .practice-reverse-array-question { flex: 1; }
+.practice-reverse-array-session .practice-reverse-array-question h4 { margin: 7px 0; color: #315d50; font: 600 15px/1.4 var(--bidir-mono); }
+.practice-reverse-array-session .practice-reverse-array-question .bidir-choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 13px; }
+.practice-reverse-array-session .practice-reverse-array-step-three > .bidir-action-array { align-content: start; }
+.practice-reverse-array-session .practice-reverse-array-step-three > .bidir-action-array > .primary-button { justify-self: start; min-height: 42px; }
+.practice-reverse-array-session .reverse-array-pointer-state { display: flex; flex-wrap: wrap; gap: 9px; margin: 6px 0 10px; }
+.practice-reverse-array-session .reverse-array-pointer-state span { display: inline-flex; align-items: center; gap: 7px; min-width: 76px; padding: 6px 10px; border: 1px solid #d8ddce; border-radius: 8px; background: #f7f4e9; color: #5c6758; font: 12px/1.35 var(--bidir-mono); }
+.practice-reverse-array-session .reverse-array-pointer-state b { color: #294c41; font-size: 14px; }
+.practice-reverse-array-session .reverse-array-practice-note { margin: 10px 1px 0; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
+.practice-reverse-array-session .practice-reverse-array-step-four { align-items: stretch; }
+.practice-reverse-array-session .practice-reverse-array-step-four > .bidir-test-card { display: flex; flex-direction: column; min-height: 0; }
+.practice-reverse-array-session .practice-reverse-array-step-four .bidir-repair-code-line > code { white-space: pre; }
+.practice-reverse-array-session .practice-reverse-array-step-four .bidir-repair-editor { max-width: 100%; overflow: auto; scrollbar-color: #9bb3a2 #f2efe4; scrollbar-width: thin; }
+.practice-reverse-array-session .practice-reverse-array-step-four .bidir-repair-code-line.is-editing { grid-template-columns: 42px max-content; }
+.practice-reverse-array-session .practice-reverse-array-step-four .bidir-repair-code-line.is-editing code { display: inline-flex; align-items: center; gap: 0; }
+.practice-reverse-array-code-indent { display: inline-block; flex: none; height: 1em; }
+.practice-reverse-array-session .practice-reverse-array-step-four .bidir-repair-code-line.is-confirmed { background: #e8f3e8; color: #245a40; }
+.practice-reverse-array-session .practice-reverse-array-step-four .bidir-repair-code-line.is-confirmed input { border-color: #86b698; background: #f8fff7; color: #245a40; }
+.practice-reverse-array-session .practice-reverse-array-step-four .bidir-repair-code-line.is-wrong input { border-color: #d4816d; background: #fff3ee; color: #8a453b; }
+.practice-reverse-array-session .practice-reverse-array-step-four .bidir-repair-code-line.is-editing input { width: 420px; min-width: min(420px, calc(100vw - 160px)); }
+.practice-reverse-array-session .practice-reverse-array-step-four .bidir-test-result-list { display: grid; gap: 7px; max-height: min(52vh, 490px); overflow: auto; padding-right: 3px; }
+.practice-reverse-array-session .practice-reverse-array-step-four .bidir-test-result { padding: 9px 10px; }
+.practice-reverse-array-session .practice-reverse-array-step-four .bidir-test-result p,
+.practice-reverse-array-session .practice-reverse-array-step-four .bidir-test-result > small { font-family: var(--bidir-mono); overflow-wrap: anywhere; }
+.practice-reverse-array-session .practice-reverse-array-step-four .bidir-test-result-list { flex: 1; min-height: 0; }
+.reverse-array-drag-preview { position: fixed; z-index: 90; max-width: min(420px, calc(100vw - 24px)); display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #4f9c87; border-radius: 8px; background: #fffdf8; box-shadow: 0 8px 20px #172a241c; pointer-events: none; }
+.reverse-array-drag-preview span { color: #478a76; }
+.reverse-array-drag-preview code { overflow-wrap: anywhere; color: #263d37; font: 12px/1.4 var(--bidir-mono); }
+.practice-reverse-array-scroll-hint { display: none; }
+@media (min-width: 781px) and (max-height: 850px) {
+  .practice-reverse-array-session .practice-reverse-array-step-four .bidir-repair-code-line { min-height: 19px; padding-block: 0; line-height: 1.25; }
+  .practice-reverse-array-session .practice-reverse-array-step-four .bidir-test-result-list { max-height: 245px; }
+}
+@media (max-width: 780px) {
+  .practice-reverse-array-session .practice-reverse-array-values { gap: 4px; }
+  .practice-reverse-array-session .practice-reverse-array-values .bidir-cell { min-height: 58px; }
+  .practice-reverse-array-session .practice-reverse-array-step-four .bidir-repair-code-line.is-editing input { width: 360px; min-width: min(360px, calc(100vw - 135px)); }
+  .practice-reverse-array-session .practice-reverse-array-step-four .bidir-test-result-list { max-height: 360px; }
+}
+@media (max-width: 440px) {
+  .practice-reverse-array-session .practice-reverse-array-values .bidir-cell { min-height: 54px; padding: 5px 1px; }
+  .practice-reverse-array-session .practice-reverse-array-values .bidir-cell b { font-size: 18px; }
+  .practice-reverse-array-session .practice-reverse-array-values .bidir-cell small { font-size: 9px; }
+  .practice-reverse-array-session .practice-reverse-array-question .bidir-choice-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .practice-reverse-array-scroll-hint { display: block; margin: 0 2px 6px; color: var(--ink-soft); font-size: 11px; line-height: 1.4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .practice-reverse-array-session .practice-reverse-array-step-one .bidir-code-slot.is-filled.is-wrong { animation: none; }
+}

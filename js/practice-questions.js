@@ -32,6 +32,7 @@ function makePracticeQuestion(type, frames, sourceIndex, nextIndex, prompt, answ
     retryLimit: extras.retryLimit || 0,
     variableName: extras.variableName || '',
     codeFrameIndex: extras.codeFrameIndex ?? sourceIndex,
+    practicePlan: extras.practicePlan || '',
   };
 }
 
@@ -41,7 +42,15 @@ function buildCpuPracticeQuestions(lessonId, frames) {
   frames.forEach((frame, index) => {
     const next = frames[index + 1];
     if (!next) return;
-    if (kind === 'bubble' && frame.phase === 'compare') {
+    if (lessonId === 'switch-case' && frame.scene?.switchView?.phase === 'evaluate') {
+      const { choice, selectedCase } = frame.scene.switchView;
+      const answer = selectedCase === 'default' ? 'Vào nhánh default' : `Vào case ${selectedCase}`;
+      const options = ['Vào case 1', 'Vào case 2', 'Vào case 3', 'Vào nhánh default'];
+      questions.push(makePracticeQuestion('cpu', frames, index, index + 1,
+        `choice = ${choice}: switch sẽ chuyển tới nhánh nào?`, answer, options,
+        { hint: 'So sánh choice với các nhãn case; nếu không nhãn nào khớp thì chọn default.',
+          explanation: `${choice >= 1 && choice <= 3 ? `choice khớp case ${choice}` : 'choice không khớp case 1, 2 hoặc 3'} nên luồng đi vào ${answer.toLowerCase()}.` }));
+    } else if (kind === 'bubble' && frame.phase === 'compare') {
       const answer = next.phase === 'swap' ? 'Đổi chỗ' : 'Giữ nguyên';
       questions.push(makePracticeQuestion('cpu', frames, index, index + 1,
         'Hai phần tử đang so sánh có cần đổi chỗ không?', answer,
@@ -95,6 +104,48 @@ function practiceInteger(value) {
   return /^[-+]?\d+$/.test(text) && Number.isSafeInteger(Number(text)) ? Number(text) : null;
 }
 
+function practiceVariableLabel(name) {
+  const labels = {
+    stdout: 'kết quả in ra',
+    'đã lấy': 'giá trị vừa lấy khỏi hàng đợi',
+    'a[i]': 'phần tử đang xét',
+    '√n': 'giới hạn căn bậc hai của n',
+  };
+  return labels[name] || name;
+}
+
+const PRACTICE_VARIABLE_PRIORITIES = Object.freeze({
+  loop: ['total', 'sum'],
+  'break-continue': ['sum', 'x'],
+  'sum-n': ['sum', 'total'],
+  'multiplication-table': ['kết quả', 'product', 'row', 'col'],
+  'prime-check': ['isPrime', 'divisor', 'd', '√n'],
+  'pattern-rectangle': ['row', 'col'],
+  'pattern-butterfly': ['row', 'col', 'width'],
+  'array-sum': ['total', 'sum'],
+  'find-max': ['min', 'max', 'minValue', 'maxValue', 'minIndex', 'maxIndex'],
+  'reverse-array': ['left', 'right'],
+  frequency: ['count', 'target'],
+  matrix: ['row', 'col'],
+  'substring-search': ['start', 'j'],
+  'char-frequency': ['count', 'target', 'i'],
+  'gcd-euclid': ['a', 'b', 'result'],
+  queue: ['đã lấy', 'first', 'front', 'size'],
+  bubble: ['i', 'j'],
+  insertion: ['key', 'j', 'i'],
+  'merge-sort': ['left', 'right', 'mid', 'i', 'j', 'n'],
+  'quick-sort': ['pivot', 'left', 'right', 'i', 'j'],
+  'two-sum': ['left', 'right', 'sum'],
+});
+
+function practiceVariablePriority(lessonId, name, active) {
+  const preferred = PRACTICE_VARIABLE_PRIORITIES[lessonId] || [];
+  const rank = preferred.indexOf(name);
+  if (rank >= 0) return 100 - rank * 4 + Number(active);
+  const isLoopIndex = ['i', 'j', 'row', 'col', 'left', 'right'].includes(name);
+  return (isLoopIndex ? 20 : 60) + Number(active);
+}
+
 function traceVariableValues(frame) {
   const values = new Map();
   for (const item of frame?.vars || []) {
@@ -137,20 +188,42 @@ function buildVariablePracticeQuestions(lessonId, frames, dataset = null) {
     const after = traceVariableValues(next);
     const changes = [...after.entries()].filter(([name, item]) => !before.has(name) || before.get(name).value !== item.value);
     if (!changes.length) return;
-    changes.sort((left, right) => Number(right[1].active) - Number(left[1].active));
+    changes.sort((left, right) =>
+      practiceVariablePriority(lessonId, right[0], right[1].active)
+        - practiceVariablePriority(lessonId, left[0], left[1].active));
     const [name, item] = changes[0];
+    const label = practiceVariableLabel(name);
     questions.push(makePracticeQuestion('variable', frames, index, index + 1,
-      `Giá trị mới của ${name} sau dòng lệnh là bao nhiêu?`, item.value,
+      `Giá trị mới của ${label} sau dòng lệnh là bao nhiêu?`, item.value,
       null, {
         context: frame.detail || frame.summary || frame.label,
         hint: `Theo dõi ${name} ở bảng trạng thái và áp dụng dòng C++ đang chạy.`,
         explanation: next.detail,
         retryLimit: 1,
-        variableName: name,
+        variableName: label,
         codeFrameIndex: index + 1,
       }));
   });
   return questions;
+}
+
+function buildCharFrequencyApplyQuestion(frames, dataset) {
+  const [text, target] = dataset?.stringPair || [];
+  if (typeof text !== 'string' || typeof target !== 'string' || !target.length) return [];
+  const sourceIndex = frames.findIndex(frame => /^Khởi tạo bộ đếm/i.test(frame.label || ''));
+  const outputIndex = frames.findIndex(frame => /^In số lần xuất hiện/i.test(frame.label || ''));
+  const codeFrameIndex = frames.findIndex(frame => /count tăng lên/i.test(frame.detail || ''));
+  if (sourceIndex < 0 || outputIndex < 0 || codeFrameIndex < 0) return [];
+  const count = [...text].filter(character => character === target).length;
+  return [makePracticeQuestion('variable', frames, sourceIndex, outputIndex,
+    `Khi quét hết chuỗi, count sẽ bằng bao nhiêu?`, count, null, {
+      context: `text = “${text}” · target = “${target}” · count bắt đầu từ 0.`,
+      hint: 'Đếm mỗi vị trí có ký tự bằng target một lần; các ký tự khác giữ nguyên count.',
+      explanation: `Có ${count} ký tự “${target}” trong chuỗi, nên count = ${count} trước khi in kết quả.`,
+      retryLimit: 1,
+      variableName: 'count',
+      codeFrameIndex,
+    })];
 }
 
 function selectPredictionTransitions(frames, limit = 8) {
@@ -163,7 +236,116 @@ function selectPredictionTransitions(frames, limit = 8) {
   return [...selected].sort((a, b) => a - b);
 }
 
-function buildPredictionPracticeQuestions(frames) {
+const PRACTICE_PREDICTION_PROMPTS = Object.freeze({
+  loop: 'Phần tử đang xét sẽ tác động thế nào tới total?',
+  'break-continue': 'Sau điều kiện này, vòng lặp sẽ đi theo hướng nào?',
+  'sum-n': 'Sau lượt cộng này, tổng sẽ chuyển sang bước nào?',
+  'multiplication-table': 'Ô tiếp theo của bảng sẽ được xử lý thế nào?',
+  'prime-check': 'Phép thử ước tiếp theo sẽ đưa ta tới thao tác nào?',
+  'pattern-rectangle': 'Vị trí đang xét sẽ được xử lý thế nào tiếp theo?',
+  'pattern-butterfly': 'Phần tiếp theo của hình sẽ được vẽ ở đâu?',
+  'nested-loops': 'Bước tiếp theo khi vẽ sẽ xử lý hàng hoặc cột nào?',
+  'array-sum': 'Sau khi đọc ô này, thao tác nào cập nhật tổng?',
+  'find-max': 'Giá trị đang xét có làm đổi min hoặc max đang giữ không?',
+  'reverse-array': 'Sau cặp đầu mút này, thao tác tiếp theo là gì?',
+  frequency: 'Giá trị này có làm bộ đếm tăng không?',
+  matrix: 'Sau khi chọn ô này, thao tác nào diễn ra tiếp?',
+  'substring-search': 'Sau lần so khớp này, đoạn tìm kiếm sẽ được xử lý ra sao?',
+  factorial: 'Lời gọi này chạm điều kiện dừng hay gọi tiếp n − 1?',
+  'gcd-euclid': 'Phép chia Euclid tiếp theo cập nhật cặp số thế nào?',
+  queue: 'Hàng đợi sẽ thêm hay lấy phần tử nào tiếp theo?',
+  bubble: 'Cặp liền kề đang xét sẽ đổi chỗ hay giữ nguyên?',
+  insertion: 'Điều kiện while yêu cầu dịch phần tử hay đặt key?',
+  'merge-sort': 'Lượt trộn tiếp theo sẽ lấy phần tử nào?',
+  'quick-sort': 'Lượt phân hoạch tiếp theo sẽ xử lý pivot ra sao?',
+  'two-sum': 'Tổng hai đầu mút cho biết cần dịch con trỏ nào?',
+  binary: 'So sánh tại mid sẽ giữ lại nửa nào của dãy?',
+  'linear-search': 'Phần tử tiếp theo có khớp giá trị cần tìm không?',
+  'switch-case': 'Giá trị lựa chọn sẽ dẫn chương trình vào nhánh nào?',
+  condition: 'Điều kiện đang xét sẽ đưa chương trình vào nhánh đúng hay sai?',
+  'do-while': 'Sau thân vòng lặp, chương trình kiểm tra điều kiện ra sao?',
+  palindrome: 'Hai ký tự ở hai đầu có cho phép tiếp tục kiểm tra không?',
+  anagram: 'Ký tự tiếp theo làm bảng đếm thay đổi thế nào?',
+  'char-frequency': 'Ký tự đang xét tiếp theo có làm count tăng không?',
+  'function-parameters': 'Lời gọi tiếp theo truyền giá trị nào vào hàm?',
+  fibonacci: 'Lời gọi Fibonacci tiếp theo mở nhánh nào?',
+  pointer: 'Bước kế tiếp thay đổi hoặc đọc ô nhớ nào qua con trỏ?',
+  'pointer-deref': 'Lệnh tiếp theo đọc hoặc ghi ô nhớ nào?',
+  'reference-function': 'Thay đổi này sẽ tác động biến gốc thế nào?',
+  'pointer-swap': 'Lượt đổi chỗ tiếp theo cập nhật ô nhớ nào?',
+  casts: 'Phép toán kế tiếp đang xử lý phần nguyên hay phần thập phân?',
+  linkedlist: 'Bước tiếp theo làm gì với node mà current đang trỏ tới?',
+  operators: 'Phép tính với hai giá trị này cho kết quả nào?',
+  scope: 'Lệnh tiếp theo đọc biến thuộc phạm vi nào?',
+  'complexity-basics': 'Lượt tiếp theo làm bộ đếm thao tác thay đổi ra sao?',
+});
+
+const PRACTICE_ACTION_PREDICTION_LESSONS = Object.freeze({
+  stack: 'Stack', graph: 'BFS', grid: 'BFS trên lưới', queens: 'Thuật toán N quân hậu',
+  hanoi: 'Tháp Hà Nội', knapsack: 'Bài toán ba lô 0/1', tree: 'Duyệt preorder',
+  oop: 'Ví dụ hướng đối tượng', variables: 'Chương trình', io: 'Luồng nhập xuất',
+  precedence: 'Biểu thức', 'base-summary': 'Chương trình tính total',
+  'backtracking-basics': 'Hàm search', 'dynamic-array': 'Mảng động',
+  'memory-lifetime': 'Quản lý bộ nhớ', 'doubly-linked-list': 'Danh sách liên kết kép',
+  'bst-search': 'Tìm kiếm trên BST', 'heap-priority': 'Max-heap', 'hash-table': 'Bảng băm',
+  'choose-structure': 'Bài toán chọn cấu trúc dữ liệu',
+  'sorting-comparison': 'Bảng so sánh thuật toán sắp xếp',
+  'graph-representation': 'Biểu diễn đồ thị', dfs: 'DFS',
+  'connected-components': 'Đếm thành phần liên thông', dijkstra: 'Dijkstra',
+  'mst-prim': 'Prim', 'coin-change': 'Bài toán đổi tiền', lis: 'LIS', lcs: 'LCS',
+  'encapsulation-inheritance': 'Ví dụ đóng gói và kế thừa',
+  polymorphism: 'Ví dụ đa hình', 'oop-summary': 'Ví dụ hướng đối tượng',
+  'kruskal-dsu': 'Kruskal với DSU', 'topological-sort': 'Kahn',
+  'edit-distance': 'Bảng edit distance',
+});
+
+function practicePredictionPrompt(lessonId, nextFrame = null) {
+  const nextLabel = String(nextFrame?.label || nextFrame?.summary || '');
+  const actionLesson = PRACTICE_ACTION_PREDICTION_LESSONS[lessonId];
+  if (actionLesson) return `Trong ${actionLesson}, bước kế tiếp là thao tác nào?`;
+  if (lessonId === 'linkedlist') {
+    if (/^kiểm tra current/i.test(nextLabel)) return 'Bước kế tiếp kiểm tra điều kiện nào của current?';
+    if (/^đi tới node/i.test(nextLabel)) return 'current sẽ chuyển tới giá trị nào ở mắt xích kế tiếp?';
+    return 'Bước tiếp theo làm gì với node mà current đang trỏ tới?';
+  }
+  if (lessonId === 'pointer') {
+    if (/^cho p giữ địa chỉ/i.test(nextLabel)) return 'Con trỏ p sẽ nhận địa chỉ của ô nhớ nào?';
+    if (/^ghi giá trị qua p/i.test(nextLabel)) return 'Lệnh qua *p sắp làm thay đổi giá trị nào?';
+    if (/^chuyển p/i.test(nextLabel)) return 'Sau bước này, p trỏ tới ô nhớ nào?';
+  }
+  if (lessonId === 'char-frequency') {
+    if (/^xét/i.test(nextLabel)) return 'Ký tự nào của chuỗi sẽ được xét tiếp theo?';
+    if (/^in\b/i.test(nextLabel)) return 'Sau khi xét hết chuỗi, chương trình làm gì với count?';
+    if (/^kết thúc/i.test(nextLabel)) return 'Sau khi in count, chương trình thực hiện bước nào?';
+  }
+  if (lessonId === 'casts' && /^nâng/i.test(nextLabel)) return 'Toán hạng nào sẽ được đổi từ int sang double?';
+  if (lessonId === 'casts' && /^tạo kết quả double/i.test(nextLabel)) return 'Sau khi đổi kiểu, bước kế tiếp tính kết quả nào?';
+  if (/^(kiểm tra|xét điều kiện|so sánh|đánh giá|điều kiện)/i.test(nextLabel)) {
+    if (lessonId === 'find-max') return 'Giá trị nào sẽ được so sánh tiếp theo?';
+    if (lessonId === 'pattern-rectangle' || lessonId === 'pattern-butterfly') return 'Ô nào của hình sẽ được xét tiếp?';
+    if (lessonId === 'substring-search') return 'Vị trí nào của chuỗi sẽ được so khớp tiếp?';
+    if (lessonId === 'break-continue') return 'Điều kiện nào sẽ được kiểm tra tiếp?';
+    return 'Điều kiện hoặc giá trị nào sẽ được xét tiếp?';
+  }
+  if (lessonDetails[lessonId]?.kind === 'pattern') {
+    if (/^(in|vẽ|cout|ghi|đặt)/i.test(nextLabel)) return 'Ô nào sẽ nhận ký tự tiếp theo?';
+    if (/^(chuyển|sang hàng|kết thúc hàng)/i.test(nextLabel)) return 'Vòng lặp sẽ chuyển sang hàng nào tiếp theo?';
+    return 'Bước tiếp theo khi vẽ sẽ xử lý vị trí nào?';
+  }
+  if (/^(tăng|giảm|lùi|chạy\s*(\+\+|--)|\+\+|--|dịch|cập nhật|left tăng|right giảm)/i.test(nextLabel)) {
+    if (lessonId === 'bubble') return 'Chỉ số j sẽ được cập nhật thế nào?';
+    if (lessonId === 'insertion') return 'Bước này thay đổi chỉ số j hay dịch phần tử?';
+    if (lessonId === 'reverse-array') return 'Hai chỉ số đầu mút sẽ tiến lại gần nhau ra sao?';
+    if (lessonId === 'two-sum') return 'Con trỏ nào sẽ được dịch để tiếp tục tìm?';
+    if (lessonId === 'binary') return 'Khoảng đang xét sẽ thu hẹp về phía nào?';
+    if (lessonId === 'linear-search') return 'Chỉ số i sẽ chuyển tới ô nào tiếp theo?';
+    if (lessonId === 'merge-sort') return 'Chỉ số trộn nào sẽ tiến tới phần tử kế tiếp?';
+    return 'Biến hoặc chỉ số nào sẽ thay đổi ở bước kế tiếp?';
+  }
+  return PRACTICE_PREDICTION_PROMPTS[lessonId] || 'Sau trạng thái đang hiển thị, thao tác nào diễn ra tiếp?';
+}
+
+function buildPredictionPracticeQuestions(lessonId, frames) {
   const questions = [];
   for (const sourceIndex of selectPredictionTransitions(frames)) {
     const nextIndex = sourceIndex + 1;
@@ -184,7 +366,7 @@ function buildPredictionPracticeQuestions(frames) {
     }
     if (distractors.length < 2) continue;
     questions.push(makePracticeQuestion('prediction', frames, sourceIndex, nextIndex,
-      'Bước kế tiếp sẽ làm gì?', answer, [answer, ...distractors], {
+      practicePredictionPrompt(lessonId, frames[nextIndex]), answer, [answer, ...distractors], {
         hint: 'Nhìn trạng thái đang tô sáng và dòng C++ tương ứng trước khi chọn.',
         explanation: frames[nextIndex]?.detail,
       }));
@@ -192,16 +374,180 @@ function buildPredictionPracticeQuestions(frames) {
   return questions;
 }
 
-function buildStateReadingPracticeQuestions(frames) {
+function makeLessonStateQuestion(lessonId, frames, dataset) {
+  if (lessonId === 'casts' && dataset?.values?.length >= 2 && dataset.values[1] !== 0) {
+    const index = frames.findIndex(frame => /Lưu vào whole/i.test(frame.label || ''));
+    const frame = frames[index];
+    if (frame) {
+      const [numerator, denominator] = dataset.values;
+      const answer = Math.trunc(numerator / denominator);
+      const options = [...new Set([answer, answer + 1, answer - 1])];
+      return makePracticeQuestion('state', frames, index, index,
+        'Phép chia hai số int ghi giá trị nào vào whole?', answer, options,
+        { context: frame.detail, hint: 'Với hai toán hạng int, C++ bỏ phần lẻ về phía 0.',
+          explanation: `whole nhận ${numerator} / ${denominator} = ${answer}; phép chia double ở bước sau mới giữ phần lẻ.` });
+    }
+  }
+  if (lessonId === 'linkedlist' && dataset?.values?.length >= 3) {
+    const index = frames.findIndex(frame => /^Chèn /.test(frame.label || ''));
+    const frame = frames[index];
+    if (frame) {
+      const value = dataset.values.at(-1);
+      const head = dataset.values[0];
+      let alternative = value + 1;
+      if (alternative === head) alternative++;
+      return makePracticeQuestion('state', frames, index, index,
+        'Node mới được nối vào danh sách mang giá trị nào?', value,
+        [value, head, alternative],
+        { context: frame.detail, hint: 'Đọc giá trị của node mới trước khi theo dõi các liên kết next.',
+          explanation: `Node mới chứa ${value}; dữ liệu trong node không làm thay đổi các node cũ.` });
+    }
+  }
+  if (lessonDetails[lessonId]?.kind === 'pattern') {
+    const index = frames.findIndex(frame => Array.isArray(frame.scene?.active)
+      && frame.scene.active.length === 2
+      && Array.isArray(frame.scene.rows));
+    const frame = frames[index];
+    if (frame) {
+      const [rowIndex, colIndex] = frame.scene.active;
+      const rowCount = frame.scene.rows.length;
+      const colCount = Math.max(0, ...frame.scene.rows.map(row => Array.isArray(row) ? row.length : 0));
+      const row = rowIndex + 1;
+      const col = colIndex + 1;
+      const answer = `Hàng ${row}, cột ${col}`;
+      const alternatives = [
+        `Hàng ${row}, cột ${col < colCount ? col + 1 : Math.max(1, col - 1)}`,
+        `Hàng ${row < rowCount ? row + 1 : Math.max(1, row - 1)}, cột ${col}`,
+      ];
+      const options = [...new Set([answer, ...alternatives])];
+      if (options.length === 3) {
+        return makePracticeQuestion('state', frames, index, index,
+          'Mô phỏng đang xét ô nào trong hình?', answer, options,
+          { context: frame.detail || frame.label, hint: 'Đọc hàng và cột đang được tô sáng.',
+            explanation: `${answer} là vị trí đang được xử lý.` });
+      }
+    }
+  }
+  if (lessonId === 'linear-search') {
+    const index = frames.findIndex(frame => Number.isInteger(frame.scene?.active)
+      && Array.isArray(frame.scene?.values));
+    const frame = frames[index];
+    if (frame) {
+      const value = frame.scene.values[frame.scene.active];
+      const answer = String(value);
+      const alternatives = [...new Set((dataset?.values || []).slice(0, -1)
+        .filter(item => String(item) !== answer).map(String))].slice(0, 2);
+      if (alternatives.length === 2) {
+        return makePracticeQuestion('state', frames, index, index,
+          'Ô a[i] đang được xét chứa giá trị nào?', answer, [answer, ...alternatives],
+          { context: `i = ${frame.scene.active} · target = ${frame.scene.target} · ${frame.detail}`,
+            hint: 'Đọc số trong ô đang được viền sáng.',
+            explanation: `a[${frame.scene.active}] = ${answer}; đây là giá trị đang so với target.` });
+      }
+    }
+  }
+  if (lessonId === 'switch-case') {
+    const index = frames.findIndex(frame => frame.scene?.switchView?.phase === 'evaluate');
+    const frame = frames[index];
+    const choice = Number(frame?.scene?.switchView?.choice);
+    if (frame && Number.isSafeInteger(choice)) {
+      const options = [...new Set([choice, ...[1, 2, 3, 0].filter(value => value !== choice).slice(0, 2)])];
+      return makePracticeQuestion('state', frames, index, index,
+        'Biểu thức switch đang đọc choice bằng bao nhiêu?', choice, options,
+        { context: frame.detail, hint: 'Đọc giá trị choice ở bộ chọn nhánh.',
+          explanation: `switch xét choice = ${choice} để tìm case phù hợp.` });
+    }
+  }
+  if (lessonId === 'pointer-swap') {
+    const index = frames.findIndex(frame => Array.isArray(frame.vars)
+      && frame.vars.some(item => item[0] === '*a')
+      && frame.vars.some(item => item[0] === '*b'));
+    const frame = frames[index];
+    const first = practiceInteger(frame?.vars?.find(item => item[0] === '*a')?.[1]);
+    const second = practiceInteger(frame?.vars?.find(item => item[0] === '*b')?.[1]);
+    if (frame && first !== null && second !== null) {
+      let distractor = first + 1;
+      while (distractor === first || distractor === second) distractor++;
+      return makePracticeQuestion('state', frames, index, index,
+        'Ô nhớ x, được trỏ bởi *a, đang giữ giá trị nào?', first,
+        [first, second, distractor],
+        { context: frame.detail, hint: 'Theo mũi tên *a tới ô nhớ x.',
+          explanation: `*a trỏ tới x và x đang giữ ${first}.` });
+    }
+  }
+  if (lessonId === 'scope') {
+    const index = frames.findIndex(frame => frame.scene?.phase === 'inner-init');
+    const frame = frames[index];
+    const inner = practiceInteger(frame?.scene?.innerValue);
+    const outer = practiceInteger(frame?.scene?.outerValue);
+    if (frame && inner !== null && outer !== null) {
+      let alternative = inner + 1;
+      if (alternative === outer) alternative++;
+      return makePracticeQuestion('state', frames, index, index,
+        'Trong khối if, tên score đang thấy có giá trị nào?', inner,
+        [inner, outer, alternative],
+        { context: frame.detail, hint: 'Trong khối if, score cục bộ che tên score bên ngoài.',
+          explanation: `Tên score trong khối đang đọc biến cục bộ: ${inner}; score ngoài vẫn là ${outer}.` });
+    }
+  }
+  if (lessonId === 'factorial') {
+    const index = frames.findIndex(frame => /factorial\(\d+\)/i.test(frame.label || ''));
+    if (index < 0) return null;
+    const match = String(frames[index].label).match(/factorial\((\d+)\)/i);
+    const value = Number(match?.[1]);
+    if (!Number.isSafeInteger(value)) return null;
+    const options = [value, value + 1, value + 2].map(String);
+    return makePracticeQuestion('state', frames, index, index,
+      'Lời gọi factorial đang giữ n bằng bao nhiêu?', value, options,
+      { context: frames[index].detail, hint: 'Đọc tham số n trong lời gọi đang nằm trên ngăn xếp.',
+        explanation: `Khung lời gọi hiện tại là factorial(${value}); n = ${value}.` });
+  }
+  if (lessonId === 'function-parameters') {
+    const index = frames.findIndex(frame => frame.scene?.phase === 'bind-parameter');
+    const frame = frames[index];
+    const value = practiceInteger(frame?.scene?.argument);
+    if (!frame || value === null) return null;
+    return makePracticeQuestion('state', frames, index, index,
+      'Khi vào square(int x), tham số x nhận giá trị nào?', value,
+      [value, value + 1, value + 2],
+      { context: frame.detail,
+        hint: 'Tham số x nhận bản sao của đối số được truyền vào hàm.',
+        explanation: `argument = ${value}; vì truyền bằng giá trị, x bắt đầu bằng một bản sao bằng ${value}.` });
+  }
+  if (lessonId === 'insertion') {
+    const index = frames.findIndex(frame => frame.phase === 'take');
+    const detail = String(frames[index]?.detail || '');
+    const match = detail.match(/key\s*=\s*(-?\d+)/i) || detail.match(/a\[\d+\]\s*=\s*(-?\d+)/i);
+    const value = Number(match?.[1]);
+    if (index < 0 || !Number.isSafeInteger(value)) return null;
+    const alternatives = [...new Set((dataset?.values || []).filter(item => item !== value).map(String))].slice(0, 2);
+    while (alternatives.length < 2) {
+      const candidate = String(value + alternatives.length + 1);
+      if (candidate !== String(value) && !alternatives.includes(candidate)) alternatives.push(candidate);
+    }
+    return makePracticeQuestion('state', frames, index, index,
+      'Giá trị nào đang được giữ làm key ngoài mảng?', value, [String(value), ...alternatives],
+      { context: detail, hint: 'Ô trống trong mảng giữ vị trí; key đang được giữ riêng để chèn sau.',
+        explanation: `key = ${value}; giá trị này sẽ được đặt lại sau khi mở đúng vị trí.` });
+  }
+  return null;
+}
+
+function buildStateReadingPracticeQuestions(lessonId, frames, dataset = null) {
+  const lessonQuestion = makeLessonStateQuestion(lessonId, frames, dataset);
+  if (lessonQuestion) return [lessonQuestion];
   const questions = [];
-  frames.forEach((frame, index) => {
-    const current = traceVariableValues(frame);
+  const valuesByFrame = frames.map(traceVariableValues);
+  const sampleIndices = new Set(selectPredictionTransitions(frames, 16));
+  if (frames.length) sampleIndices.add(frames.length - 1);
+  for (const index of sampleIndices) {
+    const frame = frames[index];
+    const current = valuesByFrame[index];
     const candidate = [...current.entries()].sort((left, right) => Number(right[1].active) - Number(left[1].active))[0];
-    if (!candidate) return;
+    if (!candidate) continue;
     const [name, item] = candidate;
     const alternatives = new Set();
-    for (const otherFrame of frames) {
-      const values = traceVariableValues(otherFrame);
+    for (const values of valuesByFrame) {
       const sameVariable = values.get(name);
       if (sameVariable && sameVariable.value !== item.value) alternatives.add(String(sameVariable.value));
       for (const [otherName, otherItem] of values) {
@@ -209,7 +555,7 @@ function buildStateReadingPracticeQuestions(frames) {
       }
     }
     const wrong = [...alternatives].slice(0, 2);
-    if (!wrong.length) return;
+    if (!wrong.length) continue;
     questions.push(makePracticeQuestion('state', frames, index, index,
       `${name} đang có giá trị nào ở trạng thái này?`, item.value,
       [String(item.value), ...wrong], {
@@ -217,7 +563,7 @@ function buildStateReadingPracticeQuestions(frames) {
         hint: `Tìm ${name} trong dải biến hoặc nhãn của mô hình.`,
         explanation: `${name} = ${item.value}. ${frame.detail || frame.summary || ''}`,
       }));
-  });
+  }
   return questions;
 }
 
@@ -243,18 +589,27 @@ function buildSourceLinePracticeQuestions(lessonId, frames, dataset) {
     const next = frames[index + 1];
     if (!next) continue;
     let sourceModel = null;
+    let codeFrameIndex = index + 1;
     let correctIndex;
     if (lessonId === 'sorting-comparison') {
-      sourceModel = frame.scene?.sortingComparison?.models?.find(model => model.state?.codeLines?.length);
+      const nextModels = next.scene?.sortingComparison?.models || [];
+      const currentModels = frame.scene?.sortingComparison?.models || [];
+      sourceModel = nextModels.find(model => model.state?.codeLines?.length);
+      if (!sourceModel) {
+        sourceModel = currentModels.find(model => model.state?.codeLines?.length);
+        codeFrameIndex = index;
+      }
       const sourceNumber = sourceModel?.state?.codeLines?.[0];
       if (!Number.isInteger(sourceNumber)) continue;
       const mapped = sourceToDisplay[sourceNumber - 1];
       if (!Number.isInteger(mapped)) continue;
       correctIndex = mapped + (sourceModel.state.codeLineOffsets?.[sourceNumber] || 0);
     } else {
-      const sourceLine = frame.line === false
-        ? -1
-        : (frame.line ?? lesson.lineForStep?.[Math.min(index, (lesson.lineForStep?.length || 1) - 1)] ?? 0) + program.offset;
+      const codeFrame = next.line === false ? frame : next;
+      codeFrameIndex = codeFrame === next ? index + 1 : index;
+      const fallbackLine = lesson.lineForStep?.[Math.min(codeFrameIndex, (lesson.lineForStep?.length || 1) - 1)];
+      const rawLine = codeFrame.line === false ? null : (codeFrame.line ?? fallbackLine ?? 0);
+      const sourceLine = Number.isInteger(rawLine) ? rawLine + program.offset : -1;
       if (sourceLine < 0) continue;
       const mappedIndex = Math.min(sourceLine, sourceToDisplay.length - 1);
       correctIndex = sourceToDisplay[mappedIndex] ?? mappedIndex;
@@ -270,8 +625,8 @@ function buildSourceLinePracticeQuestions(lessonId, frames, dataset) {
       .map(item => `${item.lineIndex + 1}. ${item.line}`);
     if (distractors.length < 2) continue;
     const prompt = sourceModel
-      ? `Trong mô hình ${sourceModel.name}, dòng C++ nào đang chạy?`
-      : 'Dòng C++ nào tạo ra thay đổi sắp xảy ra?';
+      ? `Trong mô hình ${sourceModel.name}, dòng C++ nào thực hiện bước kế tiếp?`
+      : 'Dòng C++ nào thực hiện bước kế tiếp trong mô phỏng?';
     const question = makePracticeQuestion('source-line', frames, index, index + 1,
       prompt, answer,
       [answer, ...distractors], {
@@ -279,6 +634,7 @@ function buildSourceLinePracticeQuestions(lessonId, frames, dataset) {
         hint: 'Đối chiếu thay đổi trong mô phỏng với ý nghĩa của từng dòng code.',
         explanation: `Dòng ${correctIndex + 1}: ${String(correctLine).trim()}. ${next.detail || next.summary || ''}`,
       });
+    question.codeFrameIndex = codeFrameIndex;
     if (sourceModel) question.sourceModelId = sourceModel.id;
     questions.push(question);
   }
@@ -367,18 +723,19 @@ function practiceQuestionProgress(question, frameCount) {
 }
 
 function pickPracticeStageQuestion(pools, target, usedTransitions, frameCount) {
-  const candidates = pools.flat().filter(Boolean);
-  if (!candidates.length) return null;
-  const isUnused = question => !usedTransitions.has(`${question.sourceIndex}:${question.nextIndex}`);
-  const available = candidates.filter(isUnused);
-  const choices = available.length ? available : candidates;
-  choices.sort((left, right) =>
-    Math.abs(practiceQuestionProgress(left, frameCount) - target)
-      - Math.abs(practiceQuestionProgress(right, frameCount) - target)
-  );
-  const selected = choices[0];
-  usedTransitions.add(`${selected.sourceIndex}:${selected.nextIndex}`);
-  return selected;
+  for (const pool of pools) {
+    const choices = (pool || []).filter(question => question
+      && !usedTransitions.has(`${question.sourceIndex}:${question.nextIndex}`));
+    if (!choices.length) continue;
+    choices.sort((left, right) =>
+      Math.abs(practiceQuestionProgress(left, frameCount) - target)
+        - Math.abs(practiceQuestionProgress(right, frameCount) - target)
+    );
+    const selected = choices[0];
+    usedTransitions.add(`${selected.sourceIndex}:${selected.nextIndex}`);
+    return selected;
+  }
+  return null;
 }
 
 function practiceDatasetDescription(dataset) {
@@ -389,46 +746,78 @@ function practiceDatasetDescription(dataset) {
 }
 
 function buildGuidedPracticeQuestions(lessonId, frames, dataset, challengeFrames = frames, challengeDataset = dataset) {
-  const predictions = buildPredictionPracticeQuestions(frames);
+  const predictions = buildPredictionPracticeQuestions(lessonId, frames);
   const challengePredictions = challengeFrames === frames
     ? predictions
-    : buildPredictionPracticeQuestions(challengeFrames);
-  const states = buildStateReadingPracticeQuestions(frames);
+    : buildPredictionPracticeQuestions(lessonId, challengeFrames);
+  const states = buildStateReadingPracticeQuestions(lessonId, frames, dataset);
+  const specializedState = buildSpecializedStatePracticeQuestion(lessonId, frames);
   const decisions = [
     ...buildCpuPracticeQuestions(lessonId, frames),
     ...buildPositionPracticeQuestions(frames),
   ];
   const variables = buildVariablePracticeQuestions(lessonId, frames, dataset);
+  const charFrequencyApply = lessonId === 'char-frequency'
+    ? buildCharFrequencyApplyQuestion(frames, dataset)
+    : [];
+  const switchDecisions = lessonId === 'switch-case'
+    ? decisions.filter(question => question.type === 'cpu')
+    : [];
   const codeLines = buildSourceLinePracticeQuestions(lessonId, frames, dataset);
   const codeRepairs = buildCodeRepairPracticeQuestions(codeLines);
-  const usedTransitions = new Set();
-  const usedChallengeTransitions = new Set();
+  const specializedApply = buildSpecializedApplyPracticeQuestion(lessonId, frames, dataset);
+  const isReviewedLesson = Array.isArray(PRACTICE_READY_LESSON_IDS)
+    && PRACTICE_READY_LESSON_IDS.includes(lessonId);
   const challengeAvailable = JSON.stringify(dataset) !== JSON.stringify(challengeDataset);
   const stagePlan = [
-    { id: 'read', target: 0.1, pools: [states, predictions] },
+    { id: 'read', target: 0.1, pools: [specializedState ? [specializedState] : [], states, predictions] },
     { id: 'predict', target: 0.3, pools: [predictions] },
     { id: 'source', target: 0.5, pools: [codeLines, predictions] },
-    { id: 'apply', target: 0.7, pools: [codeRepairs, variables, decisions, predictions] },
+    { id: 'apply', target: 0.7, pools: isReviewedLesson
+      ? specializedApply ? [[specializedApply], codeRepairs, variables, decisions]
+        : lessonId === 'switch-case'
+        ? [switchDecisions, codeRepairs, variables, decisions]
+        : lessonId === 'char-frequency'
+          ? [charFrequencyApply, codeRepairs, variables, decisions]
+          : [codeRepairs, variables, decisions]
+      : [codeRepairs, variables, decisions, predictions] },
     { id: 'challenge', target: 0.75, pools: [challengePredictions, predictions] },
   ];
   const challengeCount = challengeFrames.length;
+  const used = new Set();
+  let prediction = null;
   return stagePlan.map((stage, index) => {
-    const used = stage.id === 'challenge' ? usedChallengeTransitions : usedTransitions;
-    const selected = pickPracticeStageQuestion(stage.pools, stage.target, used,
-      stage.id === 'challenge' ? challengeCount : frames.length);
+    let selected;
+    if (stage.id === 'source' && prediction) {
+      selected = codeLines.find(question => question.sourceIndex === prediction.sourceIndex
+        && question.nextIndex === prediction.nextIndex) || null;
+    } else if (stage.id === 'challenge' && challengeAvailable) {
+      selected = pickPracticeStageQuestion(stage.pools, stage.target, new Set(), challengeCount);
+    } else {
+      const stageUsed = stage.id === 'apply' ? new Set() : used;
+      selected = pickPracticeStageQuestion(stage.pools, stage.target, stageUsed,
+        stage.id === 'challenge' ? challengeCount : frames.length);
+    }
     if (!selected) return null;
+    if (stage.id === 'predict') prediction = selected;
+    if (stage.id !== 'source' && stage.id !== 'challenge' && stage.id !== 'apply') {
+      used.add(`${selected.sourceIndex}:${selected.nextIndex}`);
+    }
     const question = { ...selected, options: selected.options ? [...selected.options] : null };
     question.stageId = stage.id;
     question.stageIndex = index;
     question.stageLabel = PRACTICE_STEP_LABELS[index];
+    if (stage.id === 'apply' && isReviewedLesson && !question.practicePlan) {
+      question.practicePlan = `apply:${lessonId}:trace`;
+    }
     if (stage.id === 'challenge') {
       question.traceSource = challengeAvailable ? 'challenge' : 'main';
       question.prompt = challengeAvailable
-        ? `Với dữ liệu mới ${practiceDatasetDescription(challengeDataset)}, bước kế tiếp sẽ làm gì?`
-        : 'Ở tình huống cuối này, bước kế tiếp sẽ làm gì?';
+        ? `Dữ liệu mới ${practiceDatasetDescription(challengeDataset)}: ${question.prompt}`
+        : question.prompt;
       question.context = challengeAvailable
         ? 'Trace được dựng lại bằng một bộ dữ liệu hợp lệ khác của cùng bài.'
-        : 'Bài này dùng dữ liệu cố định; hãy kiểm tra một bước khác trong trace.';
+        : 'Dữ liệu của bài là cố định; bước này dùng một checkpoint khác chưa xuất hiện trong lượt.';
     }
     return question;
   }).filter(Boolean);

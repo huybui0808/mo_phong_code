@@ -1,6 +1,15 @@
 function showPracticeSetup() {
   cancelPracticeTimer();
   if (typeof stopBidirectionalPractice === 'function') stopBidirectionalPractice();
+  if (typeof stopSelectionPractice === 'function') stopSelectionPractice();
+  if (typeof stopBubblePractice === 'function') stopBubblePractice();
+  if (typeof stopInsertionPractice === 'function') stopInsertionPractice();
+  if (typeof stopBinaryPractice === 'function') stopBinaryPractice();
+  if (typeof stopLinearSearchPractice === 'function') stopLinearSearchPractice();
+  if (typeof stopArraySumPractice === 'function') stopArraySumPractice();
+  if (typeof stopTwoSumPractice === 'function') stopTwoSumPractice();
+  if (practiceStageScrollTimer) clearTimeout(practiceStageScrollTimer);
+  practiceStageScrollTimer = null;
   document.body.classList.remove('is-bidir-practice');
   $('#view-practice').classList.remove('is-bidir-session');
   practiceSession = null;
@@ -13,6 +22,13 @@ function showPracticeSetup() {
 
 function startPracticeSession(lessonId, dataset = null, selectedQuestionKeys = null, reviewMode = false, challengeDataset = null) {
   cancelPracticeTimer();
+  if (typeof stopSelectionPractice === 'function') stopSelectionPractice();
+  if (typeof stopBubblePractice === 'function') stopBubblePractice();
+  if (typeof stopInsertionPractice === 'function') stopInsertionPractice();
+  if (typeof stopBinaryPractice === 'function') stopBinaryPractice();
+  if (typeof stopLinearSearchPractice === 'function') stopLinearSearchPractice();
+  if (typeof stopArraySumPractice === 'function') stopArraySumPractice();
+  if (typeof stopTwoSumPractice === 'function') stopTwoSumPractice();
   document.body.classList.remove('is-bidir-practice');
   $('#view-practice').classList.remove('is-bidir-session');
   const activeDataset = dataset || generatePracticeDataset(lessonId);
@@ -132,7 +148,7 @@ function initializePractice() {
     $('#practice-result').hidden = true;
     updatePracticeSettings();
   });
-  $('#practice-start').addEventListener('click', () => startPracticeSession($('#practice-lesson-select').value));
+  $('#practice-start').addEventListener('click', () => startSampleStylePractice($('#practice-lesson-select').value));
   $('#practice-review-saved').addEventListener('click', startSavedPracticeReview);
   $('#practice-submit').addEventListener('click', submitPracticeAnswer);
   $('#practice-hint').addEventListener('click', showPracticeHint);
@@ -153,6 +169,6 @@ function initializePractice() {
     const navigation = event.target.closest('[data-view], [data-go]');
     if (!navigation) return;
     const destination = navigation.dataset.view || navigation.dataset.go;
-    if (destination && destination !== 'practice' && (practiceSession || bidirectionalPracticeSession)) showPracticeSetup();
+    if (destination && destination !== 'practice' && (practiceSession || bidirectionalPracticeSession || linearPracticeSession)) showPracticeSetup();
   });
 }

@@ -1,0 +1,35 @@
+/* Insertion Sort keeps the shared paper/editor visual language and adds a clear key + hole state. */
+.practice-insertion-session .practice-insertion-array { margin: 9px 0 12px; gap: clamp(5px, .8vw, 10px); }
+.practice-insertion-session .practice-insertion-array .bidir-cell { min-height: 68px; }
+.practice-insertion-session .practice-insertion-array .bidir-cell.is-key-source { border-color: #c18b21; background: var(--amber-pale); }
+.practice-insertion-session .practice-insertion-array .bidir-cell.is-hole { border-style: dashed; border-color: #9a8cc0; background: #f3f0f8; color: #655985; }
+.practice-insertion-session .practice-insertion-array .bidir-cell.is-hole b { color: #8275a3; font-size: 24px; }
+.practice-insertion-session .insertion-key-holder { display: inline-grid; grid-template-columns: auto auto auto; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid #e2d5ae; border-radius: 8px; background: #fbf5e6; color: #61502b; }
+.practice-insertion-session .insertion-key-holder > span { color: #806a39; font: 700 10px var(--bidir-mono); letter-spacing: .5px; }
+.practice-insertion-session .insertion-key-holder > b { min-width: 25px; color: #3f4535; font: 700 18px var(--bidir-mono); text-align: center; }
+.practice-insertion-session .insertion-key-holder > small { color: #756d57; font-size: 11px; }
+.practice-insertion-session .insertion-branch-note { color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
+.practice-insertion-session .insertion-branch-note { margin: 10px 1px 0; }
+.practice-insertion-session .bidir-step-two .bidir-action-row { justify-content: stretch; }
+.practice-insertion-session .bidir-step-two .bidir-action-row > button { flex: 1; }
+.practice-insertion-session .bidir-step-four .bidir-repair-code-line > code { white-space: pre; }
+.practice-insertion-session .bidir-step-four .bidir-repair-code-line.is-editing { grid-template-columns: 42px max-content; }
+.practice-insertion-session .bidir-step-four .bidir-repair-code-line.is-editing code { display: inline-flex; align-items: center; gap: 0; }
+.practice-insertion-session .practice-insertion-code-indent { display: inline-block; flex: none; height: 1em; }
+.practice-insertion-session .bidir-repair-code-line.is-confirmed { background: #e8f3e8; color: #245a40; }
+.practice-insertion-session .bidir-repair-code-line.is-confirmed input { border-color: #86b698; background: #f8fff7; color: #245a40; }
+.practice-insertion-session .bidir-step-four .bidir-repair-code-line.is-editing input { width: 350px; min-width: 350px; }
+.insertion-drag-preview { position: fixed; z-index: 90; max-width: min(420px, calc(100vw - 24px)); display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #4f9c87; border-radius: 8px; background: #fffdf8; box-shadow: 0 8px 20px #172a241c; pointer-events: none; }
+.insertion-drag-preview span { color: #478a76; }
+.insertion-drag-preview code { overflow-wrap: anywhere; color: #263d37; font: 12px/1.4 var(--bidir-mono); }
+
+@media (max-width: 780px) {
+  .practice-insertion-session .practice-insertion-array { gap: 4px; }
+  .practice-insertion-session .practice-insertion-array .bidir-cell { min-height: 58px; }
+  .practice-insertion-session .insertion-key-holder { grid-template-columns: auto auto; }
+  .practice-insertion-session .insertion-key-holder > small { grid-column: 1 / -1; }
+  .practice-insertion-session .bidir-step-four .bidir-repair-code-line.is-editing input { width: 310px; min-width: 310px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .practice-insertion-session .practice-insertion-step-one .bidir-code-slot.is-filled.is-wrong { animation: none; }
+}

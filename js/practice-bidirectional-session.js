@@ -1,11 +1,11 @@
 let bidirectionalPracticeSession = null;
-const BIDIR_STAGE_NAMES = ['Ghép code', 'Đọc trace', 'Thao tác', 'Sửa & test', 'Giải thích'];
+const BIDIR_STAGE_NAMES = ['Ghép code', 'Chọn nhánh', 'Thao tác', 'Sửa & test', 'Thử thách'];
 const BIDIR_STAGE_INTROS = [
-  ['Giai đoạn 1 · Ghép chương trình', 'Kéo 9 mảnh vào các vị trí còn trống.'],
-  ['Giai đoạn 2 · Chạy và phân tích', 'Code vừa ghép tạo trace này. Theo dõi biến, nhật ký và số liệu; chọn một thao tác để quay lại đúng trạng thái.'],
+  ['Giai đoạn 1 · Ghép chương trình', 'Ghép đủ 9 mảnh, kết quả hiện ngay.'],
+  ['Giai đoạn 2 · Chọn đường đi của code', 'Xét từng phần tử, chọn nhánh C++ sẽ chạy rồi xem chỉ số thay đổi.'],
   ['Giai đoạn 3 · Tự thao tác trên mảng', 'Chạm để tìm min/max, dự đoán hai đầu rồi thực hiện từng swap trên chính checkpoint của trace.'],
-  ['Giai đoạn 4 · Sửa lỗi và kiểm thử', 'Sửa dòng code trong editor rồi chạy các ca đã chọn bằng bộ diễn giải C++ giới hạn của bài mẫu.'],
-  ['Giai đoạn 5 · Giải thích bằng lời', 'Dùng lượt chạy, các thao tác và ca kiểm thử vừa làm làm bằng chứng để tự đối chiếu rubric.'],
+  ['Giai đoạn 4 · Sửa lỗi và kiểm thử', 'Tìm hai dòng sai, sửa ngay trong code rồi dùng các ca kiểm thử để kiểm chứng.'],
+  ['Giai đoạn 5 · Thử thách', 'Chạy dữ liệu mới qua từng checkpoint; sai được thử lại, chỉ hoàn tất sau bước cuối.'],
 ];
 
 function bidirEscape(value) {
@@ -13,7 +13,13 @@ function bidirEscape(value) {
 }
 
 function startBidirectionalPractice() {
+  if (typeof stopBubblePractice === 'function') stopBubblePractice();
+  if (typeof stopInsertionPractice === 'function') stopInsertionPractice();
   stopBidirectionalPractice();
+  if (typeof stopSelectionPractice === 'function') stopSelectionPractice();
+  if (typeof stopLinearSearchPractice === 'function') stopLinearSearchPractice();
+  if (typeof stopArraySumPractice === 'function') stopArraySumPractice();
+  if (typeof stopTwoSumPractice === 'function') stopTwoSumPractice();
   cancelPracticeTimer();
   practiceSession = null;
   const input = [...BIDIR_DEFAULT_VALUES];
@@ -26,12 +32,9 @@ function startBidirectionalPractice() {
     },
     execution: {
       trace: [],
-      traceIndex: 0,
       current: null,
       result: null,
       summary: null,
-      playbackTimer: null,
-      playbackSpeed: 650,
       interactiveEvents: [],
     },
     interaction: {
@@ -41,6 +44,7 @@ function startBidirectionalPractice() {
       suppressPieceClick: false,
       fillChecked: false,
       fillFeedback: null,
+      fillReviewVisible: false,
       checkpointIndex: null,
       pickedIndex: null,
       pickedSwap: [],
@@ -48,22 +52,21 @@ function startBidirectionalPractice() {
       prediction: { left: '', right: '' },
       feedback: null,
       actionHistory: [],
+      branch: null,
     },
     assessment: {
       repairSource: null,
-      repairLineValue: '',
+      repairLineIndices: [],
+      repairLineValues: {},
+      repairConfirmedLines: {},
       repairFeedback: null,
       repairError: null,
       selectedTestIds: new Set(BIDIR_TEST_CASES.map(test => test.id)),
       testResults: new Map(),
-      answers: Array(5).fill(''),
-      rubricRatings: Array(5).fill(null),
-      rubricResult: null,
     },
     progress: {
       stage: 0,
       completedStages: Array(5).fill(false),
-      traceMilestones: new Set(),
       completed: false,
     },
   };
@@ -75,25 +78,16 @@ function startBidirectionalPractice() {
   $('#practice-result').hidden = true;
   $('#practice-bidirectional-session').hidden = false;
   renderBidirectionalPractice();
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 function stopBidirectionalPractice() {
-  const session = bidirectionalPracticeSession;
-  if (session?.execution.playbackTimer) clearInterval(session.execution.playbackTimer);
-  if (session?.execution) session.execution.playbackTimer = null;
+  clearBidirectionalPracticeDrag();
   bidirectionalPracticeSession = null;
   const panel = document.querySelector('#practice-bidirectional-session');
   if (panel) panel.hidden = true;
 }
 
-function markBidirMilestone(frame) {
-  const session = bidirectionalPracticeSession;
-  if (!session || !frame) return;
-  if (['start', 'bounds'].includes(frame.phase)) session.progress.traceMilestones.add('start');
-  if (['compare-min', 'compare-max'].includes(frame.phase)) session.progress.traceMilestones.add('compare');
-  if (['swap-min', 'swap-max'].includes(frame.phase)) session.progress.traceMilestones.add('swap');
-  if (frame.phase === 'done-output') session.progress.traceMilestones.add('finish');
-}
 
 function completeBidirStage(stage) {
   const session = bidirectionalPracticeSession;

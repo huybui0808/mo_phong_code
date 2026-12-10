@@ -21,27 +21,31 @@ function handleBidirectionalPracticeClick(event) {
     session.program.filledSource = null;
     interaction.fillChecked = false;
     interaction.fillFeedback = null;
+    interaction.fillReviewVisible = false;
     interaction.selectedSlot = target.dataset.slot;
     interaction.selectedPiece = null;
     session.progress.completedStages[0] = false;
     renderBidirectionalPractice();
-  } else if (action === 'check-fill') {
-    checkBidirFill();
-  } else if (action === 'trace-prev') {
-    stopBidirPlayback(); setBidirTraceIndex(session.execution.traceIndex - 1);
-  } else if (action === 'trace-next') {
-    stopBidirPlayback(); setBidirTraceIndex(session.execution.traceIndex + 1);
-  } else if (action === 'trace-play') {
-    session.execution.playbackTimer ? (stopBidirPlayback(), renderBidirectionalPractice()) : startBidirPlayback();
-  } else if (action === 'trace-reset') {
-    stopBidirPlayback(); setBidirTraceIndex(0);
-  } else if (action === 'trace-jump') {
-    stopBidirPlayback(); setBidirTraceIndex(Number(target.dataset.index));
-  } else if (action === 'trace-speed') {
-    session.execution.playbackSpeed = Number(target.value) || 650;
-    if (session.execution.playbackTimer) startBidirPlayback();
+  } else if (action === 'retry-fill') {
+    const card = document.querySelector('.bidir-fill-bank-card');
+    card?.classList.remove('is-flipped');
+    if (card) {
+      card.querySelector('.bidir-fill-front').inert = false;
+      card.querySelector('.bidir-fill-back').inert = true;
+    }
+    interaction.fillReviewVisible = false;
+    for (const slot of BIDIR_FILL_SLOTS) if (interaction.fillFeedback?.[slot.id]?.correct === false) delete session.program.fill[slot.id];
+    setTimeout(() => {
+      if (bidirectionalPracticeSession !== session || session.progress.stage !== 0) return;
+      interaction.fillChecked = false;
+      interaction.fillFeedback = null;
+      renderBidirectionalPractice();
+    }, window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 560);
+  } else if (action === 'branch-answer') {
+    answerBidirBranch(target.dataset.choice);
+  } else if (action === 'branch-next') {
+    nextBidirBranch();
   } else if (action === 'next-stage') {
-    if (session.progress.stage === 1 && !['start', 'compare', 'swap', 'finish'].every(key => session.progress.traceMilestones.has(key))) return;
     if (session.progress.stage === 2 && session.interaction.substage !== 'done') return;
     if (session.progress.stage === 3 && !BIDIR_TEST_CASES.every(test => session.assessment.testResults.get(test.id)?.pass)) return;
     advanceBidirStage();
@@ -65,12 +69,6 @@ function handleBidirectionalPracticeClick(event) {
     checkBidirRepair();
   } else if (action === 'run-tests') {
     runBidirTests();
-  } else if (action === 'rubric-rating') {
-    session.assessment.rubricRatings[Number(target.dataset.index)] = Number(target.dataset.rating);
-    session.assessment.rubricResult = null;
-    renderBidirectionalPractice();
-  } else if (action === 'check-reflection') {
-    checkBidirReflection();
   } else if (action === 'finish') {
     finishBidirPractice();
   } else if (action === 'restart') {
@@ -91,6 +89,7 @@ function handleBidirectionalPracticePointerDown(event) {
     startY: event.clientY,
     moved: false,
   };
+  piece.setPointerCapture?.(event.pointerId);
 }
 
 function handleBidirectionalPracticePointerMove(event) {
@@ -102,6 +101,15 @@ function handleBidirectionalPracticePointerMove(event) {
   event.preventDefault();
   const root = $('#practice-bidirectional-session');
   root.classList.add('is-dragging');
+  let preview = document.querySelector('.bidir-drag-preview');
+  if (!preview) {
+    preview = document.createElement('div');
+    preview.className = 'bidir-drag-preview';
+    preview.innerHTML = `<span aria-hidden="true">⠿</span><code>${bidirEscape(BIDIR_FILL_BANK.find(item => item.id === drag.pieceId)?.text || '')}</code>`;
+    document.body.appendChild(preview);
+  }
+  preview.style.left = `${event.clientX + 14}px`;
+  preview.style.top = `${event.clientY + 14}px`;
   const slot = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-bidir-action="fill-slot"]');
   root.querySelectorAll('.is-drop-target').forEach(item => item.classList.remove('is-drop-target'));
   if (slot && root.contains(slot)) slot.classList.add('is-drop-target');
@@ -137,16 +145,14 @@ function clearBidirectionalPracticeDrag() {
   const root = $('#practice-bidirectional-session');
   root.classList.remove('is-dragging');
   root.querySelectorAll('.is-drop-target').forEach(item => item.classList.remove('is-drop-target'));
+  document.querySelector('.bidir-drag-preview')?.remove();
 }
 
 function handleBidirectionalPracticeChange(event) {
   const session = bidirectionalPracticeSession;
   if (!session) return;
   const target = event.target;
-  if (target.matches('[data-bidir-action="trace-speed"]')) {
-    session.execution.playbackSpeed = Number(target.value) || 650;
-    if (session.execution.playbackTimer) startBidirPlayback();
-  } else if (target.matches('[data-bidir-test]')) {
+  if (target.matches('[data-bidir-test]')) {
     if (target.checked) session.assessment.selectedTestIds.add(target.dataset.bidirTest);
     else session.assessment.selectedTestIds.delete(target.dataset.bidirTest);
     renderBidirectionalPractice();
@@ -161,17 +167,35 @@ function handleBidirectionalPracticeInput(event) {
     session.interaction.prediction[target.dataset.bidirPrediction] = target.value;
   } else if (target.matches('[data-bidir-repair-line]')) {
     const assessment = session.assessment;
-    assessment.repairLineValue = target.value;
+    const lineIndex = Number(target.dataset.bidirRepairLine);
+    assessment.repairLineValues[lineIndex] = target.value;
     assessment.repairValid = false;
+    delete assessment.repairConfirmedLines[lineIndex];
     assessment.repairFeedback = null;
     assessment.repairError = null;
     assessment.testResults.clear();
     assessment.testMessage = '';
     assessment.testError = false;
     session.progress.completedStages[3] = false;
-  } else if (target.matches('[data-bidir-answer]')) {
-    session.assessment.answers[Number(target.dataset.bidirAnswer)] = target.value;
-    session.assessment.rubricResult = null;
+    target.closest('.bidir-repair-code-line')?.classList.remove('is-confirmed');
+    const card = target.closest('.bidir-repair-card');
+    card?.classList.remove('is-confirmed');
+    const count = Object.values(assessment.repairConfirmedLines).filter(Boolean).length;
+    const status = card?.querySelector('.bidir-card-heading > small');
+    if (status) status.textContent = count ? `${count}/2 dòng đúng` : 'Đang chờ sửa';
+    card?.querySelector('.bidir-feedback')?.remove();
+    const testsCard = document.querySelector('.bidir-step-four .bidir-tests-card');
+    testsCard?.querySelector('.bidir-test-results')?.remove();
+    testsCard?.querySelector('.bidir-fill-success')?.remove();
+    testsCard?.querySelector('.bidir-feedback')?.remove();
+    testsCard?.querySelectorAll('.bidir-test-case').forEach(item => {
+      item.classList.remove('is-pass', 'is-fail');
+      item.querySelector('em')?.remove();
+    });
+    const testsStatus = testsCard?.querySelector('.bidir-card-heading > small');
+    if (testsStatus) testsStatus.textContent = '0/0 ca vừa đạt';
+    const runButton = testsCard?.querySelector('[data-bidir-action="run-tests"]');
+    if (runButton) runButton.disabled = true;
   }
 }
 

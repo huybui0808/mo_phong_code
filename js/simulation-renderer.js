@@ -159,8 +159,9 @@ function renderSortStage(frame,kind){
   return `<div class="sort-model sort-${kind}" data-sort-phase="${frame.phase||''}">${held}<div class="sort-bars-model" data-density="${arr.length>=10?'dense':'sparse'}" style="--sort-count:${arr.length}">${bars}</div><div class="sort-annotation"><span class="annotation-arrow">${frame.pair?'↔':'↓'}</span><b>${escapeHtml(annotation)}</b><small>${label?`${label} · `:''}${detail}</small></div></div>`;
 }
 
-function renderStage(frame,{animate=true}={}){
-  const oldFibScroll=$('#model-stage .recursion-tree-scroll');
+function renderStage(frame,{animate=true,target=$('#model-stage'),complete=null}={}){
+  const stageRoot=target||$('#model-stage'),isPrimaryStage=stageRoot===$('#model-stage');
+  const oldFibScroll=stageRoot.querySelector('.recursion-tree-scroll');
   const oldFibScrollLeft=oldFibScroll&&oldFibScroll.scrollWidth>oldFibScroll.clientWidth?oldFibScroll.scrollLeft:null;
   const kind=lessonDetails[currentLesson].kind;let stage='';
   if(extraLessonDetails[currentLesson])stage=renderExpansionStage(kind,frame)||renderExtraStage(kind,frame);
@@ -181,9 +182,9 @@ function renderStage(frame,{animate=true}={}){
   }else{
     const stack=frame.stack||[],stackAction=frame.phase==='push'?'↑':frame.phase==='pop'?'↓':frame.summary.startsWith('PUSH')?'↑':frame.summary.startsWith('POP')?'↓':'↕';stage=`<div class="stack-model"><div class="stack-column"><span class="stack-top-label">TOP ${stack.length?'▼':'·'}</span><div class="stack-blocks">${stack.slice().reverse().map((v,i)=>`<div class="stack-block ${i===0?'top-block':''}"><span class="object-value-layer">${v}</span></div>`).join('')||'<div class="empty-stack">đang rỗng</div>'}</div><div class="stack-base"></div></div><div class="stack-explanation"><span class="stack-action-icon">${stackAction}</span><b>${escapeHtml(frame.summary)}</b><small>Vào sau · lấy ra trước</small><div class="token-row">${dataValues.map(v=>`<i>${v}</i>`).join('')}</div></div></div>`;
   }
-  updateStageWithMotion($('#model-stage'),stage,kind,frame,{animate});
-  const stageRoot=$('#model-stage'),isComplete=stepIndex>=getLessonSteps().length-1;
-  if(currentLesson==='fibonacci'){
+  updateStageWithMotion(stageRoot,stage,kind,frame,{animate});
+  const isComplete=complete===null?(isPrimaryStage&&stepIndex>=getLessonSteps().length-1):complete;
+  if(currentLesson==='fibonacci'&&isPrimaryStage){
     const scrollport=stageRoot.querySelector('.recursion-tree-scroll'),denseTree=scrollport?.querySelector('.fib-recursion-tree[data-tree-density="dense"]');
     if(denseTree&&window.matchMedia('(max-width:480px)').matches){
       scrollport.scrollLeft=oldFibScrollLeft??Math.max(0,(scrollport.scrollWidth-scrollport.clientWidth)/2);
@@ -206,8 +207,10 @@ function renderStage(frame,{animate=true}={}){
     const signalCompletion=()=>{if(stageRoot.dataset.completionToken===completionToken&&stepIndex>=getLessonSteps().length-1)stageRoot.classList.add('run-complete');};
     if(pending.length)Promise.all(pending.map(animation=>animation.finished.catch(()=>undefined))).then(signalCompletion);else signalCompletion();
   }
-  $('#step-count').textContent=`Bước ${stepIndex+1} / ${getLessonSteps().length}`;
-  $('#step-progress').textContent=lessonDetails[currentLesson].kind==='bubble'?`So sánh ${frame.checks||0} · đổi ${frame.swaps||0}`:lessonDetails[currentLesson].kind==='selection'?`So sánh ${frame.checks||0} · đổi ${frame.swaps||0}`:lessonDetails[currentLesson].kind==='insertion'?`So sánh ${frame.checks||0} · dịch ${frame.shifts||0}`:`Lượt ${Math.min(stepIndex+1,getLessonSteps().length)} / ${getLessonSteps().length}`;
+  if(isPrimaryStage){
+    $('#step-count').textContent=`Bước ${stepIndex+1} / ${getLessonSteps().length}`;
+    $('#step-progress').textContent=lessonDetails[currentLesson].kind==='bubble'?`So sánh ${frame.checks||0} · đổi ${frame.swaps||0}`:lessonDetails[currentLesson].kind==='selection'?`So sánh ${frame.checks||0} · đổi ${frame.swaps||0}`:lessonDetails[currentLesson].kind==='insertion'?`So sánh ${frame.checks||0} · dịch ${frame.shifts||0}`:`Lượt ${Math.min(stepIndex+1,getLessonSteps().length)} / ${getLessonSteps().length}`;
+  }
 }
 
 function fitStageObjectGroups(root=$('#model-stage')){

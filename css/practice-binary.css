@@ -1,0 +1,47 @@
+/* Binary Search uses the paper editor and turns the active range into the primary visual cue. */
+.practice-binary-session .practice-binary-step-one .bidir-code-slot.is-filled.is-wrong { animation: binary-return-fragment 2.2s ease-in forwards; }
+@keyframes binary-return-fragment {
+  0%, 52% { transform: translateX(0); opacity: 1; }
+  60%, 70% { transform: translateX(-3px) rotate(-1deg); opacity: 1; }
+  65%, 75% { transform: translateX(3px) rotate(1deg); opacity: 1; }
+  100% { transform: translateY(17px) rotate(5deg); opacity: 0; }
+}
+.practice-binary-session .bidir-code-slot.is-wrong { border-color: var(--coral); background: var(--coral-pale); color: var(--ink); }
+.practice-binary-session .practice-binary-array { margin: 10px 0 12px; gap: clamp(5px, .7vw, 9px); }
+.practice-binary-session .practice-binary-array .bidir-cell { min-height: 64px; }
+.practice-binary-session .practice-binary-array .bidir-cell.is-outside { opacity: .38; background: #f1efe7; }
+.practice-binary-session .practice-binary-array .bidir-cell.is-mid { border-color: #c18b21; background: var(--amber-pale); color: #624a19; }
+.practice-binary-session .practice-binary-array .bidir-cell.is-picked { border-color: #248776; background: var(--teal-pale); box-shadow: inset 0 0 0 1px #248776; opacity: 1; }
+.practice-binary-session .practice-binary-array .bidir-cell.is-found { border-color: #34895e; background: #e7f3e8; color: #245a40; opacity: 1; }
+.practice-binary-session .practice-binary-array .bidir-cell:disabled { cursor: default; }
+.practice-binary-session .practice-binary-step-two .bidir-trace-main { grid-template-columns: minmax(0, 1fr); }
+.practice-binary-session .practice-binary-step-two .bidir-array-card { padding: 13px; }
+.practice-binary-session .practice-binary-step-two .bidir-variable-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.practice-binary-session .practice-binary-question h4 { margin: 7px 0; color: #285d50; font: 600 13px/1.55 var(--bidir-mono); }
+.practice-binary-session .practice-binary-question p { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
+.practice-binary-session .practice-binary-question .bidir-choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.practice-binary-session .binary-practice-relations { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+.practice-binary-session .binary-practice-relations button { min-height: 42px; padding: 8px; border-color: #d8e0d7; background: #fffdf8; color: #43574e; font-size: 12px; }
+.practice-binary-session .binary-practice-relations button:hover:not(:disabled) { border-color: #79a893; background: #eef6ef; color: #245d4c; }
+.practice-binary-session .binary-practice-relations button:disabled { opacity: .52; cursor: not-allowed; }
+.practice-binary-session .binary-practice-note { margin: 10px 1px 0; color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
+.practice-binary-session .practice-binary-step-four .bidir-repair-code-line > code { white-space: pre; }
+.practice-binary-session .practice-binary-step-four .bidir-repair-code-line.is-editing { grid-template-columns: 42px max-content; }
+.practice-binary-session .practice-binary-step-four .bidir-repair-code-line.is-editing code { display: inline-flex; align-items: center; gap: 0; }
+.practice-binary-session .practice-binary-code-indent { display: inline-block; flex: none; height: 1em; }
+.practice-binary-session .practice-binary-step-four .bidir-repair-code-line.is-confirmed { background: #e8f3e8; color: #245a40; }
+.practice-binary-session .practice-binary-step-four .bidir-repair-code-line.is-confirmed input { border-color: #86b698; background: #f8fff7; color: #245a40; }
+.practice-binary-session .practice-binary-step-four .bidir-repair-code-line.is-editing input { width: 350px; min-width: 350px; }
+.binary-drag-preview { position: fixed; z-index: 90; max-width: min(420px, calc(100vw - 24px)); display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #4f9c87; border-radius: 8px; background: #fffdf8; box-shadow: 0 8px 20px #172a241c; pointer-events: none; }
+.binary-drag-preview span { color: #478a76; }
+.binary-drag-preview code { overflow-wrap: anywhere; color: #263d37; font: 12px/1.4 var(--bidir-mono); }
+@media (max-width: 780px) {
+  .practice-binary-session .practice-binary-array { gap: 4px; }
+  .practice-binary-session .practice-binary-array .bidir-cell { min-height: 56px; }
+  .practice-binary-session .practice-binary-step-two .bidir-variable-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .practice-binary-session .binary-practice-relations { grid-template-columns: minmax(0, 1fr); }
+  .practice-binary-session .practice-binary-step-four .bidir-repair-code-line.is-editing input { width: 310px; min-width: 310px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .practice-binary-session .practice-binary-step-one .bidir-code-slot.is-filled.is-wrong { animation: none; }
+}

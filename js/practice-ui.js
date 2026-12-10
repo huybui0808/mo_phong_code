@@ -1,13 +1,60 @@
 let practiceSession = null;
 let practiceTimer = null;
 const practiceStorageKey = 'cpp-simulation-practice-v1';
+// Only IDs with the complete five-stage, hands-on format belong in the active picker.
+const PRACTICE_SAMPLE_STYLE_IDS = Object.freeze(['selection', 'bubble', 'insertion', 'binary', 'linear-search', 'array-sum', 'reverse-array', 'frequency', 'char-frequency', 'anagram', 'substring-search', 'two-sum']);
+const PRACTICE_DEVELOPMENT_IDS = Object.freeze(['find-max', 'merge-sort', 'quick-sort']);
+
+function focusPracticeCompletion() {
+  const heading = document.querySelector('#bidir-stage-content .bidir-completion h3');
+  heading?.focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
+}
+
+let practiceStageScrollTimer = null;
+
+function scrollSamplePracticeToTop() {
+  if (practiceStageScrollTimer) clearTimeout(practiceStageScrollTimer);
+  const reset = () => {
+    const heading = document.querySelector('#bidir-stage-description');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+  reset();
+  requestAnimationFrame(() => {
+    reset();
+    requestAnimationFrame(reset);
+  });
+  practiceStageScrollTimer = setTimeout(() => {
+    practiceStageScrollTimer = null;
+    reset();
+  }, 260);
+}
+
 const PRACTICE_READY_LESSON_IDS = Object.freeze([
   'loop', 'break-continue', 'sum-n', 'multiplication-table', 'prime-check',
-  'pattern-rectangle', 'pattern-butterfly',
+  'pattern-rectangle', 'pattern-butterfly', 'nested-loops',
+  'pattern-inverted-triangle', 'pattern-pyramid', 'pattern-diamond',
+  'pattern-hollow-square', 'pattern-x', 'pattern-right-triangle',
+  'pattern-inverted-pyramid', 'pattern-hollow-pyramid', 'pattern-hollow-diamond',
+  'pattern-checkerboard', 'pattern-floyd-triangle', 'pattern-number-triangle',
   'array-sum', 'find-max', 'reverse-array', 'frequency', 'matrix', 'substring-search',
   'factorial', 'gcd-euclid',
-  'queue',
+  'queue', 'linkedlist', 'condition', 'casts', 'char-frequency', 'pointer',
   'bubble', 'insertion', 'merge-sort', 'quick-sort', 'two-sum',
+  'binary', 'linear-search', 'switch-case', 'do-while',
+  'palindrome', 'anagram', 'function-parameters', 'fibonacci',
+  'pointer-deref', 'reference-function', 'pointer-swap', 'operators', 'scope', 'complexity-basics',
+  'stack', 'graph', 'grid', 'queens', 'hanoi', 'knapsack', 'tree', 'oop', 'variables', 'io',
+  'precedence', 'base-summary', 'backtracking-basics', 'dynamic-array', 'memory-lifetime',
+  'doubly-linked-list', 'bst-search', 'heap-priority', 'hash-table', 'choose-structure',
+  'sorting-comparison', 'graph-representation', 'dfs', 'connected-components', 'dijkstra',
+  'mst-prim', 'coin-change', 'lis', 'lcs', 'encapsulation-inheritance', 'polymorphism',
+  'oop-summary', 'kruskal-dsu', 'topological-sort', 'edit-distance',
 ]);
 
 function practiceStorageRead() {
@@ -51,7 +98,7 @@ function schedulePractice(callback, delay) {
 }
 
 function practiceLessonEntries() {
-  const eligible = new Set(PRACTICE_READY_LESSON_IDS);
+  const eligible = new Set(PRACTICE_SAMPLE_STYLE_IDS);
   const entries = [];
   const seen = new Set();
   for (const chapter of chapterData) {
@@ -63,7 +110,7 @@ function practiceLessonEntries() {
       });
     if (lessons.length) entries.push({ title: chapter.title, lessons });
   }
-  const unassigned = PRACTICE_READY_LESSON_IDS
+  const unassigned = PRACTICE_SAMPLE_STYLE_IDS
     .filter(id => lessonDetails[id] && !seen.has(id))
     .map(id => ({ id, lesson: lessonDetails[id] }));
   if (unassigned.length) entries.push({ title: 'Bài thực hành khác', lessons: unassigned });
@@ -85,27 +132,22 @@ function fillPracticeLessonOptions() {
     }
     select.append(optionGroup);
   }
-  const eligibleIds = new Set(PRACTICE_READY_LESSON_IDS.filter(id => lessonDetails[id]));
-  select.value = eligibleIds.has(currentLesson) ? currentLesson : (PRACTICE_READY_LESSON_IDS.find(id => lessonDetails[id]) || 'loop');
-  $('#practice-lesson-count').textContent = `${eligibleIds.size} bài thực hành`;
+  const eligibleIds = new Set(PRACTICE_SAMPLE_STYLE_IDS.filter(id => lessonDetails[id]));
+  select.value = eligibleIds.has(currentLesson) ? currentLesson : (PRACTICE_SAMPLE_STYLE_IDS.find(id => lessonDetails[id]) || 'selection');
+  $('#practice-lesson-count').textContent = `${eligibleIds.size + 1} phòng theo mẫu`;
+  $('#practice-lesson-kicker').textContent = `${eligibleIds.size} BÀI ĐÃ THEO MẪU`;
+  const names = ['Bidirectional Selection Sort', ...[...eligibleIds].map(id => lessonDetails[id].title)];
+  const development = PRACTICE_DEVELOPMENT_IDS.map(id => lessonDetails[id]?.title).filter(Boolean);
+  $('#practice-eligibility-note').textContent = `Đã theo mẫu (${names.length} phòng): ${names.join(', ')}. Đang phát triển: ${development.join(', ')}. Các bài còn lại đang chờ rà và chưa mở trong bộ chọn.`;
 }
 
 function updatePracticeSettings() {
   const lessonId = $('#practice-lesson-select').value;
   const lesson = lessonDetails[lessonId];
   if (!lesson) return;
-  const dataset = generatePracticeDataset(lessonId);
-  $('#practice-lesson-summary').textContent = lesson.summary || 'Các câu hỏi dùng trạng thái trong trace của bài.';
-  const config = getDatasetConfig(lesson);
-  $('#practice-setup-note').textContent = config.type === 'none'
-      ? 'Bài này dùng dữ liệu mẫu cố định; các bước vẫn đi theo trace thật của mô phỏng.'
-      : `Dữ liệu mỗi lượt được tạo và kiểm tra theo quy tắc nhập liệu của bài${dataset.randomized ? ' · dữ liệu mẫu đã sẵn sàng' : ''}.`;
-  const record = practiceSavedRecord(lessonId);
-  const reviewButton = $('#practice-review-saved');
-  reviewButton.hidden = !record?.wrong?.questionKeys?.length;
-  if (record && Number.isFinite(record.bestPoints)) {
-    $('#practice-setup-note').textContent += ` Kỷ lục: ${record.bestPoints} điểm · ${record.stars || 1} sao.`;
-  }
+  $('#practice-lesson-summary').textContent = 'Hoàn thiện năm giai đoạn tương tác theo tiến trình của bài.';
+  $('#practice-setup-note').textContent = `Bài này đã có đủ năm giai đoạn thao tác theo mẫu. ${PRACTICE_DEVELOPMENT_IDS.map(id => lessonDetails[id]?.title).filter(Boolean).join(', ')} đang phát triển theo hoạt động riêng; các bài còn lại tiếp tục được rà.`;
+  $('#practice-review-saved').hidden = true;
 }
 
 function practiceDatasetsMatch(left, right) {

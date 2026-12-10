@@ -1,0 +1,46 @@
+.bidir-branch-game { display: grid; gap: 14px; }
+.bidir-branch-progress { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px; color: var(--ink-soft); }
+.bidir-branch-progress > span { color: var(--teal); font: 700 11px var(--mono); letter-spacing: .07em; }
+.bidir-branch-progress > b { color: var(--ink); font: 700 13px var(--mono); }
+.bidir-branch-progress > div { grid-column: 1 / -1; overflow: hidden; height: 5px; border-radius: 10px; background: var(--paper-deep); }
+.bidir-branch-progress i { display: block; height: 100%; background: var(--teal); transition: width .25s ease; }
+.bidir-branch-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(290px, .85fr); gap: 16px; align-items: stretch; }
+.bidir-branch-stage, .bidir-branch-source { min-width: 0; padding: 16px; border: 1px solid var(--line); border-top: 4px solid var(--teal); border-radius: 10px; background: var(--white); }
+.bidir-branch-source { display: flex; flex-direction: column; border-top-color: #527469; }
+.bidir-branch-stage .bidir-card-heading, .bidir-branch-source .bidir-card-heading { margin-bottom: 13px; }
+.bidir-branch-prompt { margin: 0 0 17px; color: var(--ink-soft); font-size: 14px; }
+.bidir-branch-prompt b { color: var(--ink); font: 700 15px var(--mono); }
+.bidir-branch-stage .bidir-array { margin: 0; }
+.bidir-branch-stage .bidir-cell { min-height: 87px; transition: background .2s, transform .2s; }
+.bidir-branch-stage .bidir-cell.is-active { transform: translateY(-2px); }
+.bidir-branch-variables { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-top: 17px; }
+.bidir-branch-variables span { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink-soft); font: 12px var(--mono); }
+.bidir-branch-variables b { color: var(--ink); font-size: 17px; }
+.bidir-branch-stage h4 { margin: 20px 0 11px; padding-top: 13px; border-top: 1px solid var(--line); color: var(--ink); font-size: 17px; }
+.bidir-branch-choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.bidir-branch-choices button { display: grid; align-content: center; gap: 3px; min-width: 0; min-height: 66px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink); cursor: pointer; text-align: left; transition: transform .15s, border-color .15s, background .15s; }
+.bidir-branch-choices button:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--teal); background: var(--teal-pale); }
+.bidir-branch-choices button:focus-visible, .bidir-branch-actions button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.bidir-branch-choices button.is-correct { border-color: var(--teal); background: var(--teal-pale); }
+.bidir-branch-choices button b { font-size: 13px; }
+.bidir-branch-choices button small { color: var(--ink-soft); font-size: 11px; }
+.bidir-branch-feedback { margin-top: 11px; padding: 10px 12px; border-radius: 7px; font-size: 13px; line-height: 1.45; }
+.bidir-branch-feedback.is-good { background: var(--teal-pale); color: #245b43; }
+.bidir-branch-feedback.is-error { background: var(--coral-pale); color: #944a3e; animation: bidir-branch-shake .25s ease; }
+@keyframes bidir-branch-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.bidir-branch-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.bidir-branch-actions span { color: var(--ink-soft); font-size: 12px; }
+.bidir-branch-actions .primary-button { min-height: 39px; padding: 8px 13px; font-size: 13px; }
+.bidir-branch-actions .primary-button:disabled { opacity: .48; cursor: not-allowed; }
+.bidir-branch-code { width: 100%; overflow-x: auto; padding: 8px 0; border: 1px solid var(--line); border-radius: 7px; background: #f7f8f3; }
+.bidir-branch-code > div { display: grid; grid-template-columns: 35px max-content; min-width: max-content; padding: 3px 12px 3px 0; color: #42564a; font: 12px/1.6 var(--mono); }
+.bidir-branch-code > div > span { padding-right: 8px; color: #95a298; text-align: right; user-select: none; }
+.bidir-branch-code code { white-space: pre; }
+.bidir-branch-code .is-active { background: var(--amber-pale); color: #6d521f; }
+.bidir-branch-code .is-executed { background: var(--teal-pale); color: #245b43; }
+.bidir-branch-code-note { margin: 12px 0 0; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
+.bidir-branch-bridge { display: grid; gap: 4px; margin-top: auto; padding: 12px; border-left: 3px solid var(--amber); background: var(--amber-pale); color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
+.bidir-branch-bridge b { color: var(--ink); font-size: 13px; }
+@media(max-width:780px) { .bidir-branch-layout { grid-template-columns: minmax(0,1fr); } .bidir-branch-bridge { margin-top: 15px; } }
+@media(max-width:560px) { .bidir-branch-stage, .bidir-branch-source { padding: 12px; } .bidir-branch-progress > span { font-size: 10px; } .bidir-branch-progress > b { font-size: 11px; } .bidir-branch-stage .bidir-cell { min-height: 65px; } .bidir-branch-variables span { display: grid; gap: 2px; padding: 6px; font-size: 10px; } .bidir-branch-variables b { font-size: 14px; } .bidir-branch-choices { grid-template-columns: minmax(0,1fr); } .bidir-branch-choices button { grid-template-columns: 100px 1fr; align-items: center; min-height: 45px; } .bidir-branch-actions span { max-width: 120px; } }
+@media(prefers-reduced-motion:reduce) { .bidir-branch-game * { animation: none !important; transition: none !important; } }

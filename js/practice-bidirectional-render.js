@@ -13,7 +13,9 @@ function renderBidirArray(values, options = {}) {
     ].filter(Boolean).join(' ');
     const inRange = Number.isInteger(left) && Number.isInteger(right) && index >= left && index <= right;
     const disabled = clickable && selectableRange && (index < selectableRange[0] || index > selectableRange[1]);
-    const badges = `${index === minIndex ? '<i class="bidir-value-badge min">MIN</i>' : ''}${index === maxIndex ? '<i class="bidir-value-badge max">MAX</i>' : ''}`;
+    const badges = index === minIndex && index === maxIndex
+      ? '<i class="bidir-value-badge both">MIN · MAX</i>'
+      : `${index === minIndex ? '<i class="bidir-value-badge min">MIN</i>' : ''}${index === maxIndex ? '<i class="bidir-value-badge max">MAX</i>' : ''}`;
     const body = `<b>${bidirEscape(value)}</b><small>a[${index}]</small>${badges}`;
     return clickable
       ? `<button type="button" class="${classes}" data-bidir-action="cell" data-index="${index}" data-item-id="${ids[index] ?? index}" aria-label="a[${index}] bằng ${value}${inRange ? ', trong đoạn chưa xếp' : ', đã cố định'}" ${disabled ? 'disabled' : ''}>${body}</button>`
@@ -41,6 +43,10 @@ function renderBidirProgress(session) {
 function renderBidirectionalPractice() {
   const session = bidirectionalPracticeSession;
   if (!session) return;
+  const title = $('#bidir-session-title');
+  title.previousElementSibling.textContent = 'BÀI MẪU · 5 GIAI ĐOẠN LIÊN KẾT';
+  title.textContent = 'Bidirectional Selection Sort';
+  title.nextElementSibling.textContent = 'Ghép thuật toán, đọc trace, thao tác trên mảng, sửa lỗi và thử nhiều dữ liệu.';
   $('#practice-bidirectional-session').dataset.stage = String(session.progress.stage + 1);
   renderBidirProgress(session);
   const renderers = [renderBidirStageOne, renderBidirStageTwo, renderBidirStageThree, renderBidirStageFour, renderBidirStageFive];
@@ -54,13 +60,14 @@ function renderBidirFillLine(line, slotStates) {
     const match = part.match(/^\{\{([\w-]+)\}\}$/);
     if (!match) return highlightBidirCodeText(part);
     const slotId = match[1];
-    const slot = BIDIR_FILL_SLOTS.find(item => item.id === slotId);
+    const slotIndex = BIDIR_FILL_SLOTS.findIndex(item => item.id === slotId) + 1;
     const pieceId = bidirectionalPracticeSession.program.fill[slotId];
     const piece = BIDIR_FILL_BANK.find(item => item.id === pieceId);
     const state = slotStates[slotId];
     const resultClass = state ? state.correct ? 'is-correct' : 'is-wrong' : '';
-    const slotButton = `<button type="button" class="bidir-code-slot ${piece ? 'is-filled' : 'is-empty'} ${resultClass} ${bidirectionalPracticeSession.interaction.selectedSlot === slotId ? 'is-selected' : ''}" data-bidir-action="fill-slot" data-slot="${slotId}" aria-label="${bidirEscape(slot.label)}${piece ? `: ${bidirEscape(piece.text)}` : ', ô thả mảnh code'}" title="Thả mảnh code vào đây hoặc chọn bằng bàn phím">${piece ? bidirEscape(piece.text) : '＋ mảnh'}</button>`;
-    const clearButton = piece ? `<button type="button" class="bidir-slot-clear" data-bidir-action="clear-slot" data-slot="${slotId}" aria-label="Xóa mảnh tại ${bidirEscape(slot.label)}">×</button>` : '';
+    const slotLabel = piece ? `Vị trí ghép ${slotIndex}: ${bidirEscape(piece.text)}` : `Vị trí ghép ${slotIndex}, đang trống`;
+    const slotButton = `<button type="button" class="bidir-code-slot ${piece ? 'is-filled' : 'is-empty'} ${resultClass} ${bidirectionalPracticeSession.interaction.selectedSlot === slotId ? 'is-selected' : ''}" data-bidir-action="fill-slot" data-slot="${slotId}" aria-label="${slotLabel}" title="Vị trí trống">${piece ? bidirEscape(piece.text) : '<span class="bidir-slot-placeholder" aria-hidden="true">＋</span>'}</button>`;
+    const clearButton = piece ? `<button type="button" class="bidir-slot-clear" data-bidir-action="clear-slot" data-slot="${slotId}" aria-label="Xóa mảnh khỏi vị trí ghép ${slotIndex}">×</button>` : '';
     return `<span class="bidir-slot-wrap">${slotButton}${clearButton}</span>`;
   }).join('');
 }
@@ -87,35 +94,34 @@ function renderBidirStageOne() {
   const fill = session.program.fill;
   const filled = Object.keys(fill).length;
   const slotStates = session.interaction.fillFeedback || {};
-  const feedback = session.interaction.fillChecked ? `<div class="bidir-fill-feedback-list" role="status">${BIDIR_FILL_SLOTS.map(slot => {
-    const state = slotStates[slot.id];
-    return `<div class="${state?.correct ? 'is-good' : 'is-error'}"><b>${state?.correct ? '✓' : '↻'} ${bidirEscape(slot.label)}</b><span>${bidirEscape(state?.message || slot.why)}</span></div>`;
-  }).join('')}</div>` : '';
   const allCorrect = session.progress.completedStages[0];
+  const wrongSlots = session.interaction.fillChecked ? BIDIR_FILL_SLOTS.filter(slot => !slotStates[slot.id]?.correct) : [];
+  const reviewed = session.interaction.fillReviewVisible;
+  const resultTitle = reviewed ? allCorrect ? 'Ghép đúng cả 9 mảnh!' : `${wrongSlots.length} vị trí cần ghép lại` : 'Kết quả sẽ hiện sau khi ghép đủ';
+  const resultMessage = reviewed ? allCorrect ? 'Chương trình đã sẵn sàng. Hãy xem mảng thay đổi khi code chạy.' : 'Mảnh chưa đúng đã rời khỏi ô. Xem lại vị trí được đánh dấu đỏ trong code.' : 'Ghép các mảnh vào ô trống để tự kiểm tra chương trình.';
+  const resultAction = reviewed ? `<button class="primary-button" type="button" data-bidir-action="${allCorrect ? 'next-stage' : 'retry-fill'}">${allCorrect ? 'Sang giai đoạn 2 →' : 'Ghép lại →'}</button>` : '';
   return `<section class="bidir-step-one">
     <div class="bidir-code-card bidir-code-card-primary">
-      <div class="bidir-editor-toolbar"><span class="bidir-editor-file"><i aria-hidden="true">‹›</i><b>sort.cpp</b></span><span class="bidir-editor-mode">C++17 · main() đã có sẵn</span><small>${filled}/${BIDIR_FILL_SLOTS.length} vị trí</small></div>
-      <div class="bidir-fill-code" role="group" aria-label="Phần hàm sắp xếp với 9 vị trí cần hoàn thiện">${source.slice(4, 21).map((line, offset) => `<div class="bidir-code-line"><span>${String(offset + 5).padStart(2, '0')}</span><code>${renderBidirFillLine(line, slotStates)}</code></div>`).join('')}</div>
+      <div class="bidir-editor-toolbar"><span class="bidir-editor-file"><i aria-hidden="true">‹›</i><b>sort.cpp</b></span><span class="bidir-editor-mode">C++17 · toàn bộ chương trình</span><small>${filled}/${BIDIR_FILL_SLOTS.length} vị trí</small></div>
+      <div class="bidir-fill-code" role="group" aria-label="Toàn bộ chương trình Bidirectional Selection Sort; các ô ghép chỉ nằm trong phần thuật toán">${source.map((line, index) => `<div class="bidir-code-line${line.includes('{{') ? ' is-fill-target' : ''}"><span>${String(index + 1).padStart(2, '0')}</span><code>${renderBidirFillLine(line, slotStates)}</code></div>`).join('')}</div>
     </div>
-    <aside class="bidir-fill-bank-card">
-      <div class="bidir-card-heading"><span><i>02</i><b>Mảnh code</b></span><small>${BIDIR_FILL_BANK.length} mảnh</small></div>
-      <p class="bidir-bank-tip"><span aria-hidden="true">↳</span> Mảnh <code>left</code> dùng được hai lần.</p>
+    <aside class="bidir-fill-bank-card ${reviewed ? 'is-flipped' : ''}">
+      <div class="bidir-bank-inner"><div class="bidir-fill-front" ${reviewed ? 'inert' : ''}>
+      <div class="bidir-card-heading"><span><b>Mảnh code</b></span><small>${BIDIR_FILL_BANK.length} mảnh · left ×2</small></div>
       <div class="bidir-fragment-bank" role="group" aria-label="Ngân hàng mảnh code">${BIDIR_FILL_BANK.map(piece => {
         const used = Object.values(fill).filter(id => id === piece.id).length;
-        return `<button type="button" class="bidir-fragment ${session.interaction.selectedPiece === piece.id ? 'is-selected' : ''} ${used ? 'is-used' : ''}" data-bidir-action="fill-piece" data-piece="${piece.id}" aria-pressed="${session.interaction.selectedPiece === piece.id}" title="Kéo mảnh này vào một ô trong code"><span class="bidir-drag-grip" aria-hidden="true">⠿</span><code>${bidirEscape(piece.text)}</code>${used ? `<small>Đã dùng ${used}</small>` : ''}</button>`;
+        return `<button type="button" class="bidir-fragment ${piece.text.startsWith('swap(') ? 'is-wide' : ''} ${session.interaction.selectedPiece === piece.id ? 'is-selected' : ''} ${used ? 'is-used' : ''}" data-bidir-action="fill-piece" data-piece="${piece.id}" aria-label="${bidirEscape(piece.text)}${used ? `, đã dùng ${used}` : ''}" aria-pressed="${session.interaction.selectedPiece === piece.id}" title="Kéo mảnh này vào một ô trong code"><span class="bidir-drag-grip" aria-hidden="true">⠿</span><code>${bidirEscape(piece.text)}</code>${used ? '<small class="bidir-used-mark" aria-hidden="true">✓</small>' : ''}</button>`;
       }).join('')}</div>
-      <div class="bidir-action-row"><span class="bidir-inline-status" role="status">${session.interaction.selectedPiece ? `Đã chọn “${bidirEscape(BIDIR_FILL_BANK.find(piece => piece.id === session.interaction.selectedPiece)?.text)}” · chọn ô.` : session.interaction.selectedSlot ? `Đang chọn: ${bidirEscape(BIDIR_FILL_SLOTS.find(slot => slot.id === session.interaction.selectedSlot)?.label)}` : 'Chọn mảnh để ghép.'}</span>
-        <button class="primary-button" type="button" data-bidir-action="check-fill">Kiểm tra</button></div>
-      ${feedback}
-      ${allCorrect ? `<div class="bidir-fill-success"><b>Chương trình đã hoàn thiện.</b><span>${BIDIR_FILL_SLOTS.length} vị trí hợp lệ; code này sẽ được dùng để tạo trace kế tiếp.</span><button class="primary-button" type="button" data-bidir-action="next-stage">Chạy chương trình →</button></div>` : ''}
+      <div class="bidir-bank-status" role="status">${session.interaction.selectedPiece ? `Đã chọn “${bidirEscape(BIDIR_FILL_BANK.find(piece => piece.id === session.interaction.selectedPiece)?.text)}” · chọn ô.` : `${filled}/${BIDIR_FILL_SLOTS.length} mảnh · ghép đủ sẽ tự kiểm tra`}</div>
+      </div><div class="bidir-fill-back ${reviewed ? (allCorrect ? 'is-success' : 'is-error') : ''}" ${reviewed ? 'role="status" aria-live="polite"' : 'inert aria-hidden="true"'}>
+        <span class="bidir-result-symbol" aria-hidden="true">${reviewed ? allCorrect ? '✓' : '↻' : '·'}</span>
+        <span class="section-kicker">${reviewed ? allCorrect ? 'HOÀN THÀNH' : 'THỬ LẠI' : 'CHỜ GHÉP'}</span>
+        <h4>${resultTitle}</h4>
+        <p>${resultMessage}</p>
+        ${reviewed && wrongSlots.length ? `<ul>${wrongSlots.map(slot => `<li>${bidirEscape(slot.label)}</li>`).join('')}</ul>` : ''}
+        ${resultAction}
+      </div></div>
     </aside>
-  </section>`;
-}
-
-function renderBidirCodePanel(activeLine, source = null) {
-  const lines = source || bidirectionalPracticeSession.program.filledSource || buildBidirectionalSource(bidirectionalPracticeSession.program.input);
-  return `<section class="bidir-code-rail"><div class="bidir-card-heading"><span><i>CODE</i><b>Mã của lượt này</b></span><small>C++17 · dòng ${Number.isInteger(activeLine) ? activeLine + 1 : '—'}</small></div>
-    <div class="bidir-code-list" aria-label="Chương trình đã ghép">${lines.map((line, index) => `<div class="bidir-code-rail-line ${index === activeLine ? 'is-active' : ''}" data-code-line="${index}"><span>${String(index + 1).padStart(2, '0')}</span><code>${bidirEscape(line || ' ')}</code></div>`).join('')}</div>
   </section>`;
 }
 
@@ -127,60 +133,35 @@ function renderBidirVariableGrid(frame) {
   return `<div class="bidir-variable-grid" aria-label="Biến tại trạng thái hiện tại">${variables.map(([name, value, dataValue]) => `<div><small>${name}</small><b>${value ?? '—'}</b>${dataValue !== undefined && dataValue !== null ? `<small>giá trị ${dataValue}</small>` : ''}</div>`).join('')}</div>`;
 }
 
-function renderBidirSummary(session) {
-  const summary = session.execution.summary;
-  return `<section class="bidir-run-summary" aria-label="Tổng kết lần chạy">
-    <div class="bidir-summary-heading"><div><span class="section-kicker">TỔNG KẾT LẦN CHẠY</span><h4>Trace đã đi đến kết quả</h4></div><span class="bidir-run-result">${summary.initial.join(' · ')} <i>→</i> ${summary.values.join(' · ')}</span></div>
-    <div class="bidir-summary-stats">${[
-      ['So sánh', summary.comparisons], ['Cập nhật min', summary.minUpdates], ['Cập nhật max', summary.maxUpdates],
-      ['Lệnh swap', summary.swapCalls], ['Đổi vị trí thật', summary.exchanges], ['Lượt lặp', summary.rounds],
-    ].map(([label, value]) => `<span><small>${label}</small><b>${value}</b></span>`).join('')}</div>
-    <div class="bidir-summary-bottom"><div><small>Vị trí đã cố định</small><b>${summary.fixedPositions.length ? summary.fixedPositions.map(index => `a[${index}] = ${summary.values[index]}`).join(' · ') : 'Không có lượt swap'}</b></div>
-      <div><small>Thao tác đáng chú ý · bấm để xem lại</small><div class="bidir-summary-events">${summary.notable.map(item => {
-        const index = session.execution.trace.indexOf(item);
-        return `<button type="button" data-bidir-action="trace-jump" data-index="${index}">${bidirEscape(item.label)} · ${bidirEscape(item.detail)}</button>`;
-      }).join('')}</div></div></div>
-  </section>`;
-}
-
 function renderBidirStageTwo() {
   const session = bidirectionalPracticeSession;
-  const { trace, traceIndex } = session.execution;
-  const frame = trace[traceIndex];
-  markBidirMilestone(frame);
-  const milestones = [
-    ['start', 'Bắt đầu'], ['compare', 'So sánh'], ['swap', 'Đổi chỗ'], ['finish', 'Kết quả'],
+  const branch = session.interaction.branch;
+  const frame = branch.frame;
+  const value = frame.arr[branch.k];
+  const min = frame.arr[branch.minIndex];
+  const max = frame.arr[branch.maxIndex];
+  const round = branch.k - frame.left;
+  const total = frame.right - frame.left;
+  const lines = session.execution.result.lineMap;
+  const visibleLines = session.program.filledSource.slice(lines.minSeed, lines.maxUpdate + 1);
+  const choices = [
+    ['min', 'minIndex'], ['max', 'maxIndex'], ['none', 'Không đổi'],
   ];
-  const canContinue = milestones.every(([key]) => session.progress.traceMilestones.has(key));
-  const atEnd = traceIndex === trace.length - 1;
-  return `<section class="bidir-step-two">
-    <div class="bidir-trace-workspace">
-      <div class="bidir-trace-main">
-        <section class="bidir-array-card">
-          <div class="bidir-card-heading"><span><i>01</i><b>${bidirEscape(frame.label)}</b></span><small>Trace ${traceIndex + 1} / ${trace.length}</small></div>
-          ${renderBidirArray(frame.arr, { ids: frame.ids, left: frame.left, right: frame.right, minIndex: frame.minIndex, maxIndex: frame.maxIndex,
-            activeIndex: frame.k, fixedPositions: frame.fixedPositions })}
-          ${renderBidirVariableGrid(frame)}
-          <div class="bidir-counter-row"><span>So sánh <b>${frame.comparisons}</b></span><span>Cập nhật min <b>${frame.minUpdates}</b></span><span>Cập nhật max <b>${frame.maxUpdates}</b></span><span>Swap / đổi thật <b>${frame.swapCalls} / ${frame.exchanges}</b></span></div>
-          <div class="bidir-trace-detail"><b>${bidirEscape(frame.label)}</b><p>${bidirEscape(frame.detail)}</p></div>
-          <div class="bidir-player"><div class="bidir-player-buttons">
-            <button type="button" data-bidir-action="trace-prev" aria-label="Lùi một trạng thái" ${traceIndex === 0 ? 'disabled' : ''}>← Lùi</button>
-            <button type="button" class="is-play" data-bidir-action="trace-play">${session.execution.playbackTimer ? 'Tạm dừng' : 'Chạy trace'}</button>
-            <button type="button" data-bidir-action="trace-next" aria-label="Tiến một trạng thái" ${atEnd ? 'disabled' : ''}>Tiếp →</button>
-            <button type="button" data-bidir-action="trace-reset">Về đầu</button></div>
-            <label>Tốc độ <select data-bidir-action="trace-speed" aria-label="Tốc độ trace"><option value="1050" ${session.execution.playbackSpeed === 1050 ? 'selected' : ''}>Chậm</option><option value="650" ${session.execution.playbackSpeed === 650 ? 'selected' : ''}>Vừa</option><option value="300" ${session.execution.playbackSpeed === 300 ? 'selected' : ''}>Nhanh</option></select></label>
-          </div>
-        </section>
-        ${atEnd ? renderBidirSummary(session) : ''}
-        <section class="bidir-log-card"><div class="bidir-card-heading"><span><i>02</i><b>Nhật ký thực thi</b></span><small>Bấm một thao tác để xem đúng trạng thái</small></div>
-          <div class="bidir-log-list" role="list" aria-label="Nhật ký các trạng thái">${trace.map((frameItem, index) => `<button type="button" class="bidir-log-row ${index === traceIndex ? 'is-current' : ''} ${frameItem.phase.startsWith('swap') ? 'is-swap' : ''}" data-bidir-action="trace-jump" data-index="${index}" aria-current="${index === traceIndex ? 'step' : 'false'}"><span class="bidir-log-number">${String(index + 1).padStart(2, '0')}</span><span class="bidir-log-main"><b>${bidirEscape(frameItem.label)}</b><small>${bidirEscape(frameItem.detail)}</small></span><span class="bidir-log-tags"><i>dòng ${frameItem.line + 1}</i></span></button>`).join('')}</div>
-        </section>
-      </div>
-      <aside class="bidir-trace-side">${renderBidirCodePanel(frame.line, session.program.filledSource)}
-        <section class="bidir-milestone-card"><div class="bidir-card-heading"><span><i>✓</i><b>Đã quan sát</b></span></div>${milestones.map(([key, label]) => `<div class="bidir-milestone ${session.progress.traceMilestones.has(key) ? 'is-done' : ''}"><span>${session.progress.traceMilestones.has(key) ? '✓' : '·'}</span>${label}</div>`).join('')}
-          <p>Đã hoàn thành ${session.progress.traceMilestones.size}/4 mốc. Kết quả và số đếm xuất hiện khi trace tới cuối.</p>
-          <button type="button" class="primary-button" data-bidir-action="next-stage" ${canContinue ? '' : 'disabled'}>Tự thao tác trên mảng →</button>
-        </section>
+  return `<section class="bidir-step-two bidir-branch-game">
+    <div class="bidir-branch-progress"><span>LƯỢT QUÉT THỨ HAI · ĐOẠN [${frame.left}, ${frame.right}]</span><b>${round}/${total} quyết định</b><div role="progressbar" aria-label="Tiến độ chọn nhánh" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${round - 1 + (branch.solved ? 1 : 0)}"><i style="width:${(round - 1 + (branch.solved ? 1 : 0)) / total * 100}%"></i></div></div>
+    <div class="bidir-branch-layout">
+      <section class="bidir-branch-stage"><div class="bidir-card-heading"><span><i>01</i><b>Mảng đang xét</b></span><small>k = ${branch.k} · a[${branch.k}] = ${value}</small></div>
+        <p class="bidir-branch-prompt">So <b>${value}</b> với min = <b>${min}</b> và max = <b>${max}</b>. Điều kiện nào làm chỉ số thay đổi?</p>
+        ${renderBidirArray(frame.arr, { ids: frame.ids, left: frame.left, right: frame.right, minIndex: branch.minIndex, maxIndex: branch.maxIndex, activeIndex: branch.k, fixedPositions: frame.fixedPositions })}
+        <div class="bidir-branch-variables"><span>k <b>${branch.k}</b></span><span>minIndex <b>${branch.minIndex}</b></span><span>maxIndex <b>${branch.maxIndex}</b></span></div>
+        <h4>Kết quả của phép so sánh</h4><div class="bidir-branch-choices">${choices.map(([key, label]) => `<button type="button" data-bidir-action="branch-answer" data-choice="${key}" ${branch.solved ? 'disabled' : ''} class="${branch.solved && branch.lastAnswer === key ? 'is-correct' : ''}"><b>${label}</b></button>`).join('')}</div>
+        ${branch.feedback ? `<div class="bidir-branch-feedback ${branch.feedback.good ? 'is-good' : 'is-error'}" role="status">${bidirEscape(branch.feedback.text)}</div>` : ''}
+        <div class="bidir-branch-actions"><span>${branch.finished ? 'Đã hoàn thành lượt quét' : branch.mistakes && !branch.solved ? `Đã thử ${branch.mistakes} lần · chọn lại` : branch.solved ? 'Đã xác định đúng nhánh' : 'Chọn một đáp án để tiếp tục'}</span>${branch.finished ? '<button class="primary-button" type="button" data-bidir-action="next-stage">Sang thao tác →</button>' : `<button class="primary-button" type="button" data-bidir-action="branch-next" ${branch.solved ? '' : 'disabled'}>${round === total ? 'Xem kết quả →' : 'Tình huống tiếp →'}</button>`}</div>
+      </section>
+      <aside class="bidir-branch-source"><div class="bidir-card-heading"><span><i>02</i><b>Code vừa ghép</b></span><small>C++17</small></div>
+        <div class="bidir-branch-code" aria-label="Code của lượt quét">${visibleLines.map((line, offset) => { const n = lines.minSeed + offset; const active = !branch.solved && [lines.minCondition, lines.maxCondition].includes(n); const executed = branch.solved && branch.lastAnswer !== 'none' && [lines[`${branch.lastAnswer}Condition`], lines[`${branch.lastAnswer}Update`]].includes(n); return `<div class="${active ? 'is-active' : executed ? 'is-executed' : ''}"><span>${String(n + 1).padStart(2, '0')}</span><code>${bidirEscape(line)}</code></div>`; }).join('')}</div>
+        <p class="bidir-branch-code-note">${branch.feedback?.good ? bidirEscape(branch.feedback.text) : 'Hai điều kiện được xét với cùng a[k]. Chọn kết quả trước khi xem nhánh chạy.'}</p>
+        <div class="bidir-branch-bridge"><b>Bước kế tiếp</b><span>Sau khi xác định min và max, bạn sẽ tự đưa chúng về hai đầu bằng hai swap.</span></div>
       </aside>
     </div>
   </section>`;
@@ -233,62 +214,45 @@ function renderBidirStageThree() {
 function renderBidirStageFour() {
   const session = bidirectionalPracticeSession;
   const assessment = session.assessment;
-  const editedLines = [...assessment.repairSource];
-  editedLines[assessment.repairLineIndex] = assessment.repairLineValue;
   const results = [...assessment.testResults.values()];
   const passed = results.filter(item => item.pass).length;
   const allPassed = BIDIR_TEST_CASES.every(test => assessment.testResults.get(test.id)?.pass);
   const canRun = Boolean(assessment.repairValid) && assessment.selectedTestIds.size > 0;
-  const code = editedLines.map((line, index) => index === assessment.repairLineIndex
-    ? `<div class="bidir-repair-code-line is-editing"><span>${String(index + 1).padStart(2, '0')}</span><code>                </code><textarea data-bidir-repair-line rows="1" spellcheck="false" aria-label="Sửa câu lệnh cập nhật maxIndex">${bidirEscape(assessment.repairLineValue)}</textarea></div>`
-    : `<div class="bidir-repair-code-line ${index === assessment.repairLineIndex ? 'is-bug' : ''}"><span>${String(index + 1).padStart(2, '0')}</span><code>${bidirEscape(line || ' ')}</code></div>`).join('');
+  const code = assessment.repairSource.map((line, lineIndex) => {
+    const taskIndex = assessment.repairLineIndices.indexOf(lineIndex);
+    const number = `<span>${String(lineIndex + 1).padStart(2, '0')}</span>`;
+    if (taskIndex === -1) return `<div class="bidir-repair-code-line">${number}<code>${bidirEscape(line || ' ')}</code></div>`;
+    const label = taskIndex === 0 ? 'Sửa vòng quét' : 'Sửa câu lệnh cập nhật maxIndex';
+    const indent = session.program.filledSource[lineIndex].match(/^ */)[0].length;
+    return `<label class="bidir-repair-code-line is-editing ${assessment.repairConfirmedLines[lineIndex] ? 'is-confirmed' : ''}" style="--indent:${indent}">${number}<input type="text" data-bidir-repair-line="${lineIndex}" spellcheck="false" aria-label="${label}, dòng ${lineIndex + 1}" value="${bidirEscape(assessment.repairLineValues[lineIndex])}"></label>`;
+  }).join('');
   return `<section class="bidir-step-four">
-    <div class="bidir-repair-card"><div class="bidir-card-heading"><span><i>01</i><b>Sửa trực tiếp trong code</b></span><small>${assessment.repairValid ? 'Dòng đã đọc được' : 'Chưa kiểm tra dòng'}</small></div>
-      <p>Nhánh dưới đã so sánh ứng viên với max, nhưng đang gán nhầm biến. Sửa câu lệnh được tô màu rồi yêu cầu bộ diễn giải kiểm tra cú pháp.</p>
-      <div class="bidir-repair-editor" role="group" aria-label="Chương trình có dòng lỗi cần sửa">${code}</div>
-      <div class="bidir-action-row"><span class="bidir-inline-status">Dòng này là một phần của chương trình đã ghép ở giai đoạn 1.</span><button class="primary-button" type="button" data-bidir-action="check-repair">Kiểm tra dòng sửa</button></div>
-      ${assessment.repairFeedback ? `<div class="bidir-feedback ${assessment.repairError ? 'is-error' : 'is-good'}" role="status"><b>${assessment.repairError ? 'Chưa thể diễn giải dòng này' : 'Cú pháp trong phạm vi bài mẫu hợp lệ'}</b><span>${bidirEscape(assessment.repairFeedback)}</span></div>` : ''}
-      <p class="bidir-bounded-note"><b>Giới hạn:</b> trình duyệt không biên dịch C++. Bộ mô phỏng chỉ đọc cú pháp giới hạn của chương trình mẫu và chạy logic đã phân tích; nó không chạy C++ tùy ý.</p>
+    <div class="bidir-repair-card ${Object.values(assessment.repairConfirmedLines).filter(Boolean).length === 2 ? 'is-confirmed' : ''}"><div class="bidir-card-heading"><span><b>Sửa 2 chỗ trong code</b></span><small>${Object.values(assessment.repairConfirmedLines).filter(Boolean).length === 2 ? 'Đúng 2/2 dòng' : assessment.repairValid ? `${Object.values(assessment.repairConfirmedLines).filter(Boolean).length}/2 dòng đúng` : 'Đang chờ sửa'}</small></div>
+      <p>Vòng quét bỏ sót ô đầu tiên; nhánh max lại ghi nhầm chỉ số. Sửa hai dòng được đánh dấu rồi chạy thử.</p>
+      <div class="bidir-repair-editor" role="group" aria-label="Chương trình C++ đầy đủ, hai dòng cần sửa">${code}</div>
+      <div class="bidir-action-row"><span class="bidir-inline-status">Code sửa sẽ chạy trên các ca bên cạnh.</span><button class="primary-button" type="button" data-bidir-action="check-repair">Đọc 2 dòng sửa</button></div>
+      ${assessment.repairFeedback ? `<div class="bidir-feedback ${assessment.repairError ? 'is-error' : 'is-good'}" role="status"><b>${assessment.repairError ? 'Còn dòng cần sửa' : 'Hai dòng đã đúng'}</b><span>${bidirEscape(assessment.repairFeedback)}</span></div>` : ''}
+      <p class="bidir-bounded-note">Bộ diễn giải của bài mẫu chỉ đọc các dòng C++ trong phạm vi bài này.</p>
     </div>
     <div class="bidir-tests-card"><div class="bidir-card-heading"><span><i>02</i><b>Chọn dữ liệu kiểm thử</b></span><small>${passed}/${results.length} ca vừa đạt</small></div>
       <p>Chọn từng ca để chạy thử; cần chạy đủ bộ bắt buộc trước khi sang phần giải thích. Sửa code sẽ xóa kết quả cũ để tránh dùng trạng thái lỗi thời.</p>
       <div class="bidir-test-case-grid">${BIDIR_TEST_CASES.map(test => {
         const result = assessment.testResults.get(test.id);
         const checked = assessment.selectedTestIds.has(test.id);
-        return `<label class="bidir-test-case ${result ? result.pass ? 'is-pass' : 'is-fail' : ''}"><input type="checkbox" data-bidir-test="${test.id}" ${checked ? 'checked' : ''}><span><b>${bidirEscape(test.name)}</b><small>${bidirEscape(test.group)} · ${test.values.join(', ')}</small></span>${result ? `<em>${result.pass ? 'ĐẠT' : 'LỖI'}</em>` : ''}</label>`;
+        return `<label class="bidir-test-case ${result ? result.pass ? 'is-pass' : 'is-fail' : ''}" title="${bidirEscape(`${test.group} · ${test.values.join(', ')}`)}"><input type="checkbox" data-bidir-test="${test.id}" ${checked ? 'checked' : ''}><span><b>${bidirEscape(test.name)}</b><small>${test.values.join(', ')}</small></span>${result ? `<em>${result.pass ? 'ĐẠT' : 'LỖI'}</em>` : ''}</label>`;
       }).join('')}</div>
       <div class="bidir-action-row"><span class="bidir-inline-status">Đã chọn ${assessment.selectedTestIds.size}/${BIDIR_TEST_CASES.length} ca.</span><button class="primary-button" type="button" data-bidir-action="run-tests" ${canRun ? '' : 'disabled'}>Chạy ${assessment.selectedTestIds.size || ''} ca đã chọn</button></div>
       ${assessment.testMessage ? `<div class="bidir-feedback ${assessment.testError ? 'is-error' : 'is-good'}" role="status">${bidirEscape(assessment.testMessage)}</div>` : ''}
-      ${results.length ? `<div class="bidir-test-results"><div class="bidir-card-heading"><span><i>03</i><b>Kết quả từ code vừa sửa</b></span><small>${allPassed ? 'Đủ bộ bắt buộc' : 'Còn ca cần chạy'}</small></div><div class="bidir-test-result-list">${results.map(result => `<article class="bidir-test-result ${result.pass ? 'is-pass' : 'is-fail'}"><header><b>${bidirEscape(result.name)}</b><span>${result.pass ? '✓ Đạt' : '✕ Lỗi'}</span></header><p>Đầu vào: [${result.input.join(', ')}] · nhận được [${result.output?.join(', ') || '—'}] · mong đợi [${result.expected?.join(', ') || '—'}]${result.error ? ` · ${bidirEscape(result.error)}` : ''}</p>${result.stats ? `<small>So sánh hai chiều/cơ bản: ${result.stats.bidirComparisons}/${result.stats.classicComparisons} · lệnh swap: ${result.stats.bidirSwapCalls}/${result.stats.classicSwapCalls} · đổi chỗ thật: ${result.stats.bidirExchanges}/${result.stats.classicExchanges} · cập nhật min/max theo code: ${result.stats.bidirMinUpdates}/${result.stats.bidirMaxUpdates}</small>` : ''}</article>`).join('')}</div></div>` : ''}
-      ${allPassed ? `<div class="bidir-fill-success"><b>Đủ 9 ca đều đạt.</b><span>Kết quả được tạo từ dòng code đã sửa và bộ dữ liệu bạn vừa chạy.</span><button class="primary-button" type="button" data-bidir-action="next-stage">Sang phần giải thích →</button></div>` : ''}
+      ${results.length ? `<div class="bidir-test-results"><div class="bidir-card-heading"><span><i>03</i><b>Kết quả từ code vừa sửa</b></span><small>${allPassed ? 'Đủ bộ bắt buộc' : 'Còn ca cần chạy'}</small></div><div class="bidir-test-result-list">${results.map(result => `<details class="bidir-test-result ${result.pass ? 'is-pass' : 'is-fail'}"><summary><b>${bidirEscape(result.name)}</b><span>${result.pass ? '✓ Đạt' : '✕ Lỗi'}</span></summary><p>Đầu vào: [${result.input.join(', ')}] · nhận được [${result.output?.join(', ') || '—'}] · mong đợi [${result.expected?.join(', ') || '—'}]${result.error ? ` · ${bidirEscape(result.error)}` : ''}</p>${result.stats ? `<small>So sánh hai chiều/cơ bản: ${result.stats.bidirComparisons}/${result.stats.classicComparisons} · lệnh swap: ${result.stats.bidirSwapCalls}/${result.stats.classicSwapCalls} · đổi chỗ thật: ${result.stats.bidirExchanges}/${result.stats.classicExchanges} · cập nhật min/max theo code: ${result.stats.bidirMinUpdates}/${result.stats.bidirMaxUpdates}</small>` : ''}</details>`).join('')}</div></div>` : ''}
+      ${allPassed ? `<div class="bidir-fill-success"><b>Đủ 9 ca đều đạt.</b><span>Kết quả được tạo từ dòng code đã sửa và bộ dữ liệu bạn vừa chạy.</span><button class="primary-button" type="button" data-bidir-action="next-stage">Sang thử thách →</button></div>` : ''}
     </div>
   </section>`;
 }
 
 function renderBidirStageFive() {
-  const session = bidirectionalPracticeSession;
-  const assessment = session.assessment;
-  const prompts = [
-    ['Mục đích tìm min', 'Vì sao phải tìm min trong đoạn chưa xếp, và giá trị đó đi về đâu?', 'minIndex và phép swap thứ nhất'],
-    ['Mục đích tìm max', 'Vì sao cùng lượt cần tìm max và đưa giá trị đó về đâu?', 'maxIndex và phép swap thứ hai'],
-    ['Hai lần swap', 'Hai thao tác thay đổi những ô nào? Điều gì xảy ra nếu max nằm ở left trước swap đầu?', 'checkpoint, lịch sử swap và dòng điều chỉnh maxIndex'],
-    ['Vùng đã và chưa xếp', 'Sau mỗi lượt, hai biên thay đổi ra sao và vì sao có thể bỏ qua chúng?', 'mảng sau lượt đầu và các chỉ số cố định'],
-    ['Trường hợp đặc biệt', 'Ca kiểm thử nào giúp phát hiện lỗi? Kết quả và số đếm cho bạn biết điều gì?', '9 ca test và số liệu chạy thực tế'],
-  ];
-  const ratings = [
-    ['Đủ ý', 2], ['Một phần', 1], ['Chưa đúng', 0],
-  ];
-  return `<section class="bidir-step-five">
-    <div class="bidir-reflection-evidence"><div><span class="section-kicker">BẰNG CHỨNG TỪ LƯỢT NÀY</span><b>${session.execution.result.values.join(' · ')}</b></div><span>${session.interaction.actionHistory.length} thao tác mảng</span><span>${assessment.testResults.size}/${BIDIR_TEST_CASES.length} ca kiểm thử đạt</span><span>${session.execution.summary.comparisons} phép so sánh · ${session.execution.summary.exchanges} lần đổi thật</span></div>
-    <div class="bidir-reflection-intro"><span class="section-kicker">VIẾT VÀ TỰ ĐỐI CHIẾU</span><p>Không có AI chấm ngữ nghĩa. Cách diễn đạt khác đáp án gợi ý vẫn được chấp nhận nếu đúng bản chất; hãy chọn mức theo rubric sau khi viết.</p></div>
-    <div class="bidir-reflection-grid">${prompts.map(([title, prompt, evidence], index) => `<article class="bidir-reflection-card"><header><i>0${index + 1}</i><b>${title}</b><small>tối đa 2 điểm</small></header><p>${prompt}</p><details><summary>Bằng chứng để xem lại</summary><span>${evidence}</span></details><textarea data-bidir-answer="${index}" rows="4" aria-label="Trả lời: ${title}" placeholder="Giải thích bằng lời của bạn…">${bidirEscape(assessment.answers[index])}</textarea><div class="bidir-rubric-choice" role="group" aria-label="Tự đánh giá: ${title}">${ratings.map(([label, score]) => `<button type="button" class="${assessment.rubricRatings[index] === score ? 'is-selected' : ''}" data-bidir-action="rubric-rating" data-index="${index}" data-rating="${score}" aria-pressed="${assessment.rubricRatings[index] === score}">${label}<b>${score}</b></button>`).join('')}</div><small class="bidir-reflection-status">${assessment.answers[index].trim() ? assessment.rubricRatings[index] === null ? 'Đã viết · chưa tự đánh giá' : `${assessment.rubricRatings[index]}/2 · ${ratings.find(item => item[1] === assessment.rubricRatings[index])[0]}` : 'Chưa có câu trả lời · chưa đủ thông tin để đánh giá'}</small></article>`).join('')}</div>
-    <div class="bidir-action-row"><span class="bidir-inline-status">Rubric gồm 5 tiêu chí × 2 điểm; nội dung câu trả lời chỉ giữ trong lượt hiện tại.</span><button class="primary-button" type="button" data-bidir-action="check-reflection">Tổng hợp rubric</button></div>
-    ${assessment.rubricResult ? `<section class="bidir-rubric-results"><div><b>Tự đối chiếu: ${assessment.rubricResult.score}/10</b><small>Điểm dựa trên mức bạn tự chọn; ô trống được ghi là “chưa đủ thông tin”.</small></div><ul>${assessment.rubricResult.items.map(item => `<li class="${item.rating === 2 ? 'is-met' : ''}"><span>${item.rating === 2 ? '✓' : item.rating === 1 ? '◐' : item.rating === 0 ? '×' : '—'}</span><b>${bidirEscape(item.title)}</b><small>${bidirEscape(item.status)}</small></li>`).join('')}</ul><button class="primary-button" type="button" data-bidir-action="finish">Hoàn thành lượt thực hành</button></section>` : ''}
-  </section>`;
+  return renderPracticeFinalChallenge('bidirectional-selection', bidirectionalPracticeSession, bidirEscape, renderBidirectionalPractice, 'bidir');
 }
 
 function renderBidirCompletion() {
-  const session = bidirectionalPracticeSession;
-  const result = session.assessment.rubricResult;
-  return `<section class="bidir-completion"><div class="bidir-completion-mark">✓</div><span class="section-kicker">HOÀN THÀNH PHÒNG THỰC HÀNH</span><h3>Code, trace và kiểm thử đã nối thành một lượt</h3><p>Mảng kết quả: <b>${session.execution.result.values.join(' · ')}</b></p><div class="bidir-completion-stats"><span><small>Rubric tự đối chiếu</small><b>${result.score}/10</b></span><span><small>So sánh hai chiều</small><b>${session.execution.summary.comparisons}</b></span><span><small>Đổi vị trí thật</small><b>${session.execution.summary.exchanges}</b></span></div><ul class="bidir-completion-rubric">${result.items.map(item => `<li class="${item.rating === 2 ? 'is-met' : ''}"><span>${item.rating === 2 ? '✓' : item.rating === 1 ? '◐' : item.rating === 0 ? '×' : '—'}</span><b>${bidirEscape(item.title)}</b><small>${bidirEscape(item.status)}</small></li>`).join('')}</ul><div class="bidir-action-row"><button class="primary-button" type="button" data-bidir-action="restart">Bắt đầu lượt mới</button><button class="small-button" type="button" data-bidir-action="back-setup">Về mục Thực hành</button></div></section>`;
+  return renderPracticeFinalCompletion(bidirectionalPracticeSession, 'bidirectional-selection', bidirEscape, 'bidir');
 }

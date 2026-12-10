@@ -94,7 +94,8 @@ function buildBidirectionalSource(values = BIDIR_DEFAULT_VALUES, fill = BIDIR_CO
 
 function buildBidirectionalBugSource(sourceLines) {
   const parsed = parseBidirectionalSource(sourceLines);
-  return sourceLines.map((line, index) => index === parsed.lines.maxUpdate ? line.replace('maxIndex = k;', 'minIndex = k;') : line);
+  return sourceLines.map((line, index) => index === parsed.lines.scan ? line.replace('left + 1', 'left + 2')
+    : index === parsed.lines.maxUpdate ? line.replace('maxIndex = k;', 'minIndex = k;') : line);
 }
 
 function parseBidirectionalUpdate(lines, role) {

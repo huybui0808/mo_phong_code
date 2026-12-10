@@ -185,7 +185,8 @@ function buildLessonProgram(id, values, inputText = '') {
     const output=id==='array-sum'?'    cout << total;':'    cout << "Min: " << minValue << ", Max: " << maxValue;';
     lines=['#include <iostream>','using namespace std;','int main() {',`    int a[] = {${values.join(', ')}};`,'    int n = sizeof(a) / sizeof(a[0]);',...lines.map(line=>`    ${line}`),output,'    return 0;','}']; offset=5;
   } else if (id==='reverse-array') {
-    lines=['#include <algorithm>','#include <iostream>','using namespace std;','int main() {',`    int a[] = {${values.join(', ')}};`,'    int n = sizeof(a) / sizeof(a[0]);',...lines.map(line=>`    ${line}`),"    for (int i = 0; i < n; ++i) cout << a[i] << ' ';",'    return 0;','}']; offset=6;
+    const body=lines.map((line,index)=>`${index===2||index===3?'        ':'    '}${line.trim()}`);
+    lines=['#include <algorithm>','#include <iostream>','using namespace std;','int main() {',`    int a[] = {${values.join(', ')}};`,'    int n = sizeof(a) / sizeof(a[0]);',...body,"    for (int i = 0; i < n; ++i) cout << a[i] << ' ';",'    return 0;','}']; offset=6;
   }
   const completed=completeLessonProgram(id,lines,values,inputText);
   if(completed){lines=completed.lines;offset=completed.offset;}

@@ -1,48 +1,10 @@
-function setBidirTraceIndex(index) {
-  const session = bidirectionalPracticeSession;
-  if (!session) return;
-  const { trace } = session.execution;
-  session.execution.traceIndex = Math.max(0, Math.min(trace.length - 1, index));
-  session.execution.current = trace[session.execution.traceIndex];
-  renderBidirectionalPractice();
-  document.querySelector('.bidir-log-row[aria-current="step"]')?.scrollIntoView({ block: 'nearest' });
-}
-
-function stopBidirPlayback() {
-  const timer = bidirectionalPracticeSession?.execution.playbackTimer;
-  if (!timer) return;
-  clearInterval(timer);
-  bidirectionalPracticeSession.execution.playbackTimer = null;
-}
-
-function startBidirPlayback() {
-  const session = bidirectionalPracticeSession;
-  if (!session || session.progress.stage !== 1) return;
-  stopBidirPlayback();
-  session.execution.playbackTimer = setInterval(() => {
-    if (!bidirectionalPracticeSession) return stopBidirPlayback();
-    const { traceIndex, trace } = session.execution;
-    if (traceIndex >= trace.length - 1) {
-      stopBidirPlayback();
-      renderBidirectionalPractice();
-      return;
-    }
-    session.execution.traceIndex += 1;
-    session.execution.current = trace[session.execution.traceIndex];
-    renderBidirectionalPractice();
-  }, session.execution.playbackSpeed);
-  renderBidirectionalPractice();
-}
-
 function buildBidirExecutionFromProgram(session) {
   const result = runBidirectionalSort(session.program.input, session.program.filledSource, true);
   session.execution.result = result;
   session.execution.trace = result.trace;
   session.execution.summary = result;
-  session.execution.traceIndex = 0;
   session.execution.current = result.trace[0];
   session.execution.interactiveEvents = [];
-  session.progress.traceMilestones.clear();
 }
 
 function prepareBidirCheckpoint(session) {
@@ -73,8 +35,9 @@ function prepareBidirRepair(session) {
   const buggySource = buildBidirectionalBugSource(session.program.filledSource);
   const parsed = parseBidirectionalSource(buggySource);
   session.assessment.repairSource = buggySource;
-  session.assessment.repairLineIndex = parsed.lines.maxUpdate;
-  session.assessment.repairLineValue = buggySource[parsed.lines.maxUpdate].trim();
+  session.assessment.repairLineIndices = [parsed.lines.scan, parsed.lines.maxUpdate];
+  session.assessment.repairLineValues = Object.fromEntries(session.assessment.repairLineIndices.map(index => [index, buggySource[index].trim()]));
+  session.assessment.repairConfirmedLines = {};
   session.assessment.repairValid = false;
   session.assessment.repairFeedback = null;
   session.assessment.repairError = null;
@@ -86,20 +49,19 @@ function prepareBidirRepair(session) {
 function advanceBidirStage() {
   const session = bidirectionalPracticeSession;
   if (!session || session.progress.stage >= 4) return;
-  stopBidirPlayback();
   const stage = session.progress.stage;
   if (stage === 0) {
     if (!session.progress.completedStages[0] || !session.program.filledSource) return;
     try {
       buildBidirExecutionFromProgram(session);
+      prepareBidirBranchGame(session);
       session.progress.stage = 1;
     } catch (error) {
       session.interaction.fillChecked = true;
       session.interaction.fillFeedback = { program: { correct: false, message: error.message } };
     }
   } else if (stage === 1) {
-    const required = ['start', 'compare', 'swap', 'finish'];
-    if (!required.every(key => session.progress.traceMilestones.has(key))) return;
+    if (!session.interaction.branch?.finished) return;
     completeBidirStage(1);
     prepareBidirCheckpoint(session);
     session.progress.stage = 2;
@@ -115,15 +77,7 @@ function advanceBidirStage() {
     session.progress.stage = 4;
   }
   renderBidirectionalPractice();
-  const stageHeading = document.querySelector('.bidir-stage-heading');
-  if (stageHeading) {
-    const stickyOffset = Math.max(0, document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0);
-    const top = Math.max(0, window.scrollY + stageHeading.getBoundingClientRect().top - stickyOffset - 14);
-    window.scrollTo({
-      top,
-      behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-    });
-  }
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 function checkBidirFill() {
@@ -143,9 +97,16 @@ function checkBidirFill() {
   }
   session.interaction.fillChecked = true;
   session.interaction.fillFeedback = results;
+  session.interaction.fillReviewVisible = false;
   if (correctCount !== BIDIR_FILL_SLOTS.length) {
     session.progress.completedStages[0] = false;
-    renderBidirectionalPractice();
+    revealBidirFillReview(session, results);
+    const delay = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 80 : 2200;
+    setTimeout(() => {
+      if (bidirectionalPracticeSession !== session || session.interaction.fillFeedback !== results) return;
+      for (const slot of BIDIR_FILL_SLOTS) if (!results[slot.id].correct) delete session.program.fill[slot.id];
+      renderBidirectionalPractice();
+    }, delay);
     return;
   }
   try {
@@ -157,7 +118,20 @@ function checkBidirFill() {
     session.progress.completedStages[0] = false;
     session.interaction.fillFeedback.program = { correct: false, message: error.message };
   }
+  revealBidirFillReview(session, results);
+}
+
+function revealBidirFillReview(session, results) {
+  if (bidirectionalPracticeSession !== session || session.progress.stage !== 0 || session.interaction.fillFeedback !== results) return;
+  session.interaction.fillReviewVisible = true;
   renderBidirectionalPractice();
+  const root = document.querySelector('#practice-bidirectional-session');
+  const card = root?.querySelector('.bidir-fill-bank-card');
+  if (!card) return;
+  card.querySelector('.bidir-fill-front').inert = true;
+  card.querySelector('.bidir-fill-back').inert = false;
+  void card.offsetWidth;
+  card.classList.add('is-flipped');
 }
 
 function assignBidirCodePiece(slotId, pieceId) {
@@ -171,6 +145,7 @@ function assignBidirCodePiece(slotId, pieceId) {
   session.interaction.selectedPiece = null;
   session.interaction.fillChecked = false;
   session.interaction.fillFeedback = null;
+  session.interaction.fillReviewVisible = false;
   session.progress.completedStages[0] = false;
 }
 
@@ -319,24 +294,40 @@ function performBidirSwap() {
   animateBidirItemMoves(oldPositions);
 }
 
+function buildBidirRepairCandidate(session) {
+  const candidate = [...session.assessment.repairSource];
+  for (const index of session.assessment.repairLineIndices) {
+    const indent = session.program.filledSource[index].match(/^ */)[0];
+    candidate[index] = indent + session.assessment.repairLineValues[index].trim();
+  }
+  return candidate;
+}
+
 function checkBidirRepair() {
   const session = bidirectionalPracticeSession;
   const assessment = session.assessment;
-  const candidate = [...assessment.repairSource];
-  candidate[assessment.repairLineIndex] = assessment.repairLineValue;
+  const candidate = buildBidirRepairCandidate(session);
   try {
     const parsed = parseBidirectionalSource(candidate);
     assessment.repairSource = candidate;
     assessment.repairValid = true;
-    assessment.repairError = false;
-    assessment.repairFeedback = `Dòng ${assessment.repairLineIndex + 1} được đọc thành: nếu điều kiện max đúng thì gán ${parsed.max.target} = k. Chạy test để kiểm chứng tác động thật.`;
+    assessment.repairConfirmedLines = {
+      [assessment.repairLineIndices[0]]: parsed.scanStart === 'left+1',
+      [assessment.repairLineIndices[1]]: parsed.max.target === 'maxIndex',
+    };
+    const correctCount = Object.values(assessment.repairConfirmedLines).filter(Boolean).length;
+    assessment.repairError = correctCount !== assessment.repairLineIndices.length;
+    assessment.repairFeedback = correctCount === assessment.repairLineIndices.length
+      ? 'Hai dòng đã sửa đúng. Hãy chạy các ca bên cạnh để kiểm chứng chương trình.'
+      : `${correctCount}/2 dòng đúng. ${parsed.scanStart !== 'left+1' ? 'Vòng quét còn bỏ sót ô sát left. ' : ''}${parsed.max.target !== 'maxIndex' ? 'Nhánh tìm max còn cập nhật nhầm chỉ số.' : ''}`;
     assessment.testResults.clear();
     assessment.testMessage = '';
     assessment.testError = false;
   } catch (error) {
     assessment.repairValid = false;
     assessment.repairError = true;
-    assessment.repairFeedback = `${error.message} Dùng dạng câu lệnh cập nhật biến chỉ số từ k, ví dụ: maxIndex = k;`;
+    assessment.repairConfirmedLines = {};
+    assessment.repairFeedback = `${error.message} Hãy giữ cấu trúc vòng for và câu lệnh gán chỉ số từ k.`;
     assessment.testResults.clear();
     assessment.testMessage = '';
   }
@@ -347,8 +338,7 @@ function runBidirTests() {
   const session = bidirectionalPracticeSession;
   const assessment = session.assessment;
   if (!assessment.repairValid || !assessment.selectedTestIds.size) return;
-  const source = [...assessment.repairSource];
-  source[assessment.repairLineIndex] = assessment.repairLineValue;
+  const source = buildBidirRepairCandidate(session);
   let passed = 0;
   for (const test of BIDIR_TEST_CASES.filter(item => assessment.selectedTestIds.has(item.id))) {
     try {
@@ -380,40 +370,24 @@ function runBidirTests() {
   renderBidirectionalPractice();
 }
 
-function checkBidirReflection() {
-  const session = bidirectionalPracticeSession;
-  const assessment = session.assessment;
-  const answers = [...document.querySelectorAll('[data-bidir-answer]')];
-  assessment.answers = answers.map(input => input.value.trim());
-  const titles = ['Mục đích tìm min', 'Mục đích tìm max', 'Hai lần swap', 'Vùng đã và chưa xếp', 'Trường hợp đặc biệt'];
-  const ratingNames = { 2: 'Đúng đầy đủ', 1: 'Đúng một phần', 0: 'Chưa đúng' };
-  const items = titles.map((title, index) => {
-    const rating = assessment.answers[index] ? assessment.rubricRatings[index] : null;
-    return { title, rating, status: rating === null ? 'Chưa đủ thông tin' : ratingNames[rating] };
-  });
-  const score = items.reduce((total, item) => total + (item.rating ?? 0), 0);
-  assessment.rubricResult = { items, score };
-  renderBidirectionalPractice();
-}
-
 function finishBidirPractice() {
   const session = bidirectionalPracticeSession;
-  if (!session?.assessment.rubricResult) return;
+  if (!session?.assessment.finalChallenge?.solved) return;
   session.progress.completed = true;
   completeBidirStage(4);
-  const key = 'selection:bidirectional-practice-v2';
+  const key = 'selection:bidirectional-practice-v3';
   const store = practiceStorageRead();
   const old = store[key] || {};
   store[key] = {
     attempts: (Number(old.attempts) || 0) + 1,
-    bestRubric: Math.max(Number(old.bestRubric) || 0, session.assessment.rubricResult.score),
+    finalChallengePassed: true,
     lastComparisons: session.execution.summary.comparisons,
     lastExchanges: session.execution.summary.exchanges,
     testsPassed: [...session.assessment.testResults.values()].filter(result => result.pass).length,
   };
   practiceStorageWrite(store);
-  stopBidirPlayback();
   renderBidirectionalPractice();
+  focusPracticeCompletion();
 }
 
 function captureFillSlot(session, slotId, pieceId) {
@@ -421,4 +395,9 @@ function captureFillSlot(session, slotId, pieceId) {
   const piece = BIDIR_FILL_BANK.find(item => item.id === pieceId);
   if (!piece || (used.length && !piece.slots?.length)) return;
   assignBidirCodePiece(slotId, pieceId);
+  if (Object.keys(session.program.fill).length === BIDIR_FILL_SLOTS.length) {
+    queueMicrotask(() => {
+      if (bidirectionalPracticeSession === session && session.progress.stage === 0) checkBidirFill();
+    });
+  }
 }

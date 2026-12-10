@@ -1,0 +1,37 @@
+/* Bubble Sort uses the shared paper editor shell with pair-focused states. */
+.practice-bubble-session .practice-bubble-step-one .bidir-code-slot.is-filled.is-wrong { animation: bubble-return-fragment 2.2s ease-in forwards; }
+@keyframes bubble-return-fragment {
+  0%, 52% { transform: translateX(0); opacity: 1; }
+  60%, 70% { transform: translateX(-3px) rotate(-1deg); opacity: 1; }
+  65%, 75% { transform: translateX(3px) rotate(1deg); opacity: 1; }
+  100% { transform: translateY(17px) rotate(5deg); opacity: 0; }
+}
+.practice-bubble-session .bidir-code-slot.is-wrong { border-color: var(--coral); background: var(--coral-pale); color: var(--ink); }
+.practice-bubble-session .bidir-fill-back.is-error .bidir-result-symbol { color: var(--coral); }
+.practice-bubble-session .bidir-fill-back.is-success .bidir-result-symbol { color: var(--teal); }
+.practice-bubble-session .practice-bubble-array { margin: 11px 0 13px; gap: 8px; }
+.practice-bubble-session .practice-bubble-array .bidir-cell { min-height: 68px; }
+.practice-bubble-session .practice-bubble-array .bidir-cell.is-active { border-color: #d49a35; background: var(--amber-pale); }
+.practice-bubble-session .practice-bubble-array .bidir-cell.is-picked { border-color: #248776; background: var(--teal-pale); box-shadow: inset 0 0 0 1px #248776; }
+.practice-bubble-session .bidir-action-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.practice-bubble-session .bidir-action-meta > span { display: grid; gap: 3px; min-width: 126px; padding: 8px 10px; border: 1px solid #dfded4; border-radius: 8px; background: #fffdf8; }
+.practice-bubble-session .bidir-action-meta small { color: #74817a; font: 700 9px/1.2 var(--bidir-mono); letter-spacing: .45px; }
+.practice-bubble-session .bidir-action-meta b { color: #263d37; font-size: 12px; }
+.practice-bubble-session .bidir-step-four .bidir-repair-code-line > code { white-space: pre; }
+.practice-bubble-session .bidir-step-four .bidir-repair-code-line.is-editing { grid-template-columns: 42px max-content; }
+.practice-bubble-session .bidir-step-four .bidir-repair-code-line.is-editing code { display: inline-flex; align-items: center; gap: 0; }
+.practice-bubble-session .practice-bubble-code-indent { display: inline-block; flex: none; height: 1em; }
+.practice-bubble-session .bidir-step-four .bidir-repair-code-line.is-editing input { width: 335px; min-width: 335px; }
+.practice-bubble-session .bidir-step-four .bidir-repair-code-line.is-confirmed { background: #e8f3e8; color: #245a40; }
+.practice-bubble-session .bidir-step-four .bidir-repair-code-line.is-confirmed input { border-color: #86b698; background: #f8fff7; color: #245a40; }
+.bubble-drag-preview { position: fixed; z-index: 90; max-width: min(420px, calc(100vw - 24px)); display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #4f9c87; border-radius: 8px; background: #fffdf8; box-shadow: 0 8px 20px #172a241c; pointer-events: none; }
+.bubble-drag-preview span { color: #478a76; }
+.bubble-drag-preview code { overflow-wrap: anywhere; color: #263d37; font: 12px/1.4 var(--bidir-mono); }
+@media (max-width: 780px) {
+  .practice-bubble-session .practice-bubble-array { gap: 5px; }
+  .practice-bubble-session .practice-bubble-array .bidir-cell { min-height: 60px; }
+  .practice-bubble-session .bidir-step-four .bidir-repair-code-line.is-editing input { width: 310px; min-width: 310px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .practice-bubble-session .practice-bubble-step-one .bidir-code-slot.is-filled.is-wrong { animation: none; }
+}
